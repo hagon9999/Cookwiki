@@ -35,11 +35,13 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
+  // Luôn lấy version.json trực tiếp từ mạng để phát hiện bản mới tức thì (iOS/Android)
   if (url.pathname.endsWith("/version.json")) {
     event.respondWith(fetch(req, { cache: "no-store" }));
     return;
   }
 
+  // Không cache chéo tên miền ngoài Google Fonts / CDN cần thiết
   if (url.origin !== self.location.origin) {
     event.respondWith(
       fetch(req)
@@ -53,6 +55,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Với file HTML (index.html / trang gốc): ưu tiên mạng trước để nhận bản mới nhanh nhất
   if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/")) {
     event.respondWith(
       fetch(req, { cache: "no-cache" })

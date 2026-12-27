@@ -1,8 +1,8 @@
-// Dữ liệu công thức chi tiết (khớp theo tên món) cho Bếp Wiki v1.4.0
-// Các trường bổ sung: costVnd (VNĐ/4 phần), calories (kcal/người), spicy (0-2), meals, ingredients[].aisle
+// Dữ liệu công thức chi tiết (khớp theo tên món) cho Bếp Wiki v1.5.0
+// Các trường bổ sung: costVnd (VNĐ/4 phần), calories (kcal/người), spicy (0-2), meals, isVeg (true nếu thuần chay), ingredients[].aisle
 window.DETAILED_RECIPES = {
   "Thịt kho tàu nước dừa": {
-    costVnd: 115000, calories: 480, spicy: 0, meals: ["Trưa", "Tối"],
+    costVnd: 115000, calories: 480, spicy: 0, meals: ["Trưa", "Tối"], isVeg: false,
     ingredients: [
       { name: "Thịt ba chỉ", amount: 600, unit: "g", aisle: "Thịt & Cá" },
       { name: "Trứng vịt", amount: 4, unit: "quả", aisle: "Trứng & Sữa" },
@@ -19,7 +19,7 @@ window.DETAILED_RECIPES = {
     ]
   },
   "Cá lóc kho tộ": {
-    costVnd: 95000, calories: 340, spicy: 1, meals: ["Trưa", "Tối"],
+    costVnd: 95000, calories: 340, spicy: 1, meals: ["Trưa", "Tối"], isVeg: false,
     ingredients: [
       { name: "Cá lóc cắt khoanh", amount: 550, unit: "g", aisle: "Thịt & Cá" },
       { name: "Thịt ba chỉ cắt nhỏ", amount: 120, unit: "g", aisle: "Thịt & Cá" },
@@ -36,7 +36,7 @@ window.DETAILED_RECIPES = {
     ]
   },
   "Gà kho gừng": {
-    costVnd: 90000, calories: 360, spicy: 1, meals: ["Trưa", "Tối"],
+    costVnd: 90000, calories: 360, spicy: 1, meals: ["Trưa", "Tối"], isVeg: false,
     ingredients: [
       { name: "Thịt gà chặt miếng", amount: 600, unit: "g", aisle: "Thịt & Cá" },
       { name: "Gừng tươi thái sợi", amount: 50, unit: "g", aisle: "Rau củ & Nấm" },
@@ -52,7 +52,7 @@ window.DETAILED_RECIPES = {
     ]
   },
   "Gà kho sả ớt": {
-    costVnd: 88000, calories: 370, spicy: 2, meals: ["Trưa", "Tối"],
+    costVnd: 88000, calories: 370, spicy: 2, meals: ["Trưa", "Tối"], isVeg: false,
     ingredients: [
       { name: "Thịt gà chặt miếng", amount: 600, unit: "g", aisle: "Thịt & Cá" },
       { name: "Sả băm & sả cây", amount: 4, unit: "cây", aisle: "Rau củ & Nấm" },
@@ -68,7 +68,7 @@ window.DETAILED_RECIPES = {
     ]
   },
   "Thịt kho tiêu": {
-    costVnd: 85000, calories: 430, spicy: 1, meals: ["Trưa", "Tối"],
+    costVnd: 85000, calories: 430, spicy: 1, meals: ["Trưa", "Tối"], isVeg: false,
     ingredients: [
       { name: "Thịt ba chỉ hoặc nạc vai", amount: 500, unit: "g", aisle: "Thịt & Cá" },
       { name: "Tiêu đen xay & tiêu sọ", amount: 1.5, unit: "muỗng cà phê", aisle: "Gia vị & Đồ khô" },
@@ -84,7 +84,7 @@ window.DETAILED_RECIPES = {
     ]
   },
   "Tôm rim thịt ba chỉ": {
-    costVnd: 120000, calories: 410, spicy: 0, meals: ["Trưa", "Tối"],
+    costVnd: 120000, calories: 410, spicy: 0, meals: ["Trưa", "Tối"], isVeg: false,
     ingredients: [
       { name: "Tôm tươi", amount: 350, unit: "g", aisle: "Thịt & Cá" },
       { name: "Thịt ba chỉ", amount: 250, unit: "g", aisle: "Thịt & Cá" },
@@ -99,24 +99,8 @@ window.DETAILED_RECIPES = {
       { text: "Rắc hành lá và tiêu xay, tắt bếp dọn nóng.", voiceText: "Bước 4. Thêm hành lá, tiêu và hoàn thành.", timerSeconds: 0 }
     ]
   },
-  "Đậu hũ kho nấm rơm": {
-    costVnd: 55000, calories: 240, spicy: 0, meals: ["Trưa", "Tối"],
-    ingredients: [
-      { name: "Đậu hũ trắng / chiên", amount: 4, unit: "miếng", aisle: "Rau củ & Nấm" },
-      { name: "Nấm rơm tươi", amount: 250, unit: "g", aisle: "Rau củ & Nấm" },
-      { name: "Nước tương", amount: 3, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" },
-      { name: "Hành boa-rô băm", amount: 2, unit: "muỗng canh", aisle: "Rau củ & Nấm" },
-      { name: "Đường & tiêu xay", amount: 1, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" }
-    ],
-    steps: [
-      { text: "Ngâm nấm rơm với nước muối loãng 5 phút rồi rửa sạch, chẻ đôi. Đậu hũ cắt khối vuông.", voiceText: "Bước 1. Rửa nấm rơm nước muối loãng và cắt đậu hũ.", timerSeconds: 300 },
-      { text: "Chiên vàng sơ các mặt đậu hũ để khi kho không bị nát.", voiceText: "Bước 2. Chiên vàng sơ đậu hũ.", timerSeconds: 300 },
-      { text: "Phi thơm hành boa-rô, cho nấm và đậu hũ vào, thêm nước tương, đường và nửa chén nước kho 12 phút.", voiceText: "Bước 3. Kho nấm và đậu hũ 12 phút.", timerSeconds: 720 },
-      { text: "Nêm lại vừa miệng, rắc tiêu và dùng nóng.", voiceText: "Bước 4. Nêm lại, rắc tiêu và dọn ăn.", timerSeconds: 0 }
-    ]
-  },
   "Canh chua cá lóc": {
-    costVnd: 92000, calories: 220, spicy: 1, meals: ["Trưa", "Tối"],
+    costVnd: 92000, calories: 220, spicy: 1, meals: ["Trưa", "Tối"], isVeg: false,
     ingredients: [
       { name: "Cá lóc cắt khoanh", amount: 450, unit: "g", aisle: "Thịt & Cá" },
       { name: "Cà chua, dứa (thơm), đậu bắp", amount: 400, unit: "g", aisle: "Rau củ & Nấm" },
@@ -132,7 +116,7 @@ window.DETAILED_RECIPES = {
     ]
   },
   "Canh bí đỏ thịt bằm": {
-    costVnd: 58000, calories: 230, spicy: 0, meals: ["Trưa", "Tối"],
+    costVnd: 58000, calories: 230, spicy: 0, meals: ["Trưa", "Tối"], isVeg: false,
     ingredients: [
       { name: "Bí đỏ gọt vỏ", amount: 450, unit: "g", aisle: "Rau củ & Nấm" },
       { name: "Thịt heo bằm", amount: 200, unit: "g", aisle: "Thịt & Cá" },
@@ -147,7 +131,7 @@ window.DETAILED_RECIPES = {
     ]
   },
   "Canh rau ngót thịt bằm": {
-    costVnd: 45000, calories: 165, spicy: 0, meals: ["Trưa", "Tối"],
+    costVnd: 45000, calories: 165, spicy: 0, meals: ["Trưa", "Tối"], isVeg: false,
     ingredients: [
       { name: "Rau ngót tươi", amount: 250, unit: "g", aisle: "Rau củ & Nấm" },
       { name: "Thịt heo bằm", amount: 150, unit: "g", aisle: "Thịt & Cá" },
@@ -160,36 +144,8 @@ window.DETAILED_RECIPES = {
       { text: "Thả rau ngót vào nấu 3–4 phút cho chín tới, nêm lại vừa miệng rồi tắt bếp.", voiceText: "Bước 3. Nấu rau ngót 4 phút rồi nêm nếm.", timerSeconds: 240 }
     ]
   },
-  "Canh cà chua trứng (mây)": {
-    costVnd: 32000, calories: 150, spicy: 0, meals: ["Trưa", "Tối"],
-    ingredients: [
-      { name: "Cà chua chín", amount: 3, unit: "quả", aisle: "Rau củ & Nấm" },
-      { name: "Trứng gà", amount: 2, unit: "quả", aisle: "Trứng & Sữa" },
-      { name: "Hành lá & ngò rí", amount: 1, unit: "bó nhỏ", aisle: "Rau củ & Nấm" },
-      { name: "Nước mắm & dầu ăn", amount: 1, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" }
-    ],
-    steps: [
-      { text: "Cắt cà chua múi cau, đánh tan trứng gà với chút muối. Phi thơm đầu hành rồi xào mềm cà chua 3 phút.", voiceText: "Bước 1. Xào mềm cà chua 3 phút.", timerSeconds: 180 },
-      { text: "Thêm 800ml nước sôi, nêm vừa ăn rồi vừa khuấy nhẹ vừa đổ trứng từ từ tạo vân mây.", voiceText: "Bước 2. Đổ nước sôi và tạo vân trứng mây.", timerSeconds: 180 },
-      { text: "Rắc hành ngò và tiêu xay rồi tắt bếp dùng nóng.", voiceText: "Bước 3. Thêm hành ngò và tắt bếp.", timerSeconds: 0 }
-    ]
-  },
-  "Canh rong biển thịt bằm": {
-    costVnd: 52000, calories: 155, spicy: 0, meals: ["Trưa", "Tối"],
-    ingredients: [
-      { name: "Rong biển khô nấu canh", amount: 25, unit: "g", aisle: "Gia vị & Đồ khô" },
-      { name: "Thịt heo bằm", amount: 150, unit: "g", aisle: "Thịt & Cá" },
-      { name: "Gừng tươi băm & tỏi", amount: 1, unit: "muỗng canh", aisle: "Rau củ & Nấm" },
-      { name: "Dầu mè & nước mắm", amount: 1, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" }
-    ],
-    steps: [
-      { text: "Ngâm rong biển khô nước lạnh 5 phút cho nở, rửa sạch cắt khúc ngắn.", voiceText: "Bước 1. Ngâm rong biển 5 phút và cắt ngắn.", timerSeconds: 300 },
-      { text: "Xào thịt bằm với chút gừng tỏi và dầu mè cho thơm, thêm 900ml nước đun sôi.", voiceText: "Bước 2. Xào thịt bằm với dầu mè và đun nước.", timerSeconds: 240 },
-      { text: "Cho rong biển vào nấu sôi nhẹ 4 phút, nêm vừa ăn rồi tắt bếp.", voiceText: "Bước 3. Nấu rong biển 4 phút rồi nêm nếm.", timerSeconds: 240 }
-    ]
-  },
   "Rau muống xào tỏi": {
-    costVnd: 22000, calories: 120, spicy: 0, meals: ["Trưa", "Tối"],
+    costVnd: 22000, calories: 120, spicy: 0, meals: ["Trưa", "Tối"], isVeg: false,
     ingredients: [
       { name: "Rau muống tươi", amount: 500, unit: "g", aisle: "Rau củ & Nấm" },
       { name: "Tỏi băm đập dập", amount: 1, unit: "củ", aisle: "Rau củ & Nấm" },
@@ -202,7 +158,7 @@ window.DETAILED_RECIPES = {
     ]
   },
   "Bò xào hành tây": {
-    costVnd: 110000, calories: 320, spicy: 0, meals: ["Trưa", "Tối"],
+    costVnd: 110000, calories: 320, spicy: 0, meals: ["Trưa", "Tối"], isVeg: false,
     ingredients: [
       { name: "Thịt bò thăn thái mỏng", amount: 350, unit: "g", aisle: "Thịt & Cá" },
       { name: "Hành tây cắt múi cau", amount: 1.5, unit: "củ", aisle: "Rau củ & Nấm" },
@@ -215,36 +171,8 @@ window.DETAILED_RECIPES = {
       { text: "Xào hành tây 2 phút cho chín tới, trút bò trở lại cùng cần tây, đảo đều 1 phút rồi tắt bếp.", voiceText: "Bước 3. Xào hành tây rồi đảo chung với bò.", timerSeconds: 180 }
     ]
   },
-  "Đậu hũ sốt cà chua": {
-    costVnd: 40000, calories: 250, spicy: 0, meals: ["Trưa", "Tối"],
-    ingredients: [
-      { name: "Đậu hũ trắng", amount: 4, unit: "miếng", aisle: "Rau củ & Nấm" },
-      { name: "Cà chua chín", amount: 3, unit: "quả", aisle: "Rau củ & Nấm" },
-      { name: "Hành tím & hành lá", amount: 1, unit: "bó nhỏ", aisle: "Rau củ & Nấm" },
-      { name: "Nước mắm (hoặc nước tương)", amount: 2, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" }
-    ],
-    steps: [
-      { text: "Thấm khô đậu hũ, cắt miếng vừa ăn rồi chiên vàng giòn các mặt khoảng 6 phút.", voiceText: "Bước 1. Chiên vàng các mặt đậu hũ 6 phút.", timerSeconds: 360 },
-      { text: "Phi thơm hành tím, xào cà chua băm với chút nước cho nhuyễn thành sốt sánh.", voiceText: "Bước 2. Xào cà chua nhuyễn thành sốt.", timerSeconds: 300 },
-      { text: "Cho đậu hũ vào rim lửa nhỏ 5 phút cho ngấm sốt, rắc hành lá và tắt bếp.", voiceText: "Bước 3. Rim đậu hũ 5 phút rồi thêm hành lá.", timerSeconds: 300 }
-    ]
-  },
-  "Trứng chiên thịt bằm": {
-    costVnd: 42000, calories: 290, spicy: 0, meals: ["Sáng", "Trưa", "Tối"],
-    ingredients: [
-      { name: "Trứng gà", amount: 4, unit: "quả", aisle: "Trứng & Sữa" },
-      { name: "Thịt heo bằm", amount: 150, unit: "g", aisle: "Thịt & Cá" },
-      { name: "Hành tím & hành lá băm", amount: 2, unit: "muỗng canh", aisle: "Rau củ & Nấm" },
-      { name: "Nước mắm & tiêu", amount: 1, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" }
-    ],
-    steps: [
-      { text: "Đánh tan trứng với thịt bằm, hành tím, hành lá, nước mắm và tiêu xay.", voiceText: "Bước 1. Trộn đều trứng với thịt bằm và gia vị.", timerSeconds: 180 },
-      { text: "Đun nóng dầu trên chảo chống dính, đổ hỗn hợp vào chiên lửa nhỏ 4 phút cho chín mặt dưới.", voiceText: "Bước 2. Chiên trứng lửa nhỏ 4 phút.", timerSeconds: 240 },
-      { text: "Trở mặt hoặc đậy nắp thêm 3 phút cho thịt bên trong chín hoàn toàn rồi cắt miếng.", voiceText: "Bước 3. Trở mặt chiên thêm 3 phút cho chín kỹ.", timerSeconds: 180 }
-    ]
-  },
   "Gà chiên nước mắm": {
-    costVnd: 98000, calories: 440, spicy: 1, meals: ["Trưa", "Tối"],
+    costVnd: 98000, calories: 440, spicy: 1, meals: ["Trưa", "Tối"], isVeg: false,
     ingredients: [
       { name: "Cánh hoặc đùi gà", amount: 650, unit: "g", aisle: "Thịt & Cá" },
       { name: "Tỏi băm & ớt băm", amount: 2, unit: "muỗng canh", aisle: "Rau củ & Nấm" },
@@ -257,21 +185,22 @@ window.DETAILED_RECIPES = {
       { text: "Pha sốt nước mắm, đường, chút nước lọc. Phi thơm tỏi ớt, đổ sốt đun sôi rồi cho gà vào xóc đều 2 phút.", voiceText: "Bước 3. Làm sốt mắm tỏi và xóc đều gà 2 phút.", timerSeconds: 120 }
     ]
   },
-  "Đậu hũ chiên sả ớt": {
-    costVnd: 35000, calories: 230, spicy: 2, meals: ["Trưa", "Tối"],
+  "Trứng chiên thịt bằm": {
+    costVnd: 42000, calories: 290, spicy: 0, meals: ["Sáng", "Trưa", "Tối"], isVeg: false,
     ingredients: [
-      { name: "Đậu hũ trắng", amount: 4, unit: "miếng", aisle: "Rau củ & Nấm" },
-      { name: "Sả băm & ớt băm", amount: 3, unit: "muỗng canh", aisle: "Rau củ & Nấm" },
-      { name: "Nước tương & muối", amount: 1.5, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" }
+      { name: "Trứng gà", amount: 4, unit: "quả", aisle: "Trứng & Sữa" },
+      { name: "Thịt heo bằm", amount: 150, unit: "g", aisle: "Thịt & Cá" },
+      { name: "Hành tím & hành lá băm", amount: 2, unit: "muỗng canh", aisle: "Rau củ & Nấm" },
+      { name: "Nước mắm & tiêu", amount: 1, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" }
     ],
     steps: [
-      { text: "Thấm khô đậu hũ, cắt lát dày rồi chiên vàng giòn 6 phút.", voiceText: "Bước 1. Chiên vàng giòn đậu hũ 6 phút.", timerSeconds: 360 },
-      { text: "Phi thơm sả ớt băm với chút dầu, nêm nước tương và muối.", voiceText: "Bước 2. Phi thơm sả ớt băm.", timerSeconds: 180 },
-      { text: "Cho đậu hũ vào đảo nhanh tay 2 phút cho sả ớt áo đều rồi tắt bếp.", voiceText: "Bước 3. Đảo đều đậu hũ với sả ớt 2 phút.", timerSeconds: 120 }
+      { text: "Đánh tan trứng với thịt bằm, hành tím, hành lá, nước mắm và tiêu xay.", voiceText: "Bước 1. Trộn đều trứng với thịt bằm và gia vị.", timerSeconds: 180 },
+      { text: "Đun nóng dầu trên chảo chống dính, đổ hỗn hợp vào chiên lửa nhỏ 4 phút cho chín mặt dưới.", voiceText: "Bước 2. Chiên trứng lửa nhỏ 4 phút.", timerSeconds: 240 },
+      { text: "Trở mặt hoặc đậy nắp thêm 3 phút cho thịt bên trong chín hoàn toàn rồi cắt miếng.", voiceText: "Bước 3. Trở mặt chiên thêm 3 phút cho chín kỹ.", timerSeconds: 180 }
     ]
   },
   "Phở bò Hà Nội": {
-    costVnd: 165000, calories: 460, spicy: 0, meals: ["Sáng", "Trưa", "Tối"],
+    costVnd: 165000, calories: 460, spicy: 0, meals: ["Sáng", "Trưa", "Tối"], isVeg: false,
     ingredients: [
       { name: "Bánh phở tươi", amount: 600, unit: "g", aisle: "Gia vị & Đồ khô" },
       { name: "Thịt bò tái & xương ống bò", amount: 800, unit: "g", aisle: "Thịt & Cá" },
@@ -286,36 +215,25 @@ window.DETAILED_RECIPES = {
       { text: "Trụng bánh phở, xếp thịt bò thái mỏng, hành lá rồi chan nước dùng thật sôi.", voiceText: "Bước 4. Trình bày tô phở và chan nước dùng nóng.", timerSeconds: 0 }
     ]
   },
-  "Phở gà ta": {
-    costVnd: 135000, calories: 410, spicy: 0, meals: ["Sáng", "Trưa", "Tối"],
+  // ==================== NHÓM MÓN CHAY CHI TIẾT ====================
+  "Đậu hũ kho nấm rơm": {
+    costVnd: 55000, calories: 240, spicy: 0, meals: ["Trưa", "Tối"], isVeg: true,
     ingredients: [
-      { name: "Thịt gà ta (có xương)", amount: 750, unit: "g", aisle: "Thịt & Cá" },
-      { name: "Bánh phở tươi", amount: 600, unit: "g", aisle: "Gia vị & Đồ khô" },
-      { name: "Hành tây, gừng nướng, lá chanh", amount: 150, unit: "g", aisle: "Rau củ & Nấm" },
-      { name: "Hành lá, ngò rí, chanh", amount: 1, unit: "bó", aisle: "Rau củ & Nấm" }
+      { name: "Đậu hũ trắng / chiên", amount: 4, unit: "miếng", aisle: "Rau củ & Nấm" },
+      { name: "Nấm rơm tươi", amount: 250, unit: "g", aisle: "Rau củ & Nấm" },
+      { name: "Nước tương", amount: 3, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" },
+      { name: "Hành boa-rô băm", amount: 2, unit: "muỗng canh", aisle: "Rau củ & Nấm" },
+      { name: "Đường & tiêu xay", amount: 1, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" }
     ],
     steps: [
-      { text: "Luộc gà với gừng, hành nướng và chút muối lửa nhỏ khoảng 30 phút cho gà chín mềm.", voiceText: "Bước 1. Luộc gà với gừng hành nướng 30 phút.", timerSeconds: 1800 },
-      { text: "Vớt gà ngâm nước lạnh 3 phút cho giòn da rồi xé phay hoặc chặt miếng. Cho xương lại nồi ninh thêm 20 phút.", voiceText: "Bước 2. Xé thịt gà và ninh xương thêm 20 phút.", timerSeconds: 1200 },
-      { text: "Trụng bánh phở, xếp thịt gà, lá chanh thái chỉ và chan nước dùng nóng hổi.", voiceText: "Bước 3. Xếp tô phở gà và chan nước dùng.", timerSeconds: 0 }
-    ]
-  },
-  "Cháo thịt bằm hành tiêu": {
-    costVnd: 45000, calories: 280, spicy: 0, meals: ["Sáng", "Tối"],
-    ingredients: [
-      { name: "Gạo tẻ (pha chút nếp)", amount: 150, unit: "g", aisle: "Gia vị & Đồ khô" },
-      { name: "Thịt heo bằm", amount: 200, unit: "g", aisle: "Thịt & Cá" },
-      { name: "Hành lá, ngò rí, gừng sợi", amount: 1, unit: "bó nhỏ", aisle: "Rau củ & Nấm" },
-      { name: "Nước mắm & tiêu xay", amount: 1.5, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" }
-    ],
-    steps: [
-      { text: "Vo sạch gạo, rang sơ 2 phút cho thơm rồi nấu với 1.5 lít nước lửa nhỏ 25 phút cho nhừ.", voiceText: "Bước 1. Nấu gạo thành cháo nhừ trong 25 phút.", timerSeconds: 1500 },
-      { text: "Ướp thịt bằm với hành tím và tiêu, cho vào nồi cháo khuấy tan đều và nấu thêm 5 phút.", voiceText: "Bước 2. Thả thịt bằm nấu thêm 5 phút.", timerSeconds: 300 },
-      { text: "Nêm vừa ăn, múc ra tô thêm hành lá, gừng sợi và tiêu xay.", voiceText: "Bước 3. Thêm hành tiêu, gừng và dùng nóng.", timerSeconds: 0 }
+      { text: "Ngâm nấm rơm với nước muối loãng 5 phút rồi rửa sạch, chẻ đôi. Đậu hũ cắt khối vuông.", voiceText: "Bước 1. Rửa nấm rơm nước muối loãng và cắt đậu hũ.", timerSeconds: 300 },
+      { text: "Chiên vàng sơ các mặt đậu hũ để khi kho không bị nát.", voiceText: "Bước 2. Chiên vàng sơ đậu hũ.", timerSeconds: 300 },
+      { text: "Phi thơm hành boa-rô, cho nấm và đậu hũ vào, thêm nước tương, đường và nửa chén nước kho 12 phút.", voiceText: "Bước 3. Kho nấm và đậu hũ 12 phút.", timerSeconds: 720 },
+      { text: "Nêm lại vừa miệng, rắc tiêu và dùng nóng.", voiceText: "Bước 4. Nêm lại, rắc tiêu và dọn ăn.", timerSeconds: 0 }
     ]
   },
   "Canh chua chay": {
-    costVnd: 48000, calories: 145, spicy: 1, meals: ["Trưa", "Tối"],
+    costVnd: 48000, calories: 145, spicy: 1, meals: ["Trưa", "Tối"], isVeg: true,
     ingredients: [
       { name: "Đậu hũ non / chiên", amount: 2, unit: "miếng", aisle: "Rau củ & Nấm" },
       { name: "Nấm rơm, cà chua, dứa, đậu bắp", amount: 400, unit: "g", aisle: "Rau củ & Nấm" },
@@ -329,7 +247,7 @@ window.DETAILED_RECIPES = {
     ]
   },
   "Cơm chiên dương châu chay": {
-    costVnd: 42000, calories: 330, spicy: 0, meals: ["Sáng", "Trưa", "Tối"],
+    costVnd: 42000, calories: 330, spicy: 0, meals: ["Sáng", "Trưa", "Tối"], isVeg: true,
     ingredients: [
       { name: "Cơm nguội để ráo", amount: 4, unit: "chén", aisle: "Gia vị & Đồ khô" },
       { name: "Cà rốt, đậu Hà Lan, bắp hạt", amount: 200, unit: "g", aisle: "Rau củ & Nấm" },
@@ -342,18 +260,100 @@ window.DETAILED_RECIPES = {
       { text: "Cho rau củ, đậu hũ vào, nêm nước tương và chút dầu điều, đảo đều 3 phút rồi tắt bếp.", voiceText: "Bước 3. Đảo chung với rau củ, đậu hũ 3 phút.", timerSeconds: 180 }
     ]
   },
-  "Mì xào bò rau cải": {
-    costVnd: 95000, calories: 420, spicy: 0, meals: ["Sáng", "Trưa", "Tối"],
+  "Đậu hũ chiên sả ớt": {
+    costVnd: 35000, calories: 230, spicy: 2, meals: ["Trưa", "Tối"], isVeg: true,
     ingredients: [
-      { name: "Mì trứng hoặc mì gói", amount: 4, unit: "vắt", aisle: "Gia vị & Đồ khô" },
-      { name: "Thịt bò thái mỏng", amount: 250, unit: "g", aisle: "Thịt & Cá" },
-      { name: "Cải ngọt hoặc cải thìa", amount: 300, unit: "g", aisle: "Rau củ & Nấm" },
-      { name: "Tỏi băm & dầu hào", amount: 2, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" }
+      { name: "Đậu hũ trắng", amount: 4, unit: "miếng", aisle: "Rau củ & Nấm" },
+      { name: "Sả băm & ớt băm", amount: 3, unit: "muỗng canh", aisle: "Rau củ & Nấm" },
+      { name: "Nước tương & muối", amount: 1.5, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" }
     ],
     steps: [
-      { text: "Trụng mì qua nước sôi 2 phút, xả nước lạnh và trộn 1 muỗng dầu ăn cho sợi tơi.", voiceText: "Bước 1. Trụng mì 2 phút và trộn chút dầu.", timerSeconds: 120 },
-      { text: "Xào nhanh thịt bò ướp dầu hào trên lửa lớn 2 phút rồi trút ra.", voiceText: "Bước 2. Xào nhanh thịt bò 2 phút.", timerSeconds: 120 },
-      { text: "Xào cải ngọt 2 phút, cho mì và bò vào đảo đều thêm 2 phút rồi nêm vừa ăn.", voiceText: "Bước 3. Đảo đều cải, mì và bò trong 2 phút.", timerSeconds: 240 }
+      { text: "Thấm khô đậu hũ, cắt lát dày rồi chiên vàng giòn 6 phút.", voiceText: "Bước 1. Chiên vàng giòn đậu hũ 6 phút.", timerSeconds: 360 },
+      { text: "Phi thơm sả ớt băm với chút dầu, nêm nước tương và muối.", voiceText: "Bước 2. Phi thơm sả ớt băm.", timerSeconds: 180 },
+      { text: "Cho đậu hũ vào đảo nhanh tay 2 phút cho sả ớt áo đều rồi tắt bếp.", voiceText: "Bước 3. Đảo đều đậu hũ với sả ớt 2 phút.", timerSeconds: 120 }
+    ]
+  },
+  "Đậu hũ sốt cà chua chay": {
+    costVnd: 38000, calories: 240, spicy: 0, meals: ["Trưa", "Tối"], isVeg: true,
+    ingredients: [
+      { name: "Đậu hũ trắng", amount: 4, unit: "miếng", aisle: "Rau củ & Nấm" },
+      { name: "Cà chua chín", amount: 3, unit: "quả", aisle: "Rau củ & Nấm" },
+      { name: "Hành boa-rô & ngò rí", amount: 1, unit: "bó nhỏ", aisle: "Rau củ & Nấm" },
+      { name: "Nước tương & đường", amount: 2, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" }
+    ],
+    steps: [
+      { text: "Chiên vàng sơ các mặt đậu hũ 6 phút.", voiceText: "Bước 1. Chiên vàng đậu hũ 6 phút.", timerSeconds: 360 },
+      { text: "Phi thơm boa-rô, xào cà chua băm nhuyễn thành sốt sánh rồi nêm nước tương và chút đường.", voiceText: "Bước 2. Xào cà chua thành sốt.", timerSeconds: 300 },
+      { text: "Cho đậu hũ vào rim lửa nhỏ 5 phút cho thấm vị, rắc ngò rí rồi tắt bếp.", voiceText: "Bước 3. Rim đậu hũ 5 phút.", timerSeconds: 300 }
+    ]
+  },
+  "Cà ri chay": {
+    costVnd: 68000, calories: 350, spicy: 1, meals: ["Trưa", "Tối"], isVeg: true,
+    ingredients: [
+      { name: "Khoai lang, khoai tây, cà rốt", amount: 500, unit: "g", aisle: "Rau củ & Nấm" },
+      { name: "Đậu hũ chiên & nấm đùi gà", amount: 300, unit: "g", aisle: "Rau củ & Nấm" },
+      { name: "Nước cốt dừa", amount: 250, unit: "ml", aisle: "Gia vị & Đồ khô" },
+      { name: "Bột cà ri & sả cây đập dập", amount: 2, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" }
+    ],
+    steps: [
+      { text: "Chiên sơ khoai lang, khoai tây để khi hầm không bị bở nát.", voiceText: "Bước 1. Chiên sơ khoai 4 phút.", timerSeconds: 240 },
+      { text: "Phi thơm sả cây và bột cà ri, cho rau củ, nấm và 800ml nước vào hầm 18 phút.", voiceText: "Bước 2. Hầm cà ri rau củ 18 phút.", timerSeconds: 1080 },
+      { text: "Đổ nước cốt dừa và đậu hũ chiên, đun sôi nhẹ 4 phút, nêm vừa ăn rồi tắt bếp.", voiceText: "Bước 3. Thêm nước cốt dừa và nấu thêm 4 phút.", timerSeconds: 240 }
+    ]
+  },
+  "Nấm rơm kho tộ": {
+    costVnd: 52000, calories: 190, spicy: 1, meals: ["Trưa", "Tối"], isVeg: true,
+    ingredients: [
+      { name: "Nấm rơm tươi", amount: 400, unit: "g", aisle: "Rau củ & Nấm" },
+      { name: "Nước tương & dầu hào chay", amount: 3, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" },
+      { name: "Hành boa-rô, ớt & tiêu xanh", amount: 2, unit: "muỗng canh", aisle: "Rau củ & Nấm" }
+    ],
+    steps: [
+      { text: "Rửa sạch nấm rơm bằng nước muối loãng, để ráo.", voiceText: "Bước 1. Sơ chế nấm rơm.", timerSeconds: 240 },
+      { text: "Phi thơm boa-rô và ớt, cho nấm vào xào săn 3 phút.", voiceText: "Bước 2. Xào săn nấm rơm 3 phút.", timerSeconds: 180 },
+      { text: "Nêm nước tương, dầu hào chay, chút đường và nước màu, kho lửa nhỏ 10 phút đến khi sệt.", voiceText: "Bước 3. Kho nấm lửa nhỏ 10 phút.", timerSeconds: 600 }
+    ]
+  },
+  "Bún riêu chay": {
+    costVnd: 62000, calories: 320, spicy: 0, meals: ["Sáng", "Trưa", "Tối"], isVeg: true,
+    ingredients: [
+      { name: "Bún tươi", amount: 600, unit: "g", aisle: "Gia vị & Đồ khô" },
+      { name: "Đậu hũ non & đậu hũ chiên", amount: 350, unit: "g", aisle: "Rau củ & Nấm" },
+      { name: "Cà chua chín & nấm đông cô", amount: 350, unit: "g", aisle: "Rau củ & Nấm" },
+      { name: "Sữa đậu nành không đường (tạo riêu)", amount: 300, unit: "ml", aisle: "Trứng & Sữa" }
+    ],
+    steps: [
+      { text: "Đun nhẹ sữa đậu nành với chút giấm để kết tủa thành riêu chay rồi vớt nhẹ.", voiceText: "Bước 1. Làm riêu chay từ sữa đậu nành.", timerSeconds: 300 },
+      { text: "Xào cà chua, nấm và đậu hũ chiên với boa-rô rồi đổ 1.2 lít nước ninh 12 phút.", voiceText: "Bước 2. Nấu nước dùng bún riêu chay 12 phút.", timerSeconds: 720 },
+      { text: "Trụng bún, cho riêu chay, đậu hũ và rau sống ăn kèm.", voiceText: "Bước 3. Trình bày tô bún riêu chay nóng.", timerSeconds: 0 }
+    ]
+  },
+  "Phở chay nấm": {
+    costVnd: 65000, calories: 310, spicy: 0, meals: ["Sáng", "Trưa", "Tối"], isVeg: true,
+    ingredients: [
+      { name: "Bánh phở tươi", amount: 600, unit: "g", aisle: "Gia vị & Đồ khô" },
+      { name: "Nấm đông cô, nấm đùi gà, nấm kim châm", amount: 350, unit: "g", aisle: "Rau củ & Nấm" },
+      { name: "Củ cải trắng, cà rốt, su su (ninh nước ngọt)", amount: 500, unit: "g", aisle: "Rau củ & Nấm" },
+      { name: "Gói gia vị phở (quế, hồi, thảo quả)", amount: 1, unit: "gói", aisle: "Gia vị & Đồ khô" }
+    ],
+    steps: [
+      { text: "Ninh củ cải trắng, cà rốt và su su với 1.8 lít nước và thảo mộc nướng trong 30 phút lấy nước dùng ngọt thanh.", voiceText: "Bước 1. Ninh nước dùng rau củ phở chay 30 phút.", timerSeconds: 1800 },
+      { text: "Áp chảo nấm đùi gà và đông cô với chút nước tương cho dậy mùi thơm.", voiceText: "Bước 2. Áp chảo nấm thơm 4 phút.", timerSeconds: 240 },
+      { text: "Trụng bánh phở, xếp nấm, hành ngò và chan nước dùng thật sôi.", voiceText: "Bước 3. Trình bày tô phở chay và chan nước dùng.", timerSeconds: 0 }
+    ]
+  },
+  "Cháo nấm hạt sen chay": {
+    costVnd: 55000, calories: 250, spicy: 0, meals: ["Sáng", "Tối"], isVeg: true,
+    ingredients: [
+      { name: "Gạo tẻ", amount: 150, unit: "g", aisle: "Gia vị & Đồ khô" },
+      { name: "Hạt sen tươi / khô", amount: 100, unit: "g", aisle: "Gia vị & Đồ khô" },
+      { name: "Nấm rơm / nấm hương tươi", amount: 200, unit: "g", aisle: "Rau củ & Nấm" },
+      { name: "Hành boa-rô & tiêu xay", amount: 1, unit: "muỗng canh", aisle: "Rau củ & Nấm" }
+    ],
+    steps: [
+      { text: "Vo gạo và hạt sen, ninh với 1.5 lít nước lửa nhỏ khoảng 25 phút cho mềm nhừ.", voiceText: "Bước 1. Ninh cháo hạt sen 25 phút.", timerSeconds: 1500 },
+      { text: "Phi thơm boa-rô, xào nấm với chút nước tương rồi cho vào nồi cháo nấu thêm 5 phút.", voiceText: "Bước 2. Cho nấm xào vào nấu thêm 5 phút.", timerSeconds: 300 },
+      { text: "Nêm muối/hạt nêm chay vừa ăn, rắc tiêu và dùng nóng.", voiceText: "Bước 3. Nêm lại và hoàn thành món cháo chay.", timerSeconds: 0 }
     ]
   }
 };
