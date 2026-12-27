@@ -52,9 +52,7 @@
           <h1 class="text-2xl font-extrabold text-cocoa-900 tracking-tight flex items-center gap-1.5">🍳 Bếp Wiki</h1>
           <p class="text-xs font-medium text-cocoa-400" id="recipe-count-label">100 công thức • Sẵn sàng offline</p>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button onclick="exportJson('recipes')" class="text-xs font-semibold bg-white border border-cream-300 text-cocoa-600 px-2.5 py-1.5 rounded-xl shadow-sm">⬇ JSON</button>
-          <button onclick="exportJson('wiki')" class="text-xs font-semibold bg-herb-50 border border-herb-100 text-herb-700 px-2.5 py-1.5 rounded-xl">Wiki</button>
+        <div class="hidden items-center gap-1.5" aria-hidden="true">
         </div>
       </div>
 
@@ -263,7 +261,6 @@
       <section>
         <div class="flex items-center justify-between mb-2.5 px-1">
           <h3 class="text-lg font-extrabold text-cocoa-900">Nguyên liệu</h3>
-          <span class="text-xs text-herb-600 font-semibold">Chạm tên để xem Wiki</span>
         </div>
         <ul id="detail-ingredients" class="divide-y divide-cream-200 border border-cream-200 rounded-2xl overflow-hidden bg-white shadow-sm"></ul>
       </section>
@@ -345,9 +342,6 @@
     </button>
     <button onclick="showView('ai')" id="nav-ai" class="flex flex-col items-center gap-0.5 text-cocoa-400 px-2">
       <span class="text-xl">✨</span><span>AI Món mới</span>
-    </button>
-    <button onclick="openWikiList()" class="flex flex-col items-center gap-0.5 text-cocoa-400 px-2">
-      <span class="text-xl">📖</span><span>Wiki</span>
     </button>
   </nav>
 
@@ -856,7 +850,7 @@
       empty.classList.add("hidden");
       list.innerHTML = items.map(item => {
         const checked = shoppingChecked.has(item.key);
-        return `<div class="bg-white border border-cream-200 rounded-2xl p-3.5 flex items-center gap-3 shadow-sm ${checked ? 'opacity-60 bg-herb-50/50' : ''}"><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleShoppingCheck('${item.key.replace(/'/g, "\\'")}')" class="w-5 h-5 accent-herb-600 rounded shrink-0" /><div class="flex-1 min-w-0"><button onclick="openWiki('${item.wikiId}')" class="text-left font-bold text-cocoa-900 truncate block ${checked ? 'line-through text-cocoa-400' : ''}">${item.name}</button><div class="text-xs font-semibold text-terracotta-700">${formatAmount(item.amount)} ${item.unit} <span class="text-cocoa-400 font-normal">• dùng cho ${item.count} món</span></div></div><a href="${buildStoreUrl(store, item.name)}" target="_blank" rel="noopener noreferrer" class="shrink-0 bg-terracotta-50 border border-terracotta-100 text-terracotta-700 text-xs font-bold px-3 py-2 rounded-xl">Tìm mua ↗</a></div>`;
+        return `<div class="bg-white border border-cream-200 rounded-2xl p-3.5 flex items-center gap-3 shadow-sm ${checked ? 'opacity-60 bg-herb-50/50' : ''}"><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleShoppingCheck('${item.key.replace(/'/g, "\\'")}')" class="w-5 h-5 accent-herb-600 rounded shrink-0" /><div class="flex-1 min-w-0"><div class="text-left font-bold text-cocoa-900 truncate block ${checked ? 'line-through text-cocoa-400' : ''}">${item.name}</div><div class="text-xs font-semibold text-terracotta-700">${formatAmount(item.amount)} ${item.unit} <span class="text-cocoa-400 font-normal">• dùng cho ${item.count} món</span></div></div><a href="${buildStoreUrl(store, item.name)}" target="_blank" rel="noopener noreferrer" class="shrink-0 bg-terracotta-50 border border-terracotta-100 text-terracotta-700 text-xs font-bold px-3 py-2 rounded-xl">Tìm mua ↗</a></div>`;
       }).join("");
     }
     function copyShoppingList() {
@@ -892,7 +886,7 @@
       const ratio = currentServings / currentRecipe.baseServings;
       document.getElementById("detail-ingredients").innerHTML = currentRecipe.ingredients.map((ing, idx) => {
         const checked = checkedIngredients.has(idx);
-        return `<li class="flex items-center justify-between px-4 py-3.5 ${checked ? 'bg-herb-50/60' : ''}"><div class="flex items-center gap-3"><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleIngredient(${idx})" class="w-5 h-5 accent-herb-600 rounded-md" /><button onclick="openWiki('${ing.wikiId}')" class="text-left font-semibold text-cocoa-900 ${checked ? 'line-through text-cocoa-400' : ''}">${ing.name} <span class="text-xs font-bold text-herb-600 ml-0.5">(Wiki)</span></button></div><span class="font-bold text-terracotta-700 text-sm shrink-0">${formatAmount(ing.amount * ratio)} ${ing.unit}</span></li>`;
+        return `<li class="flex items-center justify-between px-4 py-3.5 ${checked ? 'bg-herb-50/60' : ''}"><div class="flex items-center gap-3"><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleIngredient(${idx})" class="w-5 h-5 accent-herb-600 rounded-md" /><span class="text-left font-semibold text-cocoa-900 ${checked ? 'line-through text-cocoa-400' : ''}">${ing.name}</span></div><span class="font-bold text-terracotta-700 text-sm shrink-0">${formatAmount(ing.amount * ratio)} ${ing.unit}</span></li>`;
       }).join("");
     }
     function renderSteps() {
