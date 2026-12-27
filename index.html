@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#D95D24" />
-  <meta name="app-version" content="1.5.1" />
+  <meta name="app-version" content="1.5.2" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Bếp Wiki" />
@@ -66,7 +66,7 @@
         <div>
           <h1 class="text-2xl font-extrabold text-cocoa-900 tracking-tight flex items-center gap-1.5">
             🍳 Bếp Wiki
-            <span id="app-version-badge" class="text-[10px] font-bold text-cocoa-400 bg-cream-200/80 px-1.5 py-0.5 rounded-full">v1.5.1</span>
+            <span id="app-version-badge" class="text-[10px] font-bold text-cocoa-400 bg-cream-200/80 px-1.5 py-0.5 rounded-full">v1.5.2</span>
           </h1>
           <p class="text-xs font-medium text-cocoa-400" id="recipe-count-label">100 công thức • Sẵn sàng offline</p>
         </div>
@@ -560,7 +560,7 @@
           <option>Bún/Phở/Mì</option><option>Gỏi/Cuốn</option><option>Chay</option><option>Tráng miệng</option><option>Gia đình</option>
         </select>
         <input id="cr-time" type="number" value="25" min="5" placeholder="Phút" class="bg-white border border-cream-300 rounded-xl px-2.5 py-2 text-xs font-bold" />
-        <input id="cr-cost" type="number" value="80000" step="5000" placeholder="VNĐ/4 người" class="bg-white border border-cream-300 rounded-xl px-2.5 py-2 text-xs font-bold" />
+        <input id="cr-cost" type="text" inputmode="numeric" value="80.000" placeholder="80.000 đ/4 người" oninput="formatBudgetInputLive(this)" class="bg-white border border-cream-300 rounded-xl px-2.5 py-2 text-xs font-bold" />
       </div>
       <div>
         <label class="text-xs font-bold text-cocoa-400 uppercase">Nguyên liệu (mỗi dòng 1 mục: Tên | Số lượng | Đơn vị)</label>
@@ -628,7 +628,7 @@
 
   <script src="./recipes-extra.js"></script>
   <script>
-    const APP_VERSION = "1.5.1";
+    const APP_VERSION = "1.5.2";
 
     const WIKI_DATA = {
       "thit-ba-chi": { name: "Thịt ba chỉ" },
@@ -854,14 +854,18 @@
       RECIPES = [...customFamilyRecipes, ...customAiRecipes, ...BASE_RECIPES];
     }
 
-    function formatVnd(amount) {
+    function formatNumberDots(amount) {
       const n = Math.round(Number(amount) || 0);
-      return `${n.toLocaleString("vi-VN")} đ`;
+      return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function formatVnd(amount) {
+      return `${formatNumberDots(amount)} đ`;
     }
 
     function formatBudgetInputLive(el) {
       const raw = el.value.replace(/\D/g, "");
-      el.value = raw ? Number(raw).toLocaleString("vi-VN") : "";
+      el.value = raw ? formatNumberDots(raw) : "";
     }
 
     function getRecipeAllergens(recipe) {
@@ -1241,7 +1245,7 @@
       document.getElementById("cr-title").value = recipeToEdit ? recipeToEdit.title : "";
       document.getElementById("cr-category").value = recipeToEdit ? recipeToEdit.category : "Gia đình";
       document.getElementById("cr-time").value = recipeToEdit ? recipeToEdit.cookTime : 25;
-      document.getElementById("cr-cost").value = recipeToEdit ? (recipeToEdit.costVnd || 80000) : 80000;
+      document.getElementById("cr-cost").value = formatNumberDots(recipeToEdit ? (recipeToEdit.costVnd || 80000) : 80000);
       document.getElementById("cr-ingredients").value = recipeToEdit
         ? recipeToEdit.ingredients.map(i => `${i.name} | ${i.amount} | ${i.unit}`).join("\n")
         : "";
@@ -1264,7 +1268,7 @@
       const emoji = document.getElementById("cr-emoji").value.trim() || "🍲";
       const category = document.getElementById("cr-category").value;
       const cookTime = Math.max(5, parseInt(document.getElementById("cr-time").value, 10) || 25);
-      const costVnd = Math.max(0, parseInt(document.getElementById("cr-cost").value, 10) || 80000);
+      const costVnd = Math.max(0, parseInt(document.getElementById("cr-cost").value.replace(/\D/g, ""), 10) || 80000);
       const rawIngs = document.getElementById("cr-ingredients").value.split("\n").map(s => s.trim()).filter(Boolean);
       const ingredients = rawIngs.length
         ? rawIngs.map(line => {
@@ -1311,7 +1315,7 @@
 
     // ==================== CẤU HÌNH LỊCH ĂN TUẦN, CHAY & ĂN KIÊNG ====================
     function syncPlannerPrefsUI() {
-      document.getElementById("planner-budget-input").value = plannerPrefs.budget ? Number(plannerPrefs.budget).toLocaleString("vi-VN") : "";
+      document.getElementById("planner-budget-input").value = plannerPrefs.budget ? formatNumberDots(plannerPrefs.budget) : "";
       document.getElementById("planner-weekday-time").value = plannerPrefs.weekdayMaxTime || 0;
       document.getElementById("planner-breakfast-mode").value = plannerPrefs.breakfastMode || "suggest";
       document.getElementById("planner-diet-mode").value = plannerPrefs.dietMode || "normal";

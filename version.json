@@ -1,4 +1,5 @@
 {
-  "version": "1.5.1",
-  "notes": "Cơ chế kiểm tra và thông báo cập nhật PWA tự động (iOS & Android)"
+  "version": "1.5.2",
+  "releasedAt": "2026-12-27",
+  "notes": "Sửa định dạng số tiền hàng ngàn cố định dấu chấm & nâng v1.5.2"
 }
