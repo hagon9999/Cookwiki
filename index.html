@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#D95D24" />
-  <meta name="app-version" content="2.1.0" />
+  <meta name="app-version" content="2.2.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Bếp Wiki" />
@@ -70,7 +70,7 @@
         <div>
           <h1 class="text-2xl font-extrabold text-cocoa-900 tracking-tight flex items-center gap-1.5">
             🍳 Bếp Wiki
-            <span id="app-version-badge" class="text-[10px] font-bold text-cocoa-400 bg-cream-200/80 px-1.5 py-0.5 rounded-full">v2.1.0</span>
+            <span id="app-version-badge" class="text-[10px] font-bold text-cocoa-400 bg-cream-200/80 px-1.5 py-0.5 rounded-full">v2.2.0</span>
           </h1>
           <p class="text-xs font-medium text-cocoa-400" id="recipe-count-label">100 công thức • Sẵn sàng offline</p>
         </div>
@@ -665,7 +665,7 @@
   <script src="./data/batch-10.js"></script>
   <script src="./data/batch-11.js"></script>
   <script>
-    const APP_VERSION = "2.1.0";
+    const APP_VERSION = "2.2.0";
 
     const WIKI_DATA = {
       "thit-ba-chi": { name: "Thịt ba chỉ" },
@@ -847,6 +847,41 @@
       }
       const prepSec = time >= 40 ? 900 : 300;
       const cookSec = Math.max(300, (time * 60) - prepSec);
+      const mainLower = mainWiki.name.toLowerCase();
+      const categoryStepGuide = {
+        "Kho": [
+          { text: `Rửa sạch ${mainLower}, thấm khô hoặc chần sơ nước sôi 2 phút nếu cần khử mùi. Cắt miếng vừa ăn.`, voiceText: `Bước 1. Sơ chế sạch ${mainLower} và cắt miếng vừa ăn.`, timerSeconds: 300 },
+          { text: `Ướp ${mainLower} với hành tỏi băm, nước mắm, chút đường và tiêu trong 15–20 phút cho thấm sâu.`, voiceText: `Bước 2. Ướp ${mainLower} trong 15 phút.`, timerSeconds: prepSec },
+          { text: `Phi thơm hành tỏi trên lửa vừa, cho ${mainLower} vào đảo săn mặt ngoài cho thơm.`, voiceText: `Bước 3. Xào săn ${mainLower} trên lửa vừa.`, timerSeconds: 300 },
+          { text: `Thêm nước xâm xấp (hoặc nước dừa), hạ lửa nhỏ liu riu kho đến khi nước sánh lại và nguyên liệu mềm đậm đà.`, voiceText: `Bước 4. Kho nhỏ lửa cho đến khi nước sánh lại.`, timerSeconds: Math.max(600, cookSec - 300) },
+          { text: `Nêm lại vừa miệng, rắc tiêu xay và hành lá rồi tắt bếp. Dùng nóng với cơm trắng.`, voiceText: `Bước 5. Nêm nếm lại và hoàn thành món ${title}.`, timerSeconds: 0 }
+        ],
+        "Xào": [
+          { text: `Rửa sạch ${mainLower} và rau củ đi kèm, để thật ráo nước để khi xào không bị chảy nước.`, voiceText: `Bước 1. Sơ chế và để thật ráo ${mainLower}.`, timerSeconds: 300 },
+          { text: `Chuẩn bị gia vị xào sẵn ra chén (dầu hào hoặc nước mắm, chút đường, tiêu) để khi xào thao tác nhanh tay.`, voiceText: `Bước 2. Pha sẵn gia vị xào ra chén.`, timerSeconds: 180 },
+          { text: `Làm nóng chảo với dầu ăn, phi thơm hành tỏi băm trên lửa vừa rồi cho nguyên liệu chín lâu vào trước.`, voiceText: `Bước 3. Phi thơm hành tỏi và xào nguyên liệu chính.`, timerSeconds: 240 },
+          { text: `Tăng lửa lớn, đảo nhanh tay cho ${mainLower} chín tới, rưới gia vị đã pha đều khắp chảo rồi tắt bếp ngay để giữ độ giòn ngọt.`, voiceText: `Bước 4. Đảo nhanh lửa lớn, rưới gia vị và tắt bếp.`, timerSeconds: Math.min(360, cookSec) },
+          { text: `Trút ra đĩa, rắc thêm chút tiêu xay và dùng nóng.`, voiceText: `Bước 5. Trình bày ra đĩa và thưởng thức.`, timerSeconds: 0 }
+        ],
+        "Canh": [
+          { text: `Rửa sạch ${mainLower}, chần nhanh qua nước sôi 2–3 phút nếu là thịt/sườn/xương để nước canh trong và ngọt thanh.`, voiceText: `Bước 1. Sơ chế sạch ${mainLower}.`, timerSeconds: 300 },
+          { text: `Đun sôi khoảng 1,2–1,5 lít nước với hành tím đập dập, thả ${mainLower} vào nấu trên lửa nhỏ đến vừa và hớt sạch bọt.`, voiceText: `Bước 2. Nấu ${mainLower} và hớt sạch bọt.`, timerSeconds: Math.max(480, Math.round(cookSec * 0.6)) },
+          { text: `Cho rau củ/nguyên liệu chín nhanh vào nấu thêm 5–10 phút đến khi vừa mềm tới.`, voiceText: `Bước 3. Cho rau củ vào nấu chín mềm.`, timerSeconds: Math.max(300, Math.round(cookSec * 0.3)) },
+          { text: `Nêm nước mắm/muối và hạt nêm vừa ăn, tắt bếp rồi rắc hành ngò và tiêu xay.`, voiceText: `Bước 4. Nêm nếm lại, rắc hành ngò và tắt bếp.`, timerSeconds: 0 }
+        ],
+        "Chiên/Nướng": [
+          { text: `Rửa sạch ${mainLower} và dùng khăn giấy thấm thật khô mặt ngoài (giúp món chiên/nướng giòn và không bắn dầu).`, voiceText: `Bước 1. Sơ chế và thấm thật khô ${mainLower}.`, timerSeconds: 300 },
+          { text: `Ướp đều gia vị trong 15–20 phút để món ăn đậm đà từ trong ra ngoài.`, voiceText: `Bước 2. Ướp gia vị trong 15 phút.`, timerSeconds: prepSec },
+          { text: `Làm nóng chảo dầu (hoặc làm nóng trước nồi chiên/lò 180°C trong 3–5 phút). Chế biến lửa vừa đến khi chín bên trong.`, voiceText: `Bước 3. Chiên hoặc nướng lửa vừa cho chín đều.`, timerSeconds: Math.max(480, cookSec - 180) },
+          { text: `Trở mặt và tăng nhiệt nhẹ 2–3 phút cuối cho vỏ ngoài vàng giòn đẹp mắt. Để ráo dầu trên giấy thấm rồi thưởng thức.`, voiceText: `Bước 4. Trở mặt cho vàng giòn và vớt ra giấy thấm dầu.`, timerSeconds: 180 }
+        ]
+      };
+      const steps = categoryStepGuide[category] || [
+        { text: `Rửa sạch ${mainLower} và các nguyên liệu đi kèm, cắt thái vừa ăn rồi để ráo nước.`, voiceText: `Bước 1. Sơ chế sạch ${mainLower} và để ráo.`, timerSeconds: 300 },
+        { text: `Pha sẵn gia vị hoặc ướp ${mainLower} khoảng 10–15 phút cho món ${title} dậy mùi thơm.`, voiceText: `Bước 2. Pha gia vị và ướp cho món ${title}.`, timerSeconds: prepSec },
+        { text: `Chế biến trên lửa vừa khoảng ${Math.max(5, Math.round(cookSec / 60))} phút, trở đều tay cho nguyên liệu chín kỹ bên trong.`, voiceText: `Bước 3. Chế biến lửa vừa cho chín đều.`, timerSeconds: cookSec },
+        { text: `Nêm nếm lại cho vừa khẩu vị gia đình, trình bày ra tô/đĩa và thưởng thức khi còn ngon.`, voiceText: `Bước 4. Nêm nếm lại và hoàn thành món ${title}.`, timerSeconds: 0 }
+      ];
       return {
         id: slug, title, category, emoji, cookTime: time, difficulty, baseServings: 4, isVeg,
         costVnd: estimateDefaultCost(category, mainWikiId), calories: estimateDefaultCalories(category), spicy: inferredSpicy, meals: inferredMeals,
@@ -856,12 +891,7 @@
           { name: category === "Tráng miệng" ? "Nước dừa tươi" : (isVeg ? "Nước tương" : "Nước mắm"), amount: category === "Tráng miệng" ? 400 : 2, unit: category === "Tráng miệng" ? "ml" : "muỗng canh", aisle: category === "Tráng miệng" ? "Rau củ & Nấm" : "Gia vị & Đồ khô" },
           { name: "Gia vị & rau nêm đi kèm", amount: 1, unit: "phần", aisle: "Gia vị & Đồ khô" }
         ],
-        steps: [
-          { text: `Sơ chế sạch ${mainWiki.name.toLowerCase()} và các nguyên liệu đi kèm theo khẩu phần.`, voiceText: `Bước 1. Sơ chế sạch ${mainWiki.name.toLowerCase()} và nguyên liệu.`, timerSeconds: 300 },
-          { text: `Tẩm ướp hoặc chuẩn bị hỗn hợp gia vị đặc trưng cho món ${title}.`, voiceText: `Bước 2. Ướp và chuẩn bị gia vị cho món ${title}.`, timerSeconds: prepSec },
-          { text: `Chế biến chính ở nhiệt độ phù hợp cho đến khi nguyên liệu chín đều, dậy mùi thơm.`, voiceText: `Bước 3. Chế biến chính cho đến khi món ăn chín đều và thơm.`, timerSeconds: cookSec },
-          { text: `Nêm nếm lại cho vừa khẩu vị gia đình, trình bày ra đĩa/tô và thưởng thức.`, voiceText: `Bước 4. Nêm nếm lại và hoàn thành món ${title}.`, timerSeconds: 0 }
-        ]
+        steps
       };
     });
 
@@ -1900,7 +1930,15 @@
     let cookStepIdx = 0, timerInterval = null, timerTotal = 0, timerRemaining = 0, timerRunning = false, wakeLock = null;
     let multiTimers = [], multiTimerTick = null;
 
-    function startCookMode() { cookStepIdx = 0; document.getElementById("cook-recipe-title").textContent = currentRecipe.title; renderCookStep(); renderMultiTimers(); showView("cook"); }
+    function startCookMode() {
+      cookStepIdx = 0;
+      document.getElementById("cook-recipe-title").textContent = currentRecipe.title;
+      renderCookStep();
+      renderMultiTimers();
+      showView("cook");
+      // Tự động đọc Bước 1 ngay trong thao tác bấm để trình duyệt mobile cho phép phát âm thanh
+      setTimeout(() => speakCurrentStep(), 120);
+    }
     function exitCookMode() { stopTimer(); stopVoiceControl(); if (wakeLock) { wakeLock.release(); wakeLock = null; } window.speechSynthesis?.cancel(); showView("detail", { fromPop: true }); }
     function renderCookStep() {
       stopTimer();
@@ -1914,7 +1952,7 @@
       document.getElementById("btn-next").textContent = cookStepIdx === total - 1 ? "Hoàn tất ✓" : "Tiếp →";
       const tb = document.getElementById("cook-timer-container");
       if (step.timerSeconds > 0) { tb.classList.remove("hidden"); timerTotal = step.timerSeconds; timerRemaining = step.timerSeconds; updateTimerUI(); } else tb.classList.add("hidden");
-      if (voiceEnabled) speakCurrentStep();
+      if (currentView === "cook") speakCurrentStep();
     }
     function prevStep() { if (cookStepIdx > 0) { cookStepIdx--; renderCookStep(); } }
     function nextStep() {
@@ -2012,21 +2050,123 @@
     }
     function playBeep(f = 520, d = 0.18) { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const o = ctx.createOscillator(); o.frequency.value = f; o.connect(ctx.destination); o.start(); setTimeout(() => { o.stop(); ctx.close(); }, d * 1000); } catch (e) {} }
 
-    let voiceEnabled = false, recognition = null;
-    function speakCurrentStep() { if (!("speechSynthesis" in window) || !currentRecipe) return; window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(currentRecipe.steps[cookStepIdx].voiceText || currentRecipe.steps[cookStepIdx].text); u.lang = "vi-VN"; u.rate = 0.95; window.speechSynthesis.speak(u); }
+    let voiceEnabled = false, recognition = null, isSpeaking = false, lastVoiceCmdAt = 0;
+    function normalizeVoiceCmd(str) {
+      return (str || "").toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+    }
+    function pickViVoice() {
+      const voices = window.speechSynthesis?.getVoices?.() || [];
+      return voices.find(v => /^vi(-|_|$)/i.test(v.lang)) || voices.find(v => /vietnam/i.test(v.name)) || null;
+    }
+    function speakCurrentStep() {
+      if (!("speechSynthesis" in window) || !currentRecipe) return;
+      const step = currentRecipe.steps[cookStepIdx];
+      if (!step) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(step.voiceText || step.text);
+        u.lang = "vi-VN";
+        u.rate = 0.96;
+        const vi = pickViVoice();
+        if (vi) u.voice = vi;
+        isSpeaking = true;
+        u.onend = () => { setTimeout(() => { isSpeaking = false; }, 350); };
+        u.onerror = () => { isSpeaking = false; };
+        window.speechSynthesis.speak(u);
+      } catch (e) {
+        isSpeaking = false;
+      }
+    }
+    function handleVoiceTranscript(alternatives) {
+      if (!voiceEnabled || isSpeaking) return;
+      const now = Date.now();
+      if (now - lastVoiceCmdAt < 1200) return;
+      const raw = alternatives[0] || "";
+      const hintEl = document.getElementById("voice-hint");
+      if (hintEl) hintEl.textContent = `Nghe thấy: "${raw}"`;
+      for (const alt of alternatives) {
+        const cmd = normalizeVoiceCmd(alt);
+        if (!cmd) continue;
+        if (/\b(tiep|xong|qua buoc|buoc sau|buoc moi|ke tiep|duoc roi|ok|next|hoan tat|roi|di)\b/.test(cmd)) {
+          lastVoiceCmdAt = now;
+          playBeep(700, 0.12);
+          nextStep();
+          return;
+        }
+        if (/\b(lui|truoc|quay lai|buoc truoc|back)\b/.test(cmd)) {
+          lastVoiceCmdAt = now;
+          playBeep(450, 0.12);
+          prevStep();
+          return;
+        }
+        if (/\b(doc lai|nhac lai|nghe lai|lap lai|repeat)\b/.test(cmd)) {
+          lastVoiceCmdAt = now;
+          speakCurrentStep();
+          return;
+        }
+        if (/\b(bat dau|dem gio|hen gio)\b/.test(cmd)) {
+          lastVoiceCmdAt = now;
+          if (!timerRunning && timerRemaining > 0) toggleTimer();
+          return;
+        }
+        if (/\b(tam dung|dung lai|stop)\b/.test(cmd)) {
+          lastVoiceCmdAt = now;
+          if (timerRunning) toggleTimer();
+          return;
+        }
+      }
+    }
     function toggleVoiceControl() { voiceEnabled ? stopVoiceControl() : startVoiceControl(); }
     function startVoiceControl() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return (document.getElementById("voice-status").textContent = "Không hỗ trợ giọng nói");
-      voiceEnabled = true; document.getElementById("mic-ring").classList.remove("hidden"); document.getElementById("btn-voice").classList.replace("bg-cream-200", "bg-herb-600");
-      document.getElementById("voice-status").textContent = "Đang nghe giọng nói...";
-      recognition = new SR(); recognition.lang = "vi-VN"; recognition.continuous = true;
-      recognition.onresult = (e) => { const last = e.results[e.results.length - 1][0].transcript.toLowerCase().trim(); document.getElementById("voice-hint").textContent = `Nghe thấy: "${last}"`; if (last.includes("tiếp") || last.includes("xong")) { playBeep(700, 0.12); nextStep(); } else if (last.includes("lùi") || last.includes("trước")) { playBeep(450, 0.12); prevStep(); } else if (last.includes("đọc lại")) speakCurrentStep(); };
-      recognition.onend = () => { if (voiceEnabled) try { recognition.start(); } catch (e) {} };
-      try { recognition.start(); } catch (e) {} speakCurrentStep();
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        document.getElementById("voice-status").textContent = "Trình duyệt không hỗ trợ mic";
+        showToast("Trình duyệt này chưa hỗ trợ nhận diện giọng nói.");
+        return;
+      }
+      voiceEnabled = true;
+      document.getElementById("mic-ring").classList.remove("hidden");
+      document.getElementById("btn-voice").classList.replace("bg-cream-200", "bg-herb-600");
+      document.getElementById("voice-status").textContent = "Đang nghe... nói \"Tiếp\", \"Xong\", \"Lùi\", \"Đọc lại\"";
+      recognition = new SR();
+      recognition.lang = "vi-VN";
+      recognition.continuous = true;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 3;
+      recognition.onstart = () => {
+        if (voiceEnabled) document.getElementById("voice-status").textContent = "Đang nghe... nói \"Tiếp\", \"Xong\", \"Lùi\", \"Đọc lại\"";
+      };
+      recognition.onresult = (e) => {
+        const res = e.results[e.results.length - 1];
+        if (!res || !res.isFinal) return;
+        const alts = [];
+        for (let i = 0; i < res.length; i++) alts.push((res[i].transcript || "").trim());
+        handleVoiceTranscript(alts);
+      };
+      recognition.onerror = (ev) => {
+        const st = document.getElementById("voice-status");
+        if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+          st.textContent = "Chưa cấp quyền micro";
+          showToast("Hãy cho phép quyền micro trong trình duyệt để điều khiển giọng nói.");
+          stopVoiceControl();
+        } else if (ev.error === "no-speech") {
+          st.textContent = "Đang nghe... (chưa nghe thấy lệnh)";
+        } else if (ev.error !== "aborted") {
+          st.textContent = `Lỗi mic: ${ev.error}`;
+        }
+      };
+      recognition.onend = () => {
+        if (voiceEnabled) setTimeout(() => { if (voiceEnabled) try { recognition.start(); } catch (e) {} }, 200);
+      };
+      try { recognition.start(); } catch (e) {}
     }
     function stopVoiceControl() {
-      voiceEnabled = false; document.getElementById("mic-ring").classList.add("hidden"); document.getElementById("btn-voice").classList.replace("bg-herb-600", "bg-cream-200");
-      document.getElementById("voice-status").textContent = "Giọng nói đang tắt"; if (recognition) { try { recognition.stop(); } catch (e) {} recognition = null; }
+      voiceEnabled = false;
+      isSpeaking = false;
+      document.getElementById("mic-ring").classList.add("hidden");
+      document.getElementById("btn-voice").classList.replace("bg-herb-600", "bg-cream-200");
+      document.getElementById("voice-status").textContent = "Giọng nói đang tắt";
+      if (recognition) { try { recognition.onend = null; recognition.stop(); } catch (e) {} recognition = null; }
     }
 
     // ==================== GIA ĐÌNH, SAO LƯU & KHÔI PHỤC ====================
