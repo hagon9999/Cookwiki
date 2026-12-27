@@ -355,5 +355,54 @@ window.DETAILED_RECIPES = {
       { text: "Phi thơm boa-rô, xào nấm với chút nước tương rồi cho vào nồi cháo nấu thêm 5 phút.", voiceText: "Bước 2. Cho nấm xào vào nấu thêm 5 phút.", timerSeconds: 300 },
       { text: "Nêm muối/hạt nêm chay vừa ăn, rắc tiêu và dùng nóng.", voiceText: "Bước 3. Nêm lại và hoàn thành món cháo chay.", timerSeconds: 0 }
     ]
+  },
+  // ==================== SỬA CÔNG THỨC HẢI SẢN CHI TIẾT (v1.6.1) ====================
+  "Mực rim me": {
+    costVnd: 135000, calories: 290, spicy: 1, meals: ["Trưa", "Tối"], isVeg: false,
+    ingredients: [
+      { name: "Mực tươi (mực ống hoặc mực trứng)", amount: 500, unit: "g", aisle: "Thịt & Cá" },
+      { name: "Me chín (vắt lấy nước cốt)", amount: 50, unit: "g", aisle: "Gia vị & Đồ khô" },
+      { name: "Nước mắm", amount: 2, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" },
+      { name: "Đường & tương ớt", amount: 2.5, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" },
+      { name: "Tỏi băm, sả băm, ớt hiểm & gừng", amount: 3, unit: "muỗng canh", aisle: "Rau củ & Nấm" }
+    ],
+    steps: [
+      { text: "Làm sạch mực tươi, bóc màng, rửa với gừng đập dập và chút muối cho hết mùi tanh rồi khứa vảy rồng, cắt khoanh vừa ăn.", voiceText: "Bước 1. Sơ chế sạch mực tươi với gừng và muối rồi cắt khoanh.", timerSeconds: 300 },
+      { text: "Trụng sơ mực qua nước sôi có gừng 30 giây rồi vớt ra để thật ráo giúp mực giòn và không ra nước khi rim.", voiceText: "Bước 2. Trụng nhanh mực 30 giây rồi để ráo.", timerSeconds: 60 },
+      { text: "Ngâm me chín với 80ml nước nóng, dằm lọc bỏ hạt lấy nước cốt; pha cùng nước mắm, đường và tương ớt.", voiceText: "Bước 3. Lọc nước cốt me và pha sốt chua ngọt.", timerSeconds: 180 },
+      { text: "Phi thơm tỏi, sả và ớt băm, cho sốt me vào đun sôi lăn tăn cho sánh nhẹ rồi trút mực vào đảo đều lửa vừa 6–8 phút đến khi sốt áo bóng đẹp.", voiceText: "Bước 4. Phi thơm tỏi sả, nấu sốt me và rim mực 7 phút.", timerSeconds: 420 }
+    ]
+  },
+  "Mực xào dưa chua": {
+    costVnd: 125000, calories: 250, spicy: 1, meals: ["Trưa", "Tối"], isVeg: false,
+    ingredients: [
+      { name: "Mực ống tươi", amount: 450, unit: "g", aisle: "Thịt & Cá" },
+      { name: "Dưa cải chua (rửa sơ, vắt ráo)", amount: 300, unit: "g", aisle: "Rau củ & Nấm" },
+      { name: "Cà chua chín & hành tây", amount: 200, unit: "g", aisle: "Rau củ & Nấm" },
+      { name: "Hành lá, cần tây, gừng & tỏi băm", amount: 1, unit: "bó nhỏ", aisle: "Rau củ & Nấm" },
+      { name: "Nước mắm, dầu hào & đường", amount: 2, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" }
+    ],
+    steps: [
+      { text: "Làm sạch mực tươi, khứa vảy rồng rồi cắt miếng vừa ăn; ướp với gừng sợi, chút nước mắm và tiêu 10 phút.", voiceText: "Bước 1. Sơ chế và ướp mực tươi 10 phút.", timerSeconds: 600 },
+      { text: "Xào nhanh mực trên lửa lớn 2 phút cho săn giòn rồi trút riêng ra đĩa.", voiceText: "Bước 2. Xào nhanh mực lửa lớn 2 phút rồi gắp ra.", timerSeconds: 120 },
+      { text: "Phi thơm tỏi, xào cà chua và dưa chua 4 phút, nêm dầu hào và chút đường cho dịu vị chua.", voiceText: "Bước 3. Xào cà chua và dưa chua 4 phút.", timerSeconds: 240 },
+      { text: "Cho mực và hành tây, cần tây trở lại đảo đều 2 phút rồi tắt bếp.", voiceText: "Bước 4. Trút mực, cần tây vào đảo nhanh 2 phút rồi tắt bếp.", timerSeconds: 120 }
+    ]
+  },
+  "Bánh canh cua": {
+    costVnd: 165000, calories: 440, spicy: 0, meals: ["Sáng", "Trưa", "Tối"], isVeg: false,
+    ingredients: [
+      { name: "Thịt cua biển gỡ sẵn", amount: 250, unit: "g", aisle: "Thịt & Cá" },
+      { name: "Sợi bánh canh bột lọc / bột gạo", amount: 600, unit: "g", aisle: "Gia vị & Đồ khô" },
+      { name: "Xương ống heo (hầm nước dùng)", amount: 450, unit: "g", aisle: "Thịt & Cá" },
+      { name: "Trứng cút luộc & chả cá / chả lụa", amount: 12, unit: "quả", aisle: "Trứng & Sữa" },
+      { name: "Bột năng, dầu điều, hành lá & ngò rí", amount: 3, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" }
+    ],
+    steps: [
+      { text: "Chần xương heo rồi hầm với 1.6 lít nước trong 35 phút, hớt bọt lấy nước dùng ngọt thanh.", voiceText: "Bước 1. Hầm xương heo 35 phút lấy nước dùng.", timerSeconds: 2100 },
+      { text: "Phi thơm hành tỏi với dầu điều rồi xào sơ thịt cua cùng chút nước mắm và tiêu.", voiceText: "Bước 2. Xào thơm thịt cua với dầu điều.", timerSeconds: 240 },
+      { text: "Cho sợi bánh canh, trứng cút và nước bột năng pha loãng vào nồi nước dùng khuấy đều cho sánh nhẹ 5 phút.", voiceText: "Bước 3. Nấu sợi bánh canh sánh nhẹ 5 phút.", timerSeconds: 300 },
+      { text: "Múc ra tô, xếp thịt cua và chả, rắc hành ngò, tiêu xay và dùng nóng.", voiceText: "Bước 4. Xếp thịt cua và dùng nóng.", timerSeconds: 0 }
+    ]
   }
 };

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#D95D24" />
-  <meta name="app-version" content="1.5.2" />
+  <meta name="app-version" content="2.0.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Bếp Wiki" />
@@ -49,6 +49,10 @@
     }
     .mic-active-ring { animation: pulse-ring 1.4s infinite ease-in-out; }
     .timer-ring-circle { transition: stroke-dashoffset 0.5s linear; transform: rotate(-90deg); transform-origin: 50% 50%; }
+    details.cfg-details > summary { list-style: none; }
+    details.cfg-details > summary::-webkit-details-marker { display: none; }
+    details.cfg-details .cfg-chevron { transition: transform 0.2s ease; display: inline-block; }
+    details.cfg-details[open] .cfg-chevron { transform: rotate(180deg); }
   </style>
 </head>
 <body class="bg-cream-100 text-cocoa-900 min-h-screen transition-colors duration-200">
@@ -66,7 +70,7 @@
         <div>
           <h1 class="text-2xl font-extrabold text-cocoa-900 tracking-tight flex items-center gap-1.5">
             🍳 Bếp Wiki
-            <span id="app-version-badge" class="text-[10px] font-bold text-cocoa-400 bg-cream-200/80 px-1.5 py-0.5 rounded-full">v1.5.2</span>
+            <span id="app-version-badge" class="text-[10px] font-bold text-cocoa-400 bg-cream-200/80 px-1.5 py-0.5 rounded-full">v2.0.0</span>
           </h1>
           <p class="text-xs font-medium text-cocoa-400" id="recipe-count-label">100 công thức • Sẵn sàng offline</p>
         </div>
@@ -87,6 +91,7 @@
 
       <div id="category-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1.5"></div>
       <div id="quick-filter-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar pt-1"></div>
+      <div id="region-filter-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar pt-1"></div>
     </header>
 
     <main class="px-4 pt-3.5 flex-1">
@@ -106,91 +111,105 @@
   <!-- ==================== VIEW 2: LÊN THỰC ĐƠN TUẦN ==================== -->
   <div id="view-planner" class="hidden max-w-md mx-auto min-h-screen flex flex-col pb-28 bg-cream-100">
     <header class="sticky top-0 z-20 bg-cream-100/95 backdrop-blur-md border-b border-cream-200 px-4 pt-3.5 pb-3 space-y-2.5">
-      <div class="flex items-center justify-between">
-        <div>
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
           <h1 class="text-2xl font-extrabold text-cocoa-900 tracking-tight">📅 Thực đơn tuần</h1>
           <p class="text-xs font-medium text-cocoa-400" id="planner-summary">Chưa có món nào trong tuần</p>
         </div>
-        <button onclick="autoGenerateWeekPlan()" class="text-xs font-bold bg-terracotta-600 text-white px-3 py-2 rounded-xl shadow-sm active:scale-95">
-          ✨ Gợi ý cả tuần
+        <button onclick="showView('shopping')" class="shrink-0 bg-herb-600 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow-sm active:scale-95 flex items-center gap-1">
+          🛒 Đi chợ
         </button>
       </div>
 
-      <!-- Cấu hình lịch ăn tuần -->
-      <details class="bg-white border border-cream-200 rounded-2xl p-3 text-xs" open>
-        <summary class="font-extrabold text-cocoa-900 cursor-pointer flex items-center justify-between">
-          <span>⚙️ Cấu hình lịch ăn & chế độ</span>
-          <span id="planner-config-badge" class="text-[10px] font-bold bg-herb-50 text-herb-700 px-2 py-0.5 rounded-full"></span>
-        </summary>
-        <div class="mt-3 space-y-3">
-          <div>
-            <div class="font-bold text-cocoa-400 uppercase text-[10px] mb-1">Các bữa cần nấu</div>
-            <div class="grid grid-cols-3 gap-1.5" id="cook-meals-toggle"></div>
-          </div>
-          <div>
-            <div class="font-bold text-cocoa-400 uppercase text-[10px] mb-1">Bữa sáng</div>
-            <select id="planner-breakfast-mode" onchange="savePlannerPrefs()" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-2 font-bold text-cocoa-900">
-              <option value="suggest">☕ Chỉ gợi ý (không nấu, không tính đi chợ)</option>
-              <option value="cook">🍳 Tự nấu ở nhà</option>
-              <option value="skip">⏭️ Bỏ qua bữa sáng</option>
-            </select>
-          </div>
-          <div>
-            <div class="font-bold text-cocoa-400 uppercase text-[10px] mb-1">Chế độ thực đơn</div>
-            <select id="planner-diet-mode" onchange="savePlannerPrefs()" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-2 font-bold text-cocoa-900">
-              <option value="normal">🍗 Bình thường (Mặn đủ món)</option>
-              <option value="mixed_veg">🌿 Xen kẽ mặn + chay</option>
-              <option value="veg">🥬 Thuần chay cả tuần</option>
-              <option value="diet">🥗 Ăn kiêng (Eat Clean / Kiểm soát calo)</option>
-            </select>
-          </div>
+      <!-- Khối Cấu hình & Gợi ý cả tuần (thu gọn mặc định) -->
+      <div class="bg-white border border-cream-200 rounded-2xl p-2.5 space-y-2 shadow-sm">
+        <details id="planner-config-details" class="cfg-details text-xs">
+          <summary class="cursor-pointer flex items-center justify-between gap-2 bg-cream-50 border border-cream-200 rounded-xl px-3 py-2 active:bg-cream-200/60">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-6 h-6 rounded-lg bg-white border border-cream-200 flex items-center justify-center text-sm shrink-0">⚙️</span>
+              <div class="min-w-0">
+                <div class="font-extrabold text-cocoa-900 leading-tight">Cấu hình lịch ăn & chế độ</div>
+                <div id="planner-config-summary" class="text-[10px] font-semibold text-cocoa-400 truncate">Mặn • Trưa, Tối • Sáng gợi ý</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="planner-config-badge" class="text-[10px] font-bold bg-herb-50 text-herb-700 px-2 py-0.5 rounded-full">Mặn</span>
+              <span class="cfg-chevron text-cocoa-400 text-xs font-bold">▾</span>
+            </div>
+          </summary>
+          <div class="mt-3 space-y-3 px-0.5">
+            <div>
+              <div class="font-bold text-cocoa-400 uppercase text-[10px] mb-1">Các bữa cần nấu</div>
+              <div class="grid grid-cols-3 gap-1.5" id="cook-meals-toggle"></div>
+            </div>
+            <div>
+              <div class="font-bold text-cocoa-400 uppercase text-[10px] mb-1">Bữa sáng</div>
+              <select id="planner-breakfast-mode" onchange="savePlannerPrefs()" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-2 font-bold text-cocoa-900">
+                <option value="suggest">☕ Chỉ gợi ý (không nấu, không tính đi chợ)</option>
+                <option value="cook">🍳 Tự nấu ở nhà</option>
+                <option value="skip">⏭️ Bỏ qua bữa sáng</option>
+              </select>
+            </div>
+            <div>
+              <div class="font-bold text-cocoa-400 uppercase text-[10px] mb-1">Chế độ thực đơn</div>
+              <select id="planner-diet-mode" onchange="savePlannerPrefs()" class="w-full bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-2 font-bold text-cocoa-900">
+                <option value="normal">🍗 Bình thường (Mặn đủ món)</option>
+                <option value="mixed_veg">🌿 Xen kẽ mặn + chay</option>
+                <option value="veg">🥬 Thuần chay cả tuần</option>
+                <option value="diet">🥗 Ăn kiêng (Eat Clean / Kiểm soát calo)</option>
+              </select>
+            </div>
 
-          <!-- Cấu hình chi tiết cho Ăn kiêng -->
-          <div id="diet-options-box" class="hidden bg-herb-50/70 border border-herb-100 rounded-xl p-2.5 space-y-2">
-            <div class="font-extrabold text-herb-700 text-[11px]">🥗 Tùy chỉnh mục tiêu ăn kiêng</div>
-            <div class="grid grid-cols-1 gap-1.5">
-              <label class="flex items-center justify-between gap-2">
-                <span class="font-semibold text-cocoa-900">Trần calo mỗi món</span>
-                <select id="diet-max-cal" onchange="savePlannerPrefs()" class="bg-white border border-cream-300 rounded-lg px-2 py-1 font-bold text-cocoa-900">
+            <!-- Cấu hình chi tiết cho Ăn kiêng -->
+            <div id="diet-options-box" class="hidden bg-herb-50/70 border border-herb-100 rounded-xl p-2.5 space-y-2">
+              <div class="font-extrabold text-herb-700 text-[11px]">🥗 Tùy chỉnh mục tiêu ăn kiêng</div>
+              <div class="grid grid-cols-1 gap-1.5">
+                <label class="flex items-center justify-between gap-2">
+                  <span class="font-semibold text-cocoa-900">Trần calo mỗi món</span>
+                  <select id="diet-max-cal" onchange="savePlannerPrefs()" class="bg-white border border-cream-300 rounded-lg px-2 py-1 font-bold text-cocoa-900">
+                    <option value="0">Không giới hạn</option>
+                    <option value="250">≤ 250 kcal</option>
+                    <option value="320">≤ 320 kcal</option>
+                    <option value="400">≤ 400 kcal</option>
+                  </select>
+                </label>
+                <label class="flex items-center gap-2 font-semibold text-cocoa-900">
+                  <input id="diet-no-fried" type="checkbox" onchange="savePlannerPrefs()" class="w-4 h-4 accent-herb-600 rounded" />
+                  Hạn chế món chiên/nướng nhiều dầu
+                </label>
+                <label class="flex items-center gap-2 font-semibold text-cocoa-900">
+                  <input id="diet-low-carb" type="checkbox" onchange="savePlannerPrefs()" class="w-4 h-4 accent-herb-600 rounded" />
+                  Ít tinh bột (Low-carb, tránh bún/phở/mì/ngọt)
+                </label>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex flex-col gap-1">
+                <span class="font-bold text-cocoa-400 text-[10px] uppercase">Ngân sách tuần (đ)</span>
+                <input id="planner-budget-input" type="text" inputmode="numeric" placeholder="1.000.000"
+                  oninput="formatBudgetInputLive(this)" onchange="savePlannerPrefs()"
+                  class="bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-1.5 font-bold text-cocoa-900" />
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-bold text-cocoa-400 text-[10px] uppercase">Ngày thường tối đa</span>
+                <select id="planner-weekday-time" onchange="savePlannerPrefs()" class="bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-1.5 font-bold text-cocoa-900">
                   <option value="0">Không giới hạn</option>
-                  <option value="250">≤ 250 kcal</option>
-                  <option value="320">≤ 320 kcal</option>
-                  <option value="400">≤ 400 kcal</option>
+                  <option value="20">≤ 20 phút</option>
+                  <option value="30">≤ 30 phút</option>
+                  <option value="45">≤ 45 phút</option>
                 </select>
-              </label>
-              <label class="flex items-center gap-2 font-semibold text-cocoa-900">
-                <input id="diet-no-fried" type="checkbox" onchange="savePlannerPrefs()" class="w-4 h-4 accent-herb-600 rounded" />
-                Hạn chế món chiên/nướng nhiều dầu
-              </label>
-              <label class="flex items-center gap-2 font-semibold text-cocoa-900">
-                <input id="diet-low-carb" type="checkbox" onchange="savePlannerPrefs()" class="w-4 h-4 accent-herb-600 rounded" />
-                Ít tinh bột (Low-carb, tránh bún/phở/mì/ngọt)
               </label>
             </div>
           </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <label class="flex flex-col gap-1">
-              <span class="font-bold text-cocoa-400 text-[10px] uppercase">Ngân sách tuần (đ)</span>
-              <input id="planner-budget-input" type="text" inputmode="numeric" placeholder="1.000.000"
-                oninput="formatBudgetInputLive(this)" onchange="savePlannerPrefs()"
-                class="bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-1.5 font-bold text-cocoa-900" />
-            </label>
-            <label class="flex flex-col gap-1">
-              <span class="font-bold text-cocoa-400 text-[10px] uppercase">Ngày thường tối đa</span>
-              <select id="planner-weekday-time" onchange="savePlannerPrefs()" class="bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-1.5 font-bold text-cocoa-900">
-                <option value="0">Không giới hạn</option>
-                <option value="20">≤ 20 phút</option>
-                <option value="30">≤ 30 phút</option>
-                <option value="45">≤ 45 phút</option>
-              </select>
-            </label>
-          </div>
-        </div>
-      </details>
+        </details>
+        <button onclick="autoGenerateWeekPlan()" class="w-full bg-terracotta-600 text-white text-xs font-extrabold py-2.5 px-3 rounded-xl shadow-sm active:scale-[0.98] flex items-center justify-center gap-1.5">
+          <span>✨ Gợi ý cả tuần theo cấu hình trên</span>
+        </button>
+      </div>
 
       <div id="planner-budget-bar-wrap" class="hidden space-y-1 bg-white border border-cream-200 rounded-xl px-3 py-2">
-        <div class="flex justify-between text-[11px] font-bold">
+        <div class="flex justify-between items-center text-[11px] font-bold gap-2">
           <span id="planner-cost-label" class="text-cocoa-600"></span>
           <span id="planner-budget-status"></span>
         </div>
@@ -199,12 +218,9 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-between gap-2">
-        <button onclick="showView('shopping')" class="flex-1 bg-herb-600 text-white text-sm font-bold py-2.5 rounded-xl shadow-sm active:scale-[0.98]">
-          🛒 Xem danh sách đi chợ
-        </button>
-        <button onclick="clearWeekPlan()" class="bg-white border border-cream-300 text-cocoa-600 text-xs font-semibold px-3 py-2.5 rounded-xl">
-          Xóa hết
+      <div class="flex justify-end">
+        <button onclick="clearWeekPlan()" class="text-[11px] font-semibold text-cocoa-400 hover:text-red-600 px-2 py-0.5 rounded-lg">
+          🗑️ Xóa hết thực đơn tuần
         </button>
       </div>
     </header>
@@ -372,6 +388,7 @@
           <div class="flex flex-wrap items-center gap-1.5 mb-1">
             <span id="detail-tag" class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-terracotta-50 text-terracotta-700"></span>
             <span id="detail-protein" class="inline-block text-xs font-bold px-2 py-0.5 rounded-full bg-cream-100 text-cocoa-600"></span>
+            <span id="detail-region" class="hidden inline-block text-xs font-bold px-2 py-0.5 rounded-full bg-herb-50 text-herb-700"></span>
             <span id="detail-spicy" class="hidden inline-block text-xs font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800"></span>
           </div>
           <h2 id="detail-title" class="text-xl font-extrabold text-cocoa-900 leading-tight"></h2>
@@ -532,9 +549,13 @@
           <button type="button" onclick="selectPlanMeal('Tối')" data-meal="Tối" class="plan-meal-btn py-2 rounded-xl border border-cream-300 bg-white font-bold text-sm">Tối</button>
         </div>
       </div>
-      <div id="plan-recipe-picker-wrap" class="hidden">
-        <label class="text-xs font-bold text-cocoa-400 uppercase">Chọn món</label>
-        <select id="plan-recipe-select" class="w-full mt-1 bg-white border border-cream-300 rounded-xl px-3 py-2.5 font-semibold text-cocoa-900"></select>
+      <div id="plan-recipe-picker-wrap" class="hidden space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold text-cocoa-400 uppercase">Lọc nhanh & chọn món</label>
+          <span id="plan-recipe-count" class="text-[11px] font-bold text-herb-700"></span>
+        </div>
+        <div id="plan-filter-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <select id="plan-recipe-select" class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2.5 font-semibold text-cocoa-900"></select>
       </div>
       <button onclick="confirmAddToPlan()" class="w-full bg-terracotta-600 text-white font-extrabold py-3.5 rounded-2xl mt-2 shadow-md">Lưu vào thực đơn</button>
     </div>
@@ -627,8 +648,18 @@
   <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-cocoa-900 text-cream-50 text-xs font-bold px-4 py-2.5 rounded-full shadow-lg text-center max-w-[90vw]"></div>
 
   <script src="./recipes-extra.js"></script>
+  <script src="./data/batch-01.js"></script>
+  <script src="./data/batch-02.js"></script>
+  <script src="./data/batch-03.js"></script>
+  <script src="./data/batch-04.js"></script>
+  <script src="./data/batch-05.js"></script>
+  <script src="./data/batch-06.js"></script>
+  <script src="./data/batch-07.js"></script>
+  <script src="./data/batch-08.js"></script>
+  <script src="./data/batch-09.js"></script>
+  <script src="./data/batch-10.js"></script>
   <script>
-    const APP_VERSION = "1.5.2";
+    const APP_VERSION = "2.0.0";
 
     const WIKI_DATA = {
       "thit-ba-chi": { name: "Thịt ba chỉ" },
@@ -636,6 +667,8 @@
       "nuoc-mam": { name: "Nước mắm" },
       "hanh-toi": { name: "Hành tím & Tỏi" },
       "tom": { name: "Tôm tươi" },
+      "muc": { name: "Mực tươi" },
+      "cua": { name: "Cua biển" },
       "thit-ga": { name: "Thịt gà" },
       "ca": { name: "Cá tươi" },
       "dau-hu": { name: "Đậu hũ (Đậu phụ)" },
@@ -698,10 +731,10 @@
       ["Cá nục kho cà chua", "Kho", "🐟", 50, "Dễ", "ca"], ["Thịt kho mắm ruốc sả ớt", "Kho", "🥩", 25, "Dễ", "thit-ba-chi"],
       ["Trứng cút kho thịt bằm", "Kho", "🥚", 25, "Dễ", "trung"], ["Cá hú kho nước dừa", "Kho", "🐟", 40, "Dễ", "ca"],
       ["Bò kho bánh mì", "Kho", "🍲", 90, "Khó", "thit-bo"], ["Đậu hũ kho nấm rơm", "Kho", "🍄", 25, "Dễ", "dau-hu"],
-      ["Mực rim me", "Kho", "🦑", 25, "Dễ", "tom"],
+      ["Mực rim me", "Kho", "🦑", 25, "Dễ", "muc"],
       ["Rau muống xào tỏi", "Xào", "🥬", 10, "Dễ", "rau-cu"], ["Bò xào khoai tây", "Xào", "🥔", 25, "Dễ", "thit-bo"],
       ["Bò xào hành tây", "Xào", "🥩", 15, "Dễ", "thit-bo"], ["Bò lúc lắc", "Xào", "🥩", 20, "Trung bình", "thit-bo"],
-      ["Mực xào dưa chua", "Xào", "🦑", 20, "Dễ", "tom"], ["Tôm xào bông cải xanh", "Xào", "🥦", 15, "Dễ", "tom"],
+      ["Mực xào dưa chua", "Xào", "🦑", 20, "Dễ", "muc"], ["Tôm xào bông cải xanh", "Xào", "🥦", 15, "Dễ", "tom"],
       ["Đậu cô ve xào thịt bò", "Xào", "🫛", 15, "Dễ", "thit-bo"], ["Bầu xào trứng", "Xào", "🥚", 15, "Dễ", "trung"],
       ["Cải thìa xào dầu hào", "Xào", "🥬", 12, "Dễ", "rau-cu"], ["Hủ tiếu xào thập cẩm", "Xào", "🍜", 25, "Trung bình", "tom"],
       ["Mướp đắng (khổ qua) xào trứng", "Xào", "🥒", 15, "Dễ", "trung"], ["Lòng gà xào mướp hương", "Xào", "🍗", 20, "Dễ", "thit-ga"],
@@ -726,7 +759,7 @@
       ["Phở bò Hà Nội", "Bún/Phở/Mì", "🍜", 180, "Khó", "thit-bo"], ["Phở gà ta", "Bún/Phở/Mì", "🍜", 90, "Trung bình", "thit-ga"],
       ["Bún bò Huế", "Bún/Phở/Mì", "🍲", 150, "Khó", "thit-bo"], ["Bún riêu cua", "Bún/Phở/Mì", "🦀", 60, "Trung bình", "rau-cu"],
       ["Bún thịt nướng", "Bún/Phở/Mì", "🥗", 45, "Trung bình", "thit-ba-chi"], ["Hủ tiếu Nam Vang", "Bún/Phở/Mì", "🍜", 90, "Khó", "tom"],
-      ["Mì Quảng gà", "Bún/Phở/Mì", "🍜", 60, "Trung bình", "thit-ga"], ["Bánh canh cua", "Bún/Phở/Mì", "🍲", 50, "Trung bình", "tom"],
+      ["Mì Quảng gà", "Bún/Phở/Mì", "🍜", 60, "Trung bình", "thit-ga"], ["Bánh canh cua", "Bún/Phở/Mì", "🍲", 50, "Trung bình", "cua"],
       ["Bún chả Hà Nội", "Bún/Phở/Mì", "🍢", 50, "Trung bình", "thit-ba-chi"], ["Miến gà nấu măng", "Bún/Phở/Mì", "🥣", 45, "Dễ", "thit-ga"],
       ["Mì xào bò rau cải", "Bún/Phở/Mì", "🍝", 20, "Dễ", "thit-bo"], ["Cháo thịt bằm hành tiêu", "Bún/Phở/Mì", "🥣", 35, "Dễ", "thit-ba-chi"],
       ["Gỏi cuốn tôm thịt", "Gỏi/Cuốn", "🌯", 30, "Dễ", "tom"], ["Gỏi gà xé phay bắp cải", "Gỏi/Cuốn", "🥗", 30, "Dễ", "thit-ga"],
@@ -777,7 +810,7 @@
 
     function estimateDefaultCost(category, mainWikiId) {
       if (category === "Chay" || category === "Tráng miệng") return 45000;
-      if (mainWikiId === "thit-bo" || mainWikiId === "tom") return 115000;
+      if (mainWikiId === "thit-bo" || mainWikiId === "tom" || mainWikiId === "muc" || mainWikiId === "cua") return 125000;
       if (mainWikiId === "ca" || mainWikiId === "thit-ga" || mainWikiId === "thit-ba-chi") return 85000;
       return 60000;
     }
@@ -823,11 +856,41 @@
       };
     });
 
+    // Gộp thêm các món đặc sản vùng miền (từ ./data/batch-*.js) không trùng tên
+    (function mergeRegionalRecipes() {
+      const existingIds = new Set(BASE_RECIPES.map(r => r.id));
+      (window.REGIONAL_RECIPES || []).forEach(raw => {
+        const slug = makeSlug(raw.title);
+        if (existingIds.has(slug)) return;
+        existingIds.add(slug);
+        BASE_RECIPES.push({
+          id: slug,
+          title: raw.title,
+          category: raw.category || "Gia đình",
+          emoji: raw.emoji || "🍲",
+          cookTime: raw.cookTime || 30,
+          difficulty: raw.difficulty || "Dễ",
+          baseServings: 4,
+          isVeg: !!raw.isVeg,
+          region: raw.region || "",
+          costVnd: raw.costVnd || 90000,
+          calories: raw.calories || 300,
+          spicy: raw.spicy || 0,
+          meals: raw.meals || ["Trưa", "Tối"],
+          ingredients: (raw.ingredients || []).map(i => ({ ...i, aisle: i.aisle || guessAisle(i.name) })),
+          steps: raw.steps || []
+        });
+      });
+    })();
+
+    const REGIONS = ["Tất cả vùng", "Miền Bắc", "Miền Trung", "Miền Nam", "Tây Nguyên", "Miền Tây"];
     const WEEK_DAYS = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
     let customAiRecipes = JSON.parse(localStorage.getItem("bep_wiki_ai_recipes") || "[]");
     let customFamilyRecipes = JSON.parse(localStorage.getItem("bep_wiki_custom_recipes") || "[]");
     let RECIPES = [];
     let activeCategory = "Tất cả";
+    let activeRegion = "Tất cả vùng";
+    let visibleLibraryLimit = 40;
     let quickFilters = { fast: false, mild: false, veg: false, saved: false, cooked: false, hideAllergens: true };
     let selectedAllergens = new Set(JSON.parse(localStorage.getItem("bep_wiki_allergens") || "[]"));
     let savedRecipes = new Set(JSON.parse(localStorage.getItem("bep_wiki_saved") || "[]"));
@@ -889,6 +952,7 @@
       renderAllergenChips();
       renderCategories();
       renderQuickFilters();
+      renderRegionFilters();
       filterRecipes();
       renderPlanner();
       renderPantryChips();
@@ -1030,24 +1094,44 @@
       filterRecipes();
     }
 
+    function renderRegionFilters() {
+      const el = document.getElementById("region-filter-chips");
+      if (!el) return;
+      el.innerHTML = REGIONS.map(reg => {
+        const active = reg === activeRegion;
+        const count = reg === "Tất cả vùng" ? RECIPES.filter(r => r.region).length : RECIPES.filter(r => r.region === reg).length;
+        if (reg !== "Tất cả vùng" && count === 0) return "";
+        const label = reg === "Tất cả vùng" ? "📍 Tất cả vùng" : `${reg} (${count})`;
+        return `<button onclick="setRegion('${reg}')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border ${active ? 'bg-terracotta-50 text-terracotta-700 border-terracotta-500' : 'bg-white text-cocoa-400 border-cream-200'}">${label}</button>`;
+      }).join("");
+    }
+
+    function setRegion(reg) { activeRegion = reg; visibleLibraryLimit = 40; renderRegionFilters(); filterRecipes(); }
+    function loadMoreRecipes() { visibleLibraryLimit += 40; filterRecipes(true); }
+
     function resetLibraryFilters() {
       activeCategory = "Tất cả";
+      activeRegion = "Tất cả vùng";
+      visibleLibraryLimit = 40;
       quickFilters = { fast: false, mild: false, veg: false, saved: false, cooked: false, hideAllergens: false };
       document.getElementById("search-input").value = "";
       renderCategories();
       renderQuickFilters();
+      renderRegionFilters();
       filterRecipes();
     }
 
-    function setCategory(cat) { activeCategory = cat; renderCategories(); filterRecipes(); }
+    function setCategory(cat) { activeCategory = cat; visibleLibraryLimit = 40; renderCategories(); filterRecipes(); }
     function clearSearch() { document.getElementById("search-input").value = ""; filterRecipes(); }
 
-    function filterRecipes() {
+    function filterRecipes(keepLimit = false) {
+      if (!keepLimit) visibleLibraryLimit = 40;
       const q = document.getElementById("search-input").value.trim().toLowerCase();
       document.getElementById("clear-search").classList.toggle("hidden", !q);
       let hiddenByAllergen = 0;
       const filtered = RECIPES.filter(r => {
         if (activeCategory !== "Tất cả" && r.category !== activeCategory) return false;
+        if (activeRegion !== "Tất cả vùng" && r.region !== activeRegion) return false;
         if (q && !r.title.toLowerCase().includes(q) && !r.ingredients.some(i => i.name.toLowerCase().includes(q))) return false;
         if (quickFilters.fast && r.cookTime > 20) return false;
         if (quickFilters.mild && (r.spicy || 0) >= 2) return false;
@@ -1072,17 +1156,19 @@
       if (!filtered.length) { list.innerHTML = ""; empty.classList.remove("hidden"); return; }
       empty.classList.add("hidden");
 
+      const slice = filtered.slice(0, visibleLibraryLimit);
       const grouped = {};
       PROTEIN_ORDER.forEach(g => grouped[g] = []);
-      filtered.forEach(r => grouped[getProteinGroup(r)].push(r));
+      slice.forEach(r => grouped[getProteinGroup(r)].push(r));
 
-      list.innerHTML = PROTEIN_ORDER.filter(g => grouped[g].length > 0).map(groupName => {
+      const sectionsHtml = PROTEIN_ORDER.filter(g => grouped[g].length > 0).map(groupName => {
         const rows = grouped[groupName]
           .sort((a, b) => a.title.localeCompare(b.title, "vi"))
           .map(r => {
             const cookedCount = cookedHistory[r.id]?.count || 0;
             const costPerServing = formatVnd((r.costVnd || 80000) / (r.baseServings || 4));
             const spicyIcon = r.spicy === 2 ? "🌶️🌶️" : (r.spicy === 1 ? "🌶️" : "");
+            const regionBadge = r.region ? `<span class="px-2 py-0.5 rounded-full bg-herb-50 text-herb-700 font-semibold">📍 ${r.region}</span>` : "";
             return `
             <div class="bg-white border border-cream-200 rounded-3xl p-3 flex items-center gap-3 shadow-sm">
               <button onclick="openRecipe('${r.id}')" class="flex-1 min-w-0 flex items-center gap-3 text-left">
@@ -1091,6 +1177,7 @@
                   <div class="font-extrabold text-cocoa-900 text-sm truncate">${r.title} ${spicyIcon}</div>
                   <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] font-medium text-cocoa-400">
                     <span class="px-2 py-0.5 rounded-full bg-cream-100 text-cocoa-600 font-semibold">${r.category}</span>
+                    ${regionBadge}
                     <span>⏱ ${r.cookTime}p</span>
                     <span>~${costPerServing}</span>
                     <span>${r.calories || 300} kcal</span>
@@ -1103,6 +1190,9 @@
           }).join("");
         return `<section class="space-y-2"><h2 class="text-xs font-extrabold uppercase tracking-wider text-cocoa-600 px-1">${groupName} (${grouped[groupName].length})</h2><div class="space-y-2.5">${rows}</div></section>`;
       }).join("");
+      const remaining = filtered.length - slice.length;
+      const moreBtn = remaining > 0 ? `<button onclick="loadMoreRecipes()" class="w-full mt-2 bg-white border border-cream-300 text-cocoa-900 text-xs font-extrabold py-3 rounded-2xl shadow-sm active:scale-[0.98]">Xem thêm ${Math.min(40, remaining)} / ${remaining} món còn lại ↓</button>` : "";
+      list.innerHTML = sectionsHtml + moreBtn;
     }
 
     // ==================== AI MÓN MỚI ====================
@@ -1325,7 +1415,13 @@
       document.getElementById("diet-options-box").classList.toggle("hidden", plannerPrefs.dietMode !== "diet");
       renderCookMealsToggle();
       const badgeMap = { normal: "Mặn", mixed_veg: "Xen kẽ chay", veg: "Thuần chay", diet: "Ăn kiêng" };
-      document.getElementById("planner-config-badge").textContent = badgeMap[plannerPrefs.dietMode] || "Mặn";
+      const modeLabel = badgeMap[plannerPrefs.dietMode] || "Mặn";
+      document.getElementById("planner-config-badge").textContent = modeLabel;
+      const bMap = { suggest: "Sáng gợi ý", cook: "Tự nấu sáng", skip: "Bỏ sáng" };
+      const mealsText = (plannerPrefs.cookMeals || ["Trưa", "Tối"]).join(", ");
+      const dietExtra = (plannerPrefs.dietMode === "diet" && plannerPrefs.dietMaxCal > 0) ? ` ≤${plannerPrefs.dietMaxCal}kcal` : "";
+      const summaryEl = document.getElementById("planner-config-summary");
+      if (summaryEl) summaryEl.textContent = `${modeLabel}${dietExtra} • ${mealsText} • ${bMap[plannerPrefs.breakfastMode] || "Sáng gợi ý"}`;
     }
 
     function renderCookMealsToggle() {
@@ -1363,12 +1459,52 @@
 
     function saveWeekPlan() { localStorage.setItem("bep_wiki_week_plan", JSON.stringify(weekPlan)); }
 
-    function populatePlanModalSelects() {
-      document.getElementById("plan-day-select").innerHTML = WEEK_DAYS.map(d => `<option value="${d}">${d}</option>`).join("");
+    let activePlanFilter = "all";
+    const PLAN_FILTER_OPTIONS = [
+      { key: "all", label: "Tất cả" },
+      { key: "Thịt heo", label: "🐷 Thịt heo" },
+      { key: "Thịt bò", label: "🐮 Thịt bò" },
+      { key: "Thịt gà", label: "🐔 Thịt gà" },
+      { key: "Cá", label: "🐟 Cá" },
+      { key: "Hải sản", label: "🦐 Hải sản" },
+      { key: "Trứng", label: "🥚 Trứng" },
+      { key: "Canh", label: "🥣 Canh" },
+      { key: "Chay", label: "🥬 Chay" }
+    ];
+
+    function renderPlanFilterChips() {
+      const el = document.getElementById("plan-filter-chips");
+      if (!el) return;
+      el.innerHTML = PLAN_FILTER_OPTIONS.map(opt => {
+        const active = activePlanFilter === opt.key;
+        return `<button type="button" onclick="setPlanFilter('${opt.key}')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border ${active ? 'bg-terracotta-600 text-white border-terracotta-600' : 'bg-white text-cocoa-600 border-cream-300'}">${opt.label}</button>`;
+      }).join("");
+    }
+
+    function setPlanFilter(filterKey) {
+      activePlanFilter = filterKey;
+      renderPlanFilterChips();
+      populatePlanRecipeOptions();
+    }
+
+    function populatePlanRecipeOptions() {
+      const list = RECIPES.filter(r => {
+        if (activePlanFilter === "all") return true;
+        if (activePlanFilter === "Canh") return r.category === "Canh";
+        if (activePlanFilter === "Chay") return r.isVeg || r.category === "Chay";
+        return getProteinGroup(r) === activePlanFilter;
+      });
+      const countEl = document.getElementById("plan-recipe-count");
+      if (countEl) countEl.textContent = `${list.length} món`;
+      const selectEl = document.getElementById("plan-recipe-select");
+      if (!list.length) {
+        selectEl.innerHTML = `<option value="">Không có món phù hợp</option>`;
+        return;
+      }
       const grouped = {};
       PROTEIN_ORDER.forEach(g => grouped[g] = []);
-      RECIPES.forEach(r => grouped[getProteinGroup(r)].push(r));
-      document.getElementById("plan-recipe-select").innerHTML = PROTEIN_ORDER
+      list.forEach(r => grouped[getProteinGroup(r)].push(r));
+      selectEl.innerHTML = PROTEIN_ORDER
         .filter(g => grouped[g].length > 0)
         .map(g => {
           const opts = grouped[g]
@@ -1379,9 +1515,20 @@
         }).join("");
     }
 
+    function populatePlanModalSelects() {
+      document.getElementById("plan-day-select").innerHTML = WEEK_DAYS.map(d => `<option value="${d}">${d}</option>`).join("");
+      renderPlanFilterChips();
+      populatePlanRecipeOptions();
+    }
+
     function openAddToPlanModal(recipeId, presetDay, presetMeal) {
       pendingPlanRecipeId = recipeId || null;
       document.getElementById("plan-recipe-picker-wrap").classList.toggle("hidden", !!recipeId);
+      if (!recipeId) {
+        activePlanFilter = "all";
+        renderPlanFilterChips();
+        populatePlanRecipeOptions();
+      }
       if (presetDay) document.getElementById("plan-day-select").value = presetDay;
       selectPlanMeal(presetMeal || "Trưa");
       document.getElementById("plan-modal-backdrop").classList.remove("hidden");
@@ -1639,6 +1786,8 @@
       document.getElementById("detail-title").textContent = currentRecipe.title;
       document.getElementById("detail-tag").textContent = currentRecipe.category;
       document.getElementById("detail-protein").textContent = getProteinGroup(currentRecipe);
+      const regEl = document.getElementById("detail-region");
+      if (regEl) { if (currentRecipe.region) { regEl.textContent = `📍 ${currentRecipe.region}`; regEl.classList.remove("hidden"); } else regEl.classList.add("hidden"); }
       const spicyEl = document.getElementById("detail-spicy");
       if (currentRecipe.spicy >= 1) {
         spicyEl.classList.remove("hidden");

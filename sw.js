@@ -1,8 +1,18 @@
-const CACHE_NAME = "bep-wiki-v1.5.2";
+const CACHE_NAME = "bep-wiki-v2.0.0";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./recipes-extra.js",
+  "./data/batch-01.js",
+  "./data/batch-02.js",
+  "./data/batch-03.js",
+  "./data/batch-04.js",
+  "./data/batch-05.js",
+  "./data/batch-06.js",
+  "./data/batch-07.js",
+  "./data/batch-08.js",
+  "./data/batch-09.js",
+  "./data/batch-10.js",
   "./manifest.json",
   "./icon.svg",
   "./icon-180.png",
