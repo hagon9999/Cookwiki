@@ -4,13 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#D95D24" />
-  <meta name="app-version" content="1.4.0" />
+  <meta name="app-version" content="1.5.1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Bếp Wiki" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <title>Bếp Wiki - Thực đơn, Đi chợ & AI</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -33,7 +37,7 @@
       overscroll-behavior-y: contain;
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     input, select, textarea { font-size: 16px !important; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -51,7 +55,7 @@
 
   <!-- ==================== BANNER CẬP NHẬT PWA ==================== -->
   <div id="sw-update-banner" class="hidden fixed top-0 left-0 right-0 z-50 max-w-md mx-auto bg-herb-700 text-white px-4 py-2.5 flex items-center justify-between shadow-lg">
-    <span class="text-xs font-bold">🚀 Đã có phiên bản mới của Bếp Wiki</span>
+    <span id="sw-update-text" class="text-xs font-bold">🚀 Đã có phiên bản mới của Bếp Wiki</span>
     <button onclick="applySwUpdate()" class="bg-white text-herb-700 text-xs font-extrabold px-3 py-1 rounded-full active:scale-95">Cập nhật</button>
   </div>
 
@@ -62,7 +66,7 @@
         <div>
           <h1 class="text-2xl font-extrabold text-cocoa-900 tracking-tight flex items-center gap-1.5">
             🍳 Bếp Wiki
-            <span id="app-version-badge" class="text-[10px] font-bold text-cocoa-400 bg-cream-200/80 px-1.5 py-0.5 rounded-full">v1.4.0</span>
+            <span id="app-version-badge" class="text-[10px] font-bold text-cocoa-400 bg-cream-200/80 px-1.5 py-0.5 rounded-full">v1.5.1</span>
           </h1>
           <p class="text-xs font-medium text-cocoa-400" id="recipe-count-label">100 công thức • Sẵn sàng offline</p>
         </div>
@@ -568,7 +572,7 @@
 
   <script src="./recipes-extra.js"></script>
   <script>
-    const APP_VERSION = "1.4.0";
+    const APP_VERSION = "1.5.1";
 
     const WIKI_DATA = {
       "thit-ba-chi": { name: "Thịt ba chỉ" },
@@ -744,7 +748,8 @@
     }
 
     function formatVnd(amount) {
-      return `${Math.round(amount / 1000)}k`;
+      const n = Math.round(Number(amount) || 0);
+      return `${n.toLocaleString("vi-VN")} đ`;
     }
 
     function getRecipeAllergens(recipe) {
@@ -1633,36 +1638,71 @@
       document.getElementById("btn-install-pwa")?.classList.add("hidden");
     }
 
-    function applySwUpdate() {
+    let swRegistration = null, latestRemoteVersion = null;
+    function showUpdateBanner(newVer) {
+      const txt = document.getElementById("sw-update-text");
+      if (txt) txt.textContent = newVer ? `🚀 Đã có bản mới v${newVer} (bạn đang dùng v${APP_VERSION})` : "🚀 Đã có phiên bản mới của Bếp Wiki";
+      document.getElementById("sw-update-banner")?.classList.remove("hidden");
+    }
+    async function applySwUpdate() {
       if (swRegistrationWaiting) {
         swRegistrationWaiting.postMessage({ type: "SKIP_WAITING" });
+        setTimeout(() => window.location.reload(), 600);
+        return;
+      }
+      try {
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if (swRegistration) await swRegistration.update();
+      } catch (e) {}
+      const url = new URL(window.location.href);
+      url.searchParams.set("v", latestRemoteVersion || Date.now());
+      window.location.replace(url.toString());
+    }
+    async function checkForAppUpdate(manual = false) {
+      if (location.protocol === "file:") return;
+      try {
+        if (swRegistration) swRegistration.update().catch(() => {});
+        const res = await fetch(`./version.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) {
+          if (manual) showToast("Đang dùng bản mới nhất (v" + APP_VERSION + ")");
+          return;
+        }
+        const info = await res.json();
+        if (info && info.version && info.version !== APP_VERSION) {
+          latestRemoteVersion = info.version;
+          showUpdateBanner(info.version);
+          if (manual) showToast(`Có bản mới v${info.version}! Bấm "Cập nhật" ở trên.`);
+        } else if (manual) {
+          showToast(`Bạn đang dùng bản mới nhất (v${APP_VERSION})`);
+        }
+      } catch (e) {
+        if (manual) showToast("Không thể kiểm tra lúc này (đang offline?)");
       }
     }
-
     function registerOfflineSW() {
       if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
-      navigator.serviceWorker.register("./sw.js").then((reg) => {
-        if (reg.waiting) {
-          swRegistrationWaiting = reg.waiting;
-          document.getElementById("sw-update-banner").classList.remove("hidden");
-        }
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
+        swRegistration = reg;
+        if (reg.waiting) { swRegistrationWaiting = reg.waiting; showUpdateBanner(latestRemoteVersion); }
         reg.addEventListener("updatefound", () => {
-          const nw = reg.installing;
-          if (!nw) return;
+          const nw = reg.installing; if (!nw) return;
           nw.addEventListener("statechange", () => {
             if (nw.state === "installed" && navigator.serviceWorker.controller) {
               swRegistrationWaiting = nw;
-              document.getElementById("sw-update-banner").classList.remove("hidden");
+              showUpdateBanner(latestRemoteVersion);
             }
           });
         });
       }).catch(() => {});
       let refreshing = false;
-      navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (refreshing) return;
-        refreshing = true;
-        window.location.reload();
-      });
+      navigator.serviceWorker.addEventListener("controllerchange", () => { if (refreshing) return; refreshing = true; window.location.reload(); });
+      setTimeout(() => checkForAppUpdate(false), 1500);
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkForAppUpdate(false); });
+      window.addEventListener("online", () => checkForAppUpdate(false));
+      setInterval(() => checkForAppUpdate(false), 30 * 60 * 1000);
     }
 
     initApp();

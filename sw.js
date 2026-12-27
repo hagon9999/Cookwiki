@@ -1,10 +1,13 @@
-const CACHE_NAME = "bep-wiki-v1.4.0";
+const CACHE_NAME = "bep-wiki-v1.5.1";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./recipes-extra.js",
   "./manifest.json",
-  "./icon.svg"
+  "./icon.svg",
+  "./icon-180.png",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -31,6 +34,12 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+
+  if (url.pathname.endsWith("/version.json")) {
+    event.respondWith(fetch(req, { cache: "no-store" }));
+    return;
+  }
+
   if (url.origin !== self.location.origin) {
     event.respondWith(
       fetch(req)
@@ -43,6 +52,22 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
+
+  if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/")) {
+    event.respondWith(
+      fetch(req, { cache: "no-cache" })
+        .then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)
