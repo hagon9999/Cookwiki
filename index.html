@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#D95D24" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Bếp Wiki - Thực đơn, Đi chợ & AI Alpha</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: { 50: '#FDFBF7', 100: '#FAF6F0', 200: '#F2E8DA', 300: '#E5D5C0' },
+            terracotta: { 50: '#FFF4EE', 100: '#FFE4D6', 500: '#E86F33', 600: '#D95D24', 700: '#B84A1A' },
+            herb: { 50: '#F1F8F2', 100: '#DCEFE0', 600: '#2E7D32', 700: '#1B5E20' },
+            cocoa: { 400: '#8C6D58', 600: '#5D4037', 900: '#3B2618' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      overscroll-behavior-y: contain;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    input, select, textarea { font-size: 16px !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.92); opacity: 0.9; }
+      50% { transform: scale(1.18); opacity: 0.35; }
+      100% { transform: scale(0.92); opacity: 0.9; }
+    }
+    .mic-active-ring { animation: pulse-ring 1.4s infinite ease-in-out; }
+    .timer-ring-circle { transition: stroke-dashoffset 0.5s linear; transform: rotate(-90deg); transform-origin: 50% 50%; }
+  </style>
+</head>
+<body class="bg-cream-100 text-cocoa-900 min-h-screen transition-colors duration-200">
+
+  <!-- ==================== VIEW 1: KHO CÔNG THỨC (100 MÓN) ==================== -->
+  <div id="view-library" class="max-w-md mx-auto min-h-screen flex flex-col pb-24">
+    <header class="sticky top-0 z-20 bg-cream-100/95 backdrop-blur-md border-b border-cream-200 px-4 pt-3.5 pb-3">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h1 class="text-2xl font-extrabold text-cocoa-900 tracking-tight flex items-center gap-1.5">🍳 Bếp Wiki</h1>
+          <p class="text-xs font-medium text-cocoa-400" id="recipe-count-label">100 công thức • Sẵn sàng offline</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="exportJson('recipes')" class="text-xs font-semibold bg-white border border-cream-300 text-cocoa-600 px-2.5 py-1.5 rounded-xl shadow-sm">⬇ JSON</button>
+          <button onclick="exportJson('wiki')" class="text-xs font-semibold bg-herb-50 border border-herb-100 text-herb-700 px-2.5 py-1.5 rounded-xl">Wiki</button>
+        </div>
+      </div>
+
+      <div class="relative mb-3">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-cocoa-400">🔍</span>
+        <input id="search-input" type="text" placeholder="Tìm món ăn, nguyên liệu..."
+          class="w-full bg-white border border-cream-300 rounded-2xl pl-10 pr-10 py-2.5 text-cocoa-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-terracotta-500"
+          oninput="filterRecipes()" />
+        <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-cocoa-400 font-bold">✕</button>
+      </div>
+
+      <div id="category-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+    </header>
+
+    <main class="px-4 pt-3.5 flex-1">
+      <div id="recipe-list" class="grid grid-cols-1 gap-3.5"></div>
+      <div id="empty-state" class="hidden text-center py-14 text-cocoa-400">
+        <div class="text-5xl mb-2">🥣</div>
+        <p class="font-bold text-cocoa-600">Không tìm thấy món phù hợp</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== VIEW 2: LÊN THỰC ĐƠN TUẦN ==================== -->
+  <div id="view-planner" class="hidden max-w-md mx-auto min-h-screen flex flex-col pb-28 bg-cream-100">
+    <header class="sticky top-0 z-20 bg-cream-100/95 backdrop-blur-md border-b border-cream-200 px-4 pt-3.5 pb-3">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <h1 class="text-2xl font-extrabold text-cocoa-900 tracking-tight">📅 Thực đơn tuần</h1>
+          <p class="text-xs font-medium text-cocoa-400" id="planner-summary">Chưa có món nào trong tuần</p>
+        </div>
+        <button onclick="autoGenerateWeekPlan()" class="text-xs font-bold bg-terracotta-600 text-white px-3 py-2 rounded-xl shadow-sm active:scale-95">
+          ✨ Gợi ý cả tuần
+        </button>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="showView('shopping')" class="flex-1 bg-herb-600 text-white text-sm font-bold py-2.5 rounded-xl shadow-sm active:scale-[0.98]">
+          🛒 Tạo danh sách đi chợ
+        </button>
+        <button onclick="clearWeekPlan()" class="bg-white border border-cream-300 text-cocoa-600 text-xs font-semibold px-3 py-2.5 rounded-xl">
+          Xóa hết
+        </button>
+      </div>
+    </header>
+    <main id="planner-days" class="p-4 space-y-3.5 flex-1"></main>
+  </div>
+
+  <!-- ==================== VIEW 3: TÌM MUA NGUYÊN LIỆU (ĐI CHỢ) ==================== -->
+  <div id="view-shopping" class="hidden max-w-md mx-auto min-h-screen flex flex-col pb-28 bg-cream-100">
+    <header class="sticky top-0 z-20 bg-cream-100/95 backdrop-blur-md border-b border-cream-200 px-4 pt-3.5 pb-3">
+      <div class="flex items-center justify-between mb-2.5">
+        <div>
+          <h1 class="text-2xl font-extrabold text-cocoa-900 tracking-tight">🛒 Đi chợ</h1>
+          <p class="text-xs font-medium text-cocoa-400" id="shopping-summary">Tổng hợp từ thực đơn tuần</p>
+        </div>
+        <button onclick="copyShoppingList()" class="text-xs font-bold bg-white border border-cream-300 text-cocoa-900 px-3 py-2 rounded-xl shadow-sm active:scale-95">
+          📋 Sao chép
+        </button>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <span class="text-cocoa-400 font-semibold shrink-0">Tìm mua tại:</span>
+        <select id="store-select" onchange="renderShoppingList()" class="flex-1 bg-white border border-cream-300 rounded-xl px-2.5 py-1.5 font-semibold text-cocoa-900 focus:outline-none">
+          <option value="bhx">Bách Hóa Xanh</option>
+          <option value="winmart">WinMart</option>
+          <option value="google">Google Mua Sắm (gần đây)</option>
+        </select>
+      </div>
+    </header>
+    <main class="p-4 flex-1 space-y-3">
+      <div id="shopping-list" class="space-y-2.5"></div>
+      <div id="shopping-empty" class="hidden text-center py-14 text-cocoa-400">
+        <div class="text-5xl mb-2">🧺</div>
+        <p class="font-bold text-cocoa-600">Chưa có nguyên liệu nào</p>
+        <p class="text-xs mt-1 mb-4">Hãy thêm món vào Thực đơn tuần hoặc bấm "Gợi ý cả tuần"</p>
+        <button onclick="showView('planner')" class="bg-terracotta-600 text-white font-bold text-sm px-5 py-2.5 rounded-xl">Mở Thực đơn tuần</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== VIEW 4 (ALPHA): PHÁT TRIỂN MÓN ĂN BẰNG AI AN TOÀN ==================== -->
+  <div id="view-ai" class="hidden max-w-md mx-auto min-h-screen flex flex-col pb-28 bg-cream-100">
+    <header class="sticky top-0 z-20 bg-cream-100/95 backdrop-blur-md border-b border-cream-200 px-4 pt-3.5 pb-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-extrabold text-cocoa-900 tracking-tight flex items-center gap-2">
+            ✨ Phát triển món <span class="text-[10px] font-extrabold uppercase bg-terracotta-600 text-white px-2 py-0.5 rounded-full">Alpha</span>
+          </h1>
+          <p class="text-xs font-medium text-cocoa-400">Sáng tạo từ nguyên liệu sẵn có • Kiểm tra dị ứng & ngộ độc</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="p-4 space-y-4 flex-1">
+      <div class="bg-white border border-cream-200 rounded-3xl p-4 shadow-sm space-y-3.5">
+        <div>
+          <label class="text-xs font-bold text-cocoa-600 uppercase">Nguyên liệu đang có (cách nhau bởi dấu phẩy)</label>
+          <textarea id="ai-ingredients-input" rows="2" placeholder="Ví dụ: thịt gà, gừng, sả, cà chua..."
+            class="w-full mt-1.5 bg-cream-50 border border-cream-300 rounded-2xl px-3.5 py-2.5 text-cocoa-900 focus:outline-none focus:ring-2 focus:ring-terracotta-500"></textarea>
+        </div>
+
+        <div>
+          <label class="text-xs font-bold text-cocoa-600 uppercase">Ý tưởng / Khẩu vị mong muốn</label>
+          <input id="ai-idea-input" type="text" placeholder="Ví dụ: món nước ấm bụng, dễ tiêu, ít cay..."
+            class="w-full mt-1.5 bg-cream-50 border border-cream-300 rounded-2xl px-3.5 py-2.5 text-cocoa-900 focus:outline-none focus:ring-2 focus:ring-terracotta-500" />
+        </div>
+
+        <div>
+          <label class="text-xs font-bold text-herb-700 uppercase flex items-center gap-1">
+            🛡️ Loại trừ dị ứng (Gia đình bạn tránh ăn)
+          </label>
+          <div id="allergen-chips" class="flex flex-wrap gap-2 mt-2"></div>
+        </div>
+
+        <details class="bg-cream-50 border border-cream-200 rounded-2xl px-3.5 py-2.5 text-xs">
+          <summary class="font-bold text-cocoa-600 cursor-pointer">⚙️ Cài đặt AI nâng cao (Tùy chọn)</summary>
+          <p class="text-cocoa-400 mt-1.5 mb-2">Mặc định app dùng bộ sinh công thức an toàn chạy offline miễn phí. Nếu có Gemini API Key, bạn có thể nhập vào đây để tạo món linh hoạt hơn (key chỉ lưu trên máy bạn).</p>
+          <input id="ai-api-key" type="password" placeholder="Dán Gemini API Key (để trống nếu dùng offline)"
+            class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 text-cocoa-900" onchange="saveApiKey()" />
+        </details>
+
+        <button id="btn-ai-generate" onclick="generateSafeDish()" class="w-full bg-terracotta-600 hover:bg-terracotta-700 active:scale-[0.98] text-white font-extrabold text-base py-3.5 rounded-2xl shadow-md shadow-terracotta-600/20 flex items-center justify-center gap-2">
+          ✨ Sáng tạo món an toàn
+        </button>
+      </div>
+
+      <div id="ai-safety-alert" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3.5 text-sm text-amber-900 space-y-1">
+        <div class="font-extrabold flex items-center gap-1.5">⚠️ Cảnh báo an toàn thực phẩm</div>
+        <div id="ai-safety-alert-text" class="text-xs leading-relaxed"></div>
+      </div>
+
+      <div id="ai-result-card" class="hidden bg-white border border-herb-100 rounded-3xl p-4 shadow-sm space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="inline-block text-[10px] font-bold uppercase bg-herb-50 text-herb-700 px-2.5 py-0.5 rounded-full mb-1">🛡️ Đã kiểm tra dị ứng & kết hợp</span>
+            <h3 id="ai-res-title" class="text-xl font-extrabold text-cocoa-900"></h3>
+            <p id="ai-res-meta" class="text-xs text-cocoa-400 mt-0.5"></p>
+          </div>
+          <span id="ai-res-emoji" class="text-4xl">🍲</span>
+        </div>
+
+        <div class="bg-cream-50 rounded-2xl p-3 text-xs text-cocoa-600">
+          <div class="font-bold text-cocoa-900 mb-1">Ghi chú an toàn:</div>
+          <div id="ai-res-safety-note"></div>
+        </div>
+
+        <div>
+          <div class="text-xs font-bold text-cocoa-400 uppercase mb-1.5">Nguyên liệu đề xuất (4 người)</div>
+          <ul id="ai-res-ingredients" class="space-y-1 text-sm font-medium text-cocoa-900"></ul>
+        </div>
+
+        <div>
+          <div class="text-xs font-bold text-cocoa-400 uppercase mb-1.5">Cách nấu</div>
+          <ol id="ai-res-steps" class="space-y-1.5 text-sm text-cocoa-600 list-decimal list-inside"></ol>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <button onclick="saveAiRecipeToLibrary()" class="bg-herb-600 text-white font-bold text-sm py-3 rounded-xl active:scale-95">
+            💾 Lưu vào kho món
+          </button>
+          <button onclick="openAiRecipeInCookMode()" class="bg-terracotta-600 text-white font-bold text-sm py-3 rounded-xl active:scale-95">
+            👨‍🍳 Nấu ngay
+          </button>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-center text-cocoa-400 px-2">
+        Lưu ý: Kết quả AI chỉ mang tính tham khảo. Với trường hợp dị ứng nặng, hãy luôn kiểm tra kỹ nhãn thành phần thực tế trước khi chế biến.
+      </p>
+    </main>
+  </div>
+
+  <!-- ==================== VIEW 5: CHI TIẾT CÔNG THỨC ==================== -->
+  <div id="view-detail" class="hidden max-w-md mx-auto min-h-screen flex flex-col pb-28 bg-cream-50">
+    <header class="sticky top-0 z-20 bg-cream-50/95 backdrop-blur-md border-b border-cream-200 px-4 py-3 flex items-center justify-between">
+      <button onclick="showView('library')" class="flex items-center gap-1 text-cocoa-900 font-bold text-sm px-2.5 py-1.5 -ml-2 rounded-xl active:bg-cream-200">
+        ← Kho món
+      </button>
+      <div class="flex items-center gap-2">
+        <button onclick="openAddToPlanModal(currentRecipe.id)" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-herb-50 border border-herb-100 text-herb-700">📅 + Thực đơn</button>
+        <button id="btn-save-recipe" onclick="toggleSaveCurrent()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white border border-cream-300 text-cocoa-600">🔖 Lưu</button>
+      </div>
+    </header>
+
+    <div class="p-4 space-y-5">
+      <div class="bg-white border border-cream-200 rounded-3xl p-4 shadow-sm flex items-center gap-4">
+        <div id="detail-emoji" class="text-5xl bg-cream-100 w-20 h-20 rounded-2xl flex items-center justify-center shrink-0"></div>
+        <div class="flex-1 min-w-0">
+          <span id="detail-tag" class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-terracotta-50 text-terracotta-700 mb-1.5"></span>
+          <h2 id="detail-title" class="text-xl font-extrabold text-cocoa-900 leading-tight"></h2>
+          <p id="detail-meta" class="text-xs font-medium text-cocoa-400 mt-1"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between bg-cream-100 border border-cream-300 rounded-2xl p-4">
+        <div>
+          <div class="text-xs uppercase tracking-wider text-cocoa-400 font-bold">Khẩu phần</div>
+          <div class="text-sm font-medium text-cocoa-600">Tự động tính lại định lượng</div>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="changeServings(-1)" class="w-10 h-10 rounded-full bg-white border border-cream-300 text-cocoa-900 text-xl font-bold flex items-center justify-center shadow-sm">−</button>
+          <span id="servings-display" class="text-lg font-extrabold text-cocoa-900 w-16 text-center">4 người</span>
+          <button onclick="changeServings(1)" class="w-10 h-10 rounded-full bg-terracotta-600 text-white text-xl font-bold flex items-center justify-center shadow-sm">+</button>
+        </div>
+      </div>
+
+      <section>
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <h3 class="text-lg font-extrabold text-cocoa-900">Nguyên liệu</h3>
+          <span class="text-xs text-herb-600 font-semibold">Chạm tên để xem Wiki</span>
+        </div>
+        <ul id="detail-ingredients" class="divide-y divide-cream-200 border border-cream-200 rounded-2xl overflow-hidden bg-white shadow-sm"></ul>
+      </section>
+
+      <section>
+        <h3 class="text-lg font-extrabold text-cocoa-900 mb-2.5 px-1">Các bước thực hiện</h3>
+        <ol id="detail-steps" class="space-y-3"></ol>
+      </section>
+    </div>
+
+    <div class="fixed bottom-0 left-0 right-0 z-20 max-w-md mx-auto p-4 bg-cream-50/95 backdrop-blur-md border-t border-cream-200">
+      <button onclick="startCookMode()" class="w-full bg-terracotta-600 text-white font-extrabold text-lg py-4 rounded-2xl shadow-lg flex items-center justify-center gap-2">
+        👨‍🍳 Bắt đầu nấu (Cook Mode)
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 6: COOK MODE ==================== -->
+  <div id="view-cook" class="hidden fixed inset-0 z-30 flex flex-col bg-cream-50 text-cocoa-900 max-w-md mx-auto">
+    <div class="bg-cocoa-900 text-cream-50 px-4 pt-3 pb-3 flex items-center justify-between">
+      <button onclick="exitCookMode()" class="text-cream-100 font-semibold text-sm px-3 py-1.5 rounded-xl bg-white/10">✕ Thoát</button>
+      <div class="text-center">
+        <div id="cook-recipe-title" class="text-xs text-cream-200/80 truncate max-w-[160px]"></div>
+        <div id="cook-step-counter" class="text-sm font-bold text-terracotta-100">Bước 1/4</div>
+      </div>
+      <button id="btn-wakelock" onclick="toggleWakeLock()" class="text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-white/10 text-cream-100">☀️ Sáng</button>
+    </div>
+    <div class="h-1.5 bg-cream-200 w-full">
+      <div id="cook-progress" class="h-full bg-terracotta-600 transition-all duration-300" style="width: 25%"></div>
+    </div>
+    <div class="flex-1 flex flex-col justify-between px-6 py-6 overflow-y-auto">
+      <div>
+        <div id="cook-step-badge" class="inline-block text-xs font-extrabold uppercase tracking-wider text-terracotta-700 bg-terracotta-50 border border-terracotta-100 px-3 py-1 rounded-full mb-3">Bước 1</div>
+        <div id="cook-step-text" class="text-2xl leading-relaxed font-extrabold text-cocoa-900"></div>
+      </div>
+      <div id="cook-timer-container" class="hidden my-6 flex flex-col items-center justify-center">
+        <div class="relative w-48 h-48 flex items-center justify-center">
+          <svg class="w-48 h-48" viewBox="0 0 180 180">
+            <circle cx="90" cy="90" r="80" fill="#FFFFFF" stroke="#F2E8DA" stroke-width="10" />
+            <circle id="timer-ring" class="timer-ring-circle" cx="90" cy="90" r="80" fill="none" stroke="#D95D24" stroke-width="10" stroke-linecap="round" stroke-dasharray="502.65" stroke-dashoffset="0" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-cocoa-400">Hẹn giờ</div>
+            <div id="cook-timer-display" class="text-4xl font-mono font-extrabold text-cocoa-900 mt-0.5">00:00</div>
+            <button id="cook-timer-btn" onclick="toggleTimer()" class="mt-2 bg-cream-100 border border-cream-300 text-cocoa-900 font-bold px-4 py-1.5 rounded-full text-xs">Bắt đầu</button>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white border border-cream-300 rounded-2xl p-3.5 shadow-sm flex items-center justify-between mt-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="relative flex items-center justify-center w-11 h-11 shrink-0">
+            <div id="mic-ring" class="hidden absolute inset-0 rounded-full bg-herb-600/35 mic-active-ring"></div>
+            <button id="btn-voice" onclick="toggleVoiceControl()" class="relative z-10 w-11 h-11 rounded-full bg-cream-200 text-cocoa-900 flex items-center justify-center text-xl shadow-sm">🎙️</button>
+          </div>
+          <div class="min-w-0">
+            <div id="voice-status" class="text-sm font-bold text-cocoa-900 truncate">Giọng nói đang tắt</div>
+            <div id="voice-hint" class="text-xs text-cocoa-400 truncate">Nói: "Tiếp", "Xong", "Lùi lại"</div>
+          </div>
+        </div>
+        <button onclick="speakCurrentStep()" class="text-xs font-bold bg-cream-100 border border-cream-300 text-cocoa-900 px-3 py-2 rounded-xl shrink-0">🔊 Đọc</button>
+      </div>
+    </div>
+    <div class="p-4 bg-white border-t border-cream-200 grid grid-cols-2 gap-3 pb-6">
+      <button id="btn-prev" onclick="prevStep()" class="bg-cream-100 border border-cream-300 text-cocoa-900 font-extrabold text-lg py-4 rounded-2xl">← Trước</button>
+      <button id="btn-next" onclick="nextStep()" class="bg-terracotta-600 text-white font-extrabold text-lg py-4 rounded-2xl shadow-md">Tiếp →</button>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM TAB BAR ==================== -->
+  <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-20 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-cream-200 px-1 py-2 flex justify-around text-[10px] font-bold">
+    <button onclick="showView('library')" id="nav-library" class="flex flex-col items-center gap-0.5 text-terracotta-600 px-2">
+      <span class="text-xl">🧭</span><span>Khám phá</span>
+    </button>
+    <button onclick="showView('planner')" id="nav-planner" class="flex flex-col items-center gap-0.5 text-cocoa-400 px-2">
+      <span class="text-xl">📅</span><span>Thực đơn</span>
+    </button>
+    <button onclick="showView('shopping')" id="nav-shopping" class="flex flex-col items-center gap-0.5 text-cocoa-400 px-2">
+      <span class="text-xl">🛒</span><span>Đi chợ</span>
+    </button>
+    <button onclick="showView('ai')" id="nav-ai" class="flex flex-col items-center gap-0.5 text-cocoa-400 px-2">
+      <span class="text-xl">✨</span><span>AI Món mới</span>
+    </button>
+    <button onclick="openWikiList()" class="flex flex-col items-center gap-0.5 text-cocoa-400 px-2">
+      <span class="text-xl">📖</span><span>Wiki</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL: THÊM VÀO THỰC ĐƠN ==================== -->
+  <div id="plan-modal-backdrop" class="hidden fixed inset-0 z-40 bg-cocoa-900/45 backdrop-blur-[1px]" onclick="closePlanModal()"></div>
+  <div id="plan-modal" class="hidden fixed bottom-0 left-0 right-0 z-50 max-w-md mx-auto bg-cream-50 rounded-t-3xl p-5 shadow-2xl border-t border-cream-200">
+    <div class="w-12 h-1.5 bg-cream-300 rounded-full mx-auto mb-3"></div>
+    <h4 class="text-lg font-extrabold text-cocoa-900 mb-3">Thêm vào thực đơn tuần</h4>
+    <div class="space-y-3">
+      <div>
+        <label class="text-xs font-bold text-cocoa-400 uppercase">Chọn ngày</label>
+        <select id="plan-day-select" class="w-full mt-1 bg-white border border-cream-300 rounded-xl px-3 py-2.5 font-semibold text-cocoa-900"></select>
+      </div>
+      <div>
+        <label class="text-xs font-bold text-cocoa-400 uppercase">Chọn bữa</label>
+        <div class="grid grid-cols-3 gap-2 mt-1">
+          <button type="button" onclick="selectPlanMeal('Sáng')" data-meal="Sáng" class="plan-meal-btn py-2 rounded-xl border border-cream-300 bg-white font-bold text-sm">Sáng</button>
+          <button type="button" onclick="selectPlanMeal('Trưa')" data-meal="Trưa" class="plan-meal-btn py-2 rounded-xl border border-terracotta-600 bg-terracotta-50 text-terracotta-700 font-bold text-sm">Trưa</button>
+          <button type="button" onclick="selectPlanMeal('Tối')" data-meal="Tối" class="plan-meal-btn py-2 rounded-xl border border-cream-300 bg-white font-bold text-sm">Tối</button>
+        </div>
+      </div>
+      <div id="plan-recipe-picker-wrap" class="hidden">
+        <label class="text-xs font-bold text-cocoa-400 uppercase">Chọn món</label>
+        <select id="plan-recipe-select" class="w-full mt-1 bg-white border border-cream-300 rounded-xl px-3 py-2.5 font-semibold text-cocoa-900"></select>
+      </div>
+      <button onclick="confirmAddToPlan()" class="w-full bg-terracotta-600 text-white font-extrabold py-3.5 rounded-2xl mt-2 shadow-md">Lưu vào thực đơn</button>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM SHEET: WIKI ==================== -->
+  <div id="wiki-backdrop" class="hidden fixed inset-0 z-40 bg-cocoa-900/45 backdrop-blur-[1px]" onclick="closeWiki()"></div>
+  <div id="wiki-sheet" class="hidden fixed bottom-0 left-0 right-0 z-50 max-w-md mx-auto bg-cream-50 rounded-t-3xl p-5 shadow-2xl border-t border-cream-200 max-h-[82vh] overflow-y-auto">
+    <div class="w-12 h-1.5 bg-cream-300 rounded-full mx-auto mb-4"></div>
+    <div class="flex items-start justify-between mb-3">
+      <div>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-herb-600">Wiki Nguyên Liệu</span>
+        <h4 id="wiki-title" class="text-xl font-extrabold text-cocoa-900"></h4>
+      </div>
+      <button onclick="closeWiki()" class="w-9 h-9 rounded-full bg-cream-200 text-cocoa-900 font-bold">✕</button>
+    </div>
+    <div id="wiki-content" class="space-y-3 text-sm text-cocoa-900">
+      <div class="bg-terracotta-50 border border-terracotta-100 rounded-2xl p-3.5">
+        <div class="font-bold text-terracotta-700 mb-0.5">🛒 Mẹo chọn mua</div>
+        <div id="wiki-buy" class="text-cocoa-600"></div>
+      </div>
+      <div class="bg-herb-50 border border-herb-100 rounded-2xl p-3.5">
+        <div class="font-bold text-herb-700 mb-0.5">🔪 Sơ chế & Bảo quản</div>
+        <div id="wiki-prep" class="text-cocoa-600"></div>
+      </div>
+      <div class="bg-white border border-cream-300 rounded-2xl p-3.5">
+        <div class="font-bold text-cocoa-900 mb-0.5">🔄 Thay thế khi hết</div>
+        <div id="wiki-sub" class="text-cocoa-600"></div>
+      </div>
+    </div>
+    <div id="wiki-list-view" class="hidden space-y-2.5 mt-2"></div>
+  </div>
+
+  <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-cocoa-900 text-cream-50 text-xs font-bold px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <script>
+    const WIKI_DATA = {
+      "thit-ba-chi": { name: "Thịt ba chỉ", buy: "Chọn miếng tỉ lệ nạc mỡ đan xen đều, da mỏng, ấn vào có độ đàn hồi.", prep: "Chần sơ nước sôi với muối và gừng 2 phút để khử mùi hôi.", sub: "Thịt nạc vai hoặc thịt chân giò." },
+      "nuoc-dua": { name: "Nước dừa tươi", buy: "Chọn dừa xiêm tươi vừa ăn để vị ngọt thanh.", prep: "Lọc qua rây để loại bỏ cặn vỏ dừa.", sub: "Nước lọc pha 1 muỗng cà phê đường phèn." },
+      "nuoc-mam": { name: "Nước mắm", buy: "Ưu tiên nước mắm truyền thống độ đạm 30–40°N.", prep: "Đậy kín nắp, để nơi thoáng mát.", sub: "Nước tương (nếu ăn chay)." },
+      "hanh-toi": { name: "Hành tím & Tỏi", buy: "Chọn củ chắc, khô vỏ, không mọc mầm.", prep: "Băm nhỏ để dậy mùi thơm khi phi.", sub: "Hành boa-rô." },
+      "tom": { name: "Tôm tươi", buy: "Vỏ trong, đầu dính chặt thân, chân không đen.", prep: "Rút chỉ đen, rửa nước muối loãng.", sub: "Thịt gà hoặc nấm đùi gà." },
+      "thit-ga": { name: "Thịt gà", buy: "Gà ta da vàng nhạt, thịt săn chắc.", prep: "Chà xát gừng và muối để khử mùi tanh.", sub: "Thịt vịt hoặc đậu hũ." },
+      "ca": { name: "Cá tươi", buy: "Mắt cá trong, mang đỏ tươi, vảy bám chặt.", prep: "Rửa với nước muối pha chanh/gừng.", sub: "Đậu hũ chiên (cho món kho chay)." },
+      "dau-hu": { name: "Đậu hũ (Đậu phụ)", buy: "Mềm mịn, trắng ngà tự nhiên, không chua.", prep: "Thấm khô trước khi chiên.", sub: "Nấm đùi gà hoặc tàu hũ ky." },
+      "trung": { name: "Trứng gà / vịt", buy: "Vỏ sần nhẹ, không nứt.", prep: "Luộc 7–8 phút, ngâm nước lạnh dễ bóc.", sub: "Đậu hũ nghiền (nếu dị ứng trứng)." },
+      "thit-bo": { name: "Thịt bò", buy: "Thớ nhỏ, màu đỏ tươi, mỡ vàng nhạt.", prep: "Thái ngang thớ để không bị dai.", sub: "Thịt heo nạc hoặc nấm." },
+      "rau-cu": { name: "Rau củ tươi", buy: "Chọn rau đúng mùa, không dập úng.", prep: "Ngâm nước muối loãng 5 phút rồi rửa sạch.", sub: "Thay linh hoạt theo rau sẵn có." }
+    };
+
+    const ALLERGENS = [
+      { id: "hai-san", label: "Hải sản (Tôm/Cua/Mực)", keywords: ["tôm", "cua", "mực", "hải sản", "tép", "cá", "nước mắm"], sub: "Dùng thịt heo/gà hoặc nấm và nước tương thay nước mắm." },
+      { id: "dau-phong", label: "Đậu phộng / Lạc", keywords: ["đậu phộng", "lạc", "mè"], sub: "Bỏ qua hoàn toàn hoặc thay bằng hành phi." },
+      { id: "trung", label: "Trứng", keywords: ["trứng"], sub: "Thay bằng đậu hũ non hoặc bỏ qua." },
+      { id: "sua", label: "Sữa / Bơ", keywords: ["sữa", "bơ", "phô mai", "caramel"], sub: "Dùng dầu ăn thực vật hoặc nước cốt dừa." },
+      { id: "dau-nanh", label: "Đậu nành / Đậu hũ", keywords: ["đậu hũ", "đậu phụ", "đậu nành", "nước tương", "tàu hũ"], sub: "Thay bằng nấm rơm, nấm đùi gà." },
+      { id: "gluten", label: "Gluten (Bột mì/Mì)", keywords: ["bột mì", "mì", "bánh mì"], sub: "Dùng bún, miến, hủ tiếu gạo hoặc bột năng." }
+    ];
+
+    const UNSAFE_PAIRINGS = [
+      { a: ["khoai tây"], b: ["cà chua"], reason: "Khoai tây xanh hoặc nảy mầm kết hợp thực phẩm nhiều axit như cà chua dễ gây khó tiêu, đau bụng. Hãy gọt kỹ vỏ và bỏ phần xanh." },
+      { a: ["trứng"], b: ["sữa đậu nành", "đậu nành"], reason: "Kết hợp trứng và sữa đậu nành chưa đun kỹ có thể làm giảm hấp thu đạm và gây đầy bụng." },
+      { a: ["tôm", "cua", "mực"], b: ["chanh", "cam", "dứa"], reason: "Người có cơ địa nhạy cảm nên hạn chế kết hợp lượng lớn hải sản tươi với trái cây giàu vitamin C trong cùng bữa để tránh rối loạn tiêu hóa." },
+      { a: ["thịt bò"], b: ["hạt dẻ", "đậu nành"], reason: "Có thể gây khó tiêu, đầy hơi khi ăn quá nhiều cùng lúc." },
+      { a: ["cá"], b: ["mướp đắng", "khổ qua"], reason: "Mùi vị dễ tanh và khó tiêu với người bụng yếu." },
+      { a: ["khoai lang"], b: ["hồng"], reason: "Dễ tạo kết tủa trong dạ dày gây khó tiêu, buồn nôn." },
+      { a: ["mật ong"], b: ["hành", "tỏi"], reason: "Nên tránh nấu mật ong trực tiếp với nhiều hành/tỏi ở nhiệt độ cao để bảo toàn dinh dưỡng và tránh kích ứng bụng." }
+    ];
+
+    const CATEGORIES = ["Tất cả", "Kho", "Xào", "Canh", "Chiên/Nướng", "Bún/Phở/Mì", "Gỏi/Cuốn", "Chay", "Tráng miệng", "AI Tự tạo"];
+    const RAW_RECIPES = [
+      ["Thịt kho tàu nước dừa", "Kho", "🥩", 60, "Dễ", "thit-ba-chi"], ["Cá bống kho tiêu", "Kho", "🐟", 35, "Dễ", "ca"],
+      ["Thịt kho tiêu", "Kho", "🥩", 30, "Dễ", "thit-ba-chi"], ["Cá lóc kho tộ", "Kho", "🍲", 40, "Trung bình", "ca"],
+      ["Gà kho gừng", "Kho", "🍗", 35, "Dễ", "thit-ga"], ["Gà kho sả ớt", "Kho", "🍗", 35, "Dễ", "thit-ga"],
+      ["Sườn non kho dứa", "Kho", "🍖", 45, "Trung bình", "thit-ba-chi"], ["Tôm rim thịt ba chỉ", "Kho", "🦐", 30, "Dễ", "tom"],
+      ["Cá nục kho cà chua", "Kho", "🐟", 50, "Dễ", "ca"], ["Thịt kho mắm ruốc sả ớt", "Kho", "🥩", 25, "Dễ", "thit-ba-chi"],
+      ["Trứng cút kho thịt bằm", "Kho", "🥚", 25, "Dễ", "trung"], ["Cá hú kho nước dừa", "Kho", "🐟", 40, "Dễ", "ca"],
+      ["Bò kho bánh mì", "Kho", "🍲", 90, "Khó", "thit-bo"], ["Đậu hũ kho nấm rơm", "Kho", "🍄", 25, "Dễ", "dau-hu"],
+      ["Mực rim me", "Kho", "🦑", 25, "Dễ", "tom"],
+      ["Rau muống xào tỏi", "Xào", "🥬", 10, "Dễ", "rau-cu"], ["Bò xào khoai tây", "Xào", "🥔", 25, "Dễ", "thit-bo"],
+      ["Bò xào hành tây", "Xào", "🥩", 15, "Dễ", "thit-bo"], ["Bò lúc lắc", "Xào", "🥩", 20, "Trung bình", "thit-bo"],
+      ["Mực xào dưa chua", "Xào", "🦑", 20, "Dễ", "tom"], ["Tôm xào bông cải xanh", "Xào", "🥦", 15, "Dễ", "tom"],
+      ["Đậu cô ve xào thịt bò", "Xào", "🫛", 15, "Dễ", "thit-bo"], ["Bầu xào trứng", "Xào", "🥚", 15, "Dễ", "trung"],
+      ["Cải thìa xào dầu hào", "Xào", "🥬", 12, "Dễ", "rau-cu"], ["Hủ tiếu xào thập cẩm", "Xào", "🍜", 25, "Trung bình", "tom"],
+      ["Mướp đắng (khổ qua) xào trứng", "Xào", "🥒", 15, "Dễ", "trung"], ["Lòng gà xào mướp hương", "Xào", "🍗", 20, "Dễ", "thit-ga"],
+      ["Đậu hũ sốt cà chua", "Xào", "🍅", 20, "Dễ", "dau-hu"], ["Thịt ba chỉ xào kim chi", "Xào", "🥓", 20, "Dễ", "thit-ba-chi"],
+      ["Nấm đùi gà xào sả ớt", "Xào", "🍄", 15, "Dễ", "dau-hu"],
+      ["Canh chua cá lóc", "Canh", "🍲", 35, "Trung bình", "ca"], ["Canh bí đỏ thịt bằm", "Canh", "🎃", 25, "Dễ", "thit-ba-chi"],
+      ["Canh rau ngót thịt bằm", "Canh", "🥬", 15, "Dễ", "rau-cu"], ["Canh khổ qua nhồi thịt", "Canh", "🥒", 45, "Trung bình", "thit-ba-chi"],
+      ["Canh sườn hầm củ quả", "Canh", "🍖", 60, "Dễ", "thit-ba-chi"], ["Canh cua mồng tơi mướp", "Canh", "🦀", 30, "Trung bình", "rau-cu"],
+      ["Canh bầu nấu tôm", "Canh", "🦐", 20, "Dễ", "tom"], ["Canh chua tôm", "Canh", "🦐", 25, "Dễ", "tom"],
+      ["Canh cải xanh gừng thịt bằm", "Canh", "🥬", 15, "Dễ", "rau-cu"], ["Canh kim chi đậu hũ", "Canh", "🍲", 25, "Dễ", "dau-hu"],
+      ["Canh gà lá giang", "Canh", "🍗", 40, "Trung bình", "thit-ga"], ["Canh cà chua trứng (mây)", "Canh", "🍅", 10, "Dễ", "trung"],
+      ["Canh rong biển thịt bằm", "Canh", "🥣", 15, "Dễ", "rau-cu"], ["Canh măng nấu xương", "Canh", "🍲", 60, "Trung bình", "thit-ba-chi"],
+      ["Canh bí xanh nấu sườn", "Canh", "🍲", 45, "Dễ", "thit-ba-chi"],
+      ["Sườn nướng mật ong", "Chiên/Nướng", "🍖", 45, "Trung bình", "thit-ba-chi"], ["Gà chiên nước mắm", "Chiên/Nướng", "🍗", 35, "Dễ", "thit-ga"],
+      ["Cá diêu hồng chiên xù", "Chiên/Nướng", "🐟", 35, "Trung bình", "ca"], ["Đậu hũ chiên sả ớt", "Chiên/Nướng", "🧈", 20, "Dễ", "dau-hu"],
+      ["Trứng chiên thịt bằm", "Chiên/Nướng", "🍳", 12, "Dễ", "trung"], ["Chả giò (Nem rán) truyền thống", "Chiên/Nướng", "🥢", 45, "Trung bình", "thit-ba-chi"],
+      ["Ba chỉ quay giòn bì", "Chiên/Nướng", "🥓", 60, "Khó", "thit-ba-chi"], ["Cánh gà chiên bơ tỏi", "Chiên/Nướng", "🍗", 30, "Dễ", "thit-ga"],
+      ["Chả lá lốt", "Chiên/Nướng", "🌿", 30, "Dễ", "thit-bo"], ["Tôm lăn bột chiên giòn", "Chiên/Nướng", "🍤", 25, "Dễ", "tom"],
+      ["Thịt nướng sả", "Chiên/Nướng", "🍢", 35, "Dễ", "thit-ba-chi"], ["Cá thu áp chảo sốt bơ chanh", "Chiên/Nướng", "🐟", 20, "Dễ", "ca"],
+      ["Khoai tây chiên bơ", "Chiên/Nướng", "🍟", 20, "Dễ", "rau-cu"], ["Bắp nướng mỡ hành", "Chiên/Nướng", "🌽", 20, "Dễ", "rau-cu"],
+      ["Thịt viên sốt cà chua", "Chiên/Nướng", "🧆", 30, "Dễ", "thit-ba-chi"],
+      ["Phở bò Hà Nội", "Bún/Phở/Mì", "🍜", 180, "Khó", "thit-bo"], ["Phở gà ta", "Bún/Phở/Mì", "🍜", 90, "Trung bình", "thit-ga"],
+      ["Bún bò Huế", "Bún/Phở/Mì", "🍲", 150, "Khó", "thit-bo"], ["Bún riêu cua", "Bún/Phở/Mì", "🦀", 60, "Trung bình", "rau-cu"],
+      ["Bún thịt nướng", "Bún/Phở/Mì", "🥗", 45, "Trung bình", "thit-ba-chi"], ["Hủ tiếu Nam Vang", "Bún/Phở/Mì", "🍜", 90, "Khó", "tom"],
+      ["Mì Quảng gà", "Bún/Phở/Mì", "🍜", 60, "Trung bình", "thit-ga"], ["Bánh canh cua", "Bún/Phở/Mì", "🍲", 50, "Trung bình", "tom"],
+      ["Bún chả Hà Nội", "Bún/Phở/Mì", "🍢", 50, "Trung bình", "thit-ba-chi"], ["Miến gà nấu măng", "Bún/Phở/Mì", "🥣", 45, "Dễ", "thit-ga"],
+      ["Mì xào bò rau cải", "Bún/Phở/Mì", "🍝", 20, "Dễ", "thit-bo"], ["Cháo thịt bằm hành tiêu", "Bún/Phở/Mì", "🥣", 35, "Dễ", "thit-ba-chi"],
+      ["Gỏi cuốn tôm thịt", "Gỏi/Cuốn", "🌯", 30, "Dễ", "tom"], ["Gỏi gà xé phay bắp cải", "Gỏi/Cuốn", "🥗", 30, "Dễ", "thit-ga"],
+      ["Gỏi ngó sen tôm thịt", "Gỏi/Cuốn", "🥗", 30, "Trung bình", "tom"], ["Gỏi xoài khô cá sặc", "Gỏi/Cuốn", "🥭", 20, "Dễ", "ca"],
+      ["Nộm đu đủ bò khô", "Gỏi/Cuốn", "🥗", 25, "Dễ", "thit-bo"], ["Bò bía mặn", "Gỏi/Cuốn", "🌯", 35, "Trung bình", "trung"],
+      ["Gỏi bưởi tôm thịt", "Gỏi/Cuốn", "🥗", 30, "Dễ", "tom"], ["Salad dầu giấm trứng luộc", "Gỏi/Cuốn", "🥗", 15, "Dễ", "trung"],
+      ["Dưa góp cà rốt củ cải", "Gỏi/Cuốn", "🥕", 20, "Dễ", "rau-cu"], ["Cà pháo muối xổi", "Gỏi/Cuốn", "🍆", 20, "Dễ", "rau-cu"],
+      ["Đậu hũ ky kho tiêu", "Chay", "🌱", 25, "Dễ", "dau-hu"], ["Canh chua chay", "Chay", "🍲", 25, "Dễ", "dau-hu"],
+      ["Cà ri chay", "Chay", "🍛", 40, "Trung bình", "rau-cu"], ["Rau củ luộc kho quẹt chay", "Chay", "🥦", 25, "Dễ", "rau-cu"],
+      ["Nấm rơm kho tộ", "Chay", "🍄", 25, "Dễ", "dau-hu"], ["Chả giò chay", "Chay", "🥢", 40, "Trung bình", "dau-hu"],
+      ["Cơm chiên dương châu chay", "Chay", "🍚", 20, "Dễ", "rau-cu"], ["Miến xào chay thập cẩm", "Chay", "🍜", 25, "Dễ", "rau-cu"],
+      ["Đậu hũ non hấp nấm", "Chay", "🥣", 20, "Dễ", "dau-hu"],
+      ["Sương sáo đường phèn", "Tráng miệng", "🍮", 30, "Dễ", "nuoc-dua"], ["Chè cao linh quy", "Tráng miệng", "🥣", 25, "Dễ", "nuoc-dua"],
+      ["Chè đậu xanh nước cốt dừa", "Tráng miệng", "🍨", 45, "Dễ", "nuoc-dua"], ["Chè trôi nước", "Tráng miệng", "🍡", 50, "Trung bình", "nuoc-dua"],
+      ["Bánh flan (Caramel)", "Tráng miệng", "🍮", 45, "Trung bình", "trung"], ["Rau câu dừa", "Tráng miệng", "🥥", 30, "Dễ", "nuoc-dua"],
+      ["Sữa chua nếp cẩm", "Tráng miệng", "🍨", 40, "Dễ", "nuoc-dua"], ["Chuối chưng nước cốt dừa", "Tráng miệng", "🍌", 30, "Dễ", "nuoc-dua"],
+      ["Bắp luộc đường muối", "Tráng miệng", "🌽", 25, "Dễ", "rau-cu"]
+    ];
+
+    const BASE_RECIPES = RAW_RECIPES.map(([title, category, emoji, time, difficulty, mainWikiId], idx) => {
+      const slug = title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const mainWiki = WIKI_DATA[mainWikiId] || WIKI_DATA["rau-cu"];
+      if (idx === 0) {
+        return {
+          id: slug, title, category, emoji, cookTime: time, difficulty, baseServings: 4,
+          ingredients: [
+            { wikiId: "thit-ba-chi", name: "Thịt ba chỉ", amount: 600, unit: "g" },
+            { wikiId: "trung", name: "Trứng vịt", amount: 4, unit: "quả" },
+            { wikiId: "nuoc-dua", name: "Nước dừa tươi", amount: 500, unit: "ml" },
+            { wikiId: "nuoc-mam", name: "Nước mắm", amount: 3, unit: "muỗng canh" },
+            { wikiId: "hanh-toi", name: "Hành tím & Tỏi băm", amount: 2, unit: "muỗng canh" }
+          ],
+          steps: [
+            { text: "Cắt thịt ba chỉ thành khối vuông vừa ăn, chần sơ nước sôi 2 phút rồi rửa sạch.", voiceText: "Bước 1. Cắt thịt ba chỉ và chần sơ nước sôi trong 2 phút.", timerSeconds: 120 },
+            { text: "Ướp thịt với hành tỏi băm, nước mắm, đường và tiêu trong 20 phút cho thấm vị.", voiceText: "Bước 2. Ướp thịt với gia vị trong 20 phút.", timerSeconds: 1200 },
+            { text: "Cho thịt vào nồi xào săn, đổ nước dừa tươi ngập mặt thịt, đun sôi rồi hớt bọt.", voiceText: "Bước 3. Xào săn thịt, đổ nước dừa tươi và đun sôi hớt bọt.", timerSeconds: 300 },
+            { text: "Hạ lửa nhỏ, cho trứng đã luộc bóc vỏ vào kho liu riu 40 phút cho thịt mềm rục.", voiceText: "Bước 4. Cho trứng vào kho lửa nhỏ trong 40 phút.", timerSeconds: 2400 }
+          ]
+        };
+      }
+      const prepSec = time >= 40 ? 900 : 300;
+      const cookSec = Math.max(300, (time * 60) - prepSec);
+      return {
+        id: slug, title, category, emoji, cookTime: time, difficulty, baseServings: 4,
+        ingredients: [
+          { wikiId: mainWikiId, name: mainWiki.name, amount: category === "Tráng miệng" ? 300 : 400, unit: "g" },
+          { wikiId: "hanh-toi", name: "Hành tím & Tỏi băm", amount: 1.5, unit: "muỗng canh" },
+          { wikiId: category === "Tráng miệng" ? "nuoc-dua" : "nuoc-mam", name: category === "Tráng miệng" ? "Nước dừa tươi" : "Nước mắm", amount: category === "Tráng miệng" ? 400 : 2, unit: category === "Tráng miệng" ? "ml" : "muỗng canh" },
+          { wikiId: "rau-cu", name: "Gia vị & rau nêm đi kèm", amount: 1, unit: "phần" }
+        ],
+        steps: [
+          { text: `Sơ chế sạch ${mainWiki.name.toLowerCase()} và các nguyên liệu đi kèm theo khẩu phần.`, voiceText: `Bước 1. Sơ chế sạch ${mainWiki.name.toLowerCase()} và nguyên liệu.`, timerSeconds: 300 },
+          { text: `Tẩm ướp hoặc chuẩn bị hỗn hợp gia vị đặc trưng cho món ${title}.`, voiceText: `Bước 2. Ướp và chuẩn bị gia vị cho món ${title}.`, timerSeconds: prepSec },
+          { text: `Chế biến chính ở nhiệt độ phù hợp cho đến khi nguyên liệu chín đều, dậy mùi thơm.`, voiceText: `Bước 3. Chế biến chính cho đến khi món ăn chín đều và thơm.`, timerSeconds: cookSec },
+          { text: `Nêm nếm lại cho vừa khẩu vị gia đình, trình bày ra đĩa/tô và thưởng thức.`, voiceText: `Bước 4. Nêm nếm lại và hoàn thành món ${title}.`, timerSeconds: 0 }
+        ]
+      };
+    });
+
+    const WEEK_DAYS = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
+    let customAiRecipes = JSON.parse(localStorage.getItem("bep_wiki_ai_recipes") || "[]");
+    let RECIPES = [...customAiRecipes, ...BASE_RECIPES];
+    let activeCategory = "Tất cả";
+    let selectedAllergens = new Set(JSON.parse(localStorage.getItem("bep_wiki_allergens") || "[]"));
+    let savedRecipes = new Set(JSON.parse(localStorage.getItem("bep_wiki_saved") || "[]"));
+    let weekPlan = JSON.parse(localStorage.getItem("bep_wiki_week_plan") || "{}");
+    let shoppingChecked = new Set(JSON.parse(localStorage.getItem("bep_wiki_shop_checked") || "[]"));
+    let currentRecipe = null, currentServings = 4, checkedIngredients = new Set();
+    let pendingPlanRecipeId = null, selectedPlanMeal = "Trưa", lastGeneratedAiRecipe = null;
+
+    function initApp() {
+      const savedKey = localStorage.getItem("bep_wiki_gemini_key") || "";
+      if (document.getElementById("ai-api-key")) document.getElementById("ai-api-key").value = savedKey;
+      renderAllergenChips();
+      renderCategories();
+      filterRecipes();
+      renderPlanner();
+      renderShoppingList();
+      populatePlanModalSelects();
+      registerOfflineSW();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2200);
+    }
+
+    function showView(viewName) {
+      ["library", "planner", "shopping", "ai", "detail", "cook"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== viewName);
+      });
+      document.getElementById("bottom-nav").classList.toggle("hidden", viewName === "cook" || viewName === "detail");
+      ["library", "planner", "shopping", "ai"].forEach(id => {
+        const el = document.getElementById(`nav-${id}`);
+        if (!el) return;
+        const active = id === viewName;
+        el.classList.toggle("text-terracotta-600", active);
+        el.classList.toggle("text-cocoa-400", !active);
+      });
+      if (viewName === "planner") renderPlanner();
+      if (viewName === "shopping") renderShoppingList();
+      window.scrollTo(0, 0);
+    }
+
+    function saveApiKey() {
+      localStorage.setItem("bep_wiki_gemini_key", document.getElementById("ai-api-key").value.trim());
+      showToast("Đã lưu API Key cục bộ");
+    }
+
+    function renderAllergenChips() {
+      document.getElementById("allergen-chips").innerHTML = ALLERGENS.map(a => {
+        const active = selectedAllergens.has(a.id);
+        return `<button type="button" onclick="toggleAllergen('${a.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${active ? 'bg-herb-600 text-white border-herb-600' : 'bg-cream-50 text-cocoa-600 border-cream-300'}">${active ? '✓ ' : ''}${a.label}</button>`;
+      }).join("");
+    }
+
+    function toggleAllergen(id) {
+      if (selectedAllergens.has(id)) selectedAllergens.delete(id);
+      else selectedAllergens.add(id);
+      localStorage.setItem("bep_wiki_allergens", JSON.stringify([...selectedAllergens]));
+      renderAllergenChips();
+    }
+
+    function checkSafetyIssues(rawText) {
+      const lower = rawText.toLowerCase();
+      const warnings = [];
+      const blockedSubs = [];
+      selectedAllergens.forEach(id => {
+        const alg = ALLERGENS.find(a => a.id === id);
+        if (alg && alg.keywords.some(k => lower.includes(k))) {
+          warnings.push(`Phát hiện nguy cơ dị ứng <b>${alg.label}</b> trong nguyên liệu bạn nhập.`);
+          blockedSubs.push(`Đã thay thế/loại bỏ ${alg.label}: ${alg.sub}`);
+        }
+      });
+      UNSAFE_PAIRINGS.forEach(pair => {
+        const hasA = pair.a.some(k => lower.includes(k));
+        const hasB = pair.b.some(k => lower.includes(k));
+        if (hasA && hasB) warnings.push(pair.reason);
+      });
+      return { warnings, blockedSubs };
+    }
+
+    function buildOfflineSafeDish(rawIngs, idea, blockedSubs) {
+      const parts = rawIngs.split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+      const safeParts = parts.filter(p => {
+        const pl = p.toLowerCase();
+        for (const id of selectedAllergens) {
+          const alg = ALLERGENS.find(a => a.id === id);
+          if (alg && alg.keywords.some(k => pl.includes(k))) return false;
+        }
+        return true;
+      });
+      const finalList = safeParts.length ? safeParts : ["Nấm đùi gà", "Cà rốt", "Bông cải xanh"];
+      const mainName = finalList[0].charAt(0).toUpperCase() + finalList[0].slice(1);
+      const isSoup = /canh|súp|nước|ấm bụng|cháo/i.test(idea);
+      const isStir = /xào|nhanh|gọn/i.test(idea);
+      const style = isSoup ? "Canh thanh ngọt" : (isStir ? "Xào thơm" : "Kho/Om đậm đà");
+      const title = `${mainName} ${style.toLowerCase()} ${idea ? `(${idea.slice(0, 22)})` : "an toàn"}`;
+      const useSoy = selectedAllergens.has("hai-san");
+      const seasoning = useSoy ? "Muối hầm & tiêu" : "Nước mắm truyền thống";
+      const ingredients = finalList.map((name, i) => ({
+        wikiId: "rau-cu",
+        name: name.charAt(0).toUpperCase() + name.slice(1),
+        amount: i === 0 ? 400 : 150,
+        unit: "g"
+      }));
+      ingredients.push({ wikiId: "hanh-toi", name: "Hành tím & Gừng tươi", amount: 1, unit: "muỗng canh" });
+      ingredients.push({ wikiId: useSoy ? "rau-cu" : "nuoc-mam", name: seasoning, amount: 1.5, unit: "muỗng canh" });
+      const steps = [
+        { text: `Rửa sạch ${finalList.join(", ")} với nước muối loãng. Đảm bảo nguyên liệu tươi, không dập úng hay mọc mầm.`, voiceText: "Bước 1. Rửa sạch và sơ chế kỹ tất cả nguyên liệu tươi.", timerSeconds: 300 },
+        { text: `Phi thơm hành tím và gừng băm (giúp làm ấm bụng, hỗ trợ tiêu hóa) rồi cho ${mainName} vào đảo săn.`, voiceText: `Bước 2. Phi thơm hành gừng và đảo săn ${mainName}.`, timerSeconds: 180 },
+        { text: isSoup ? `Thêm 800ml nước sôi, nấu chín kỹ khoảng 15 phút để đảm bảo an toàn thực phẩm.` : `Thêm phần nguyên liệu còn lại, nêm ${seasoning} và nấu chín hoàn toàn trên lửa vừa.`, voiceText: "Bước 3. Nấu chín kỹ món ăn trên lửa vừa.", timerSeconds: isSoup ? 900 : 600 },
+        { text: `Nêm nếm vừa ăn, rắc thêm hành lá/tiêu rồi dọn dùng nóng.`, voiceText: `Bước 4. Nêm nếm lại và thưởng thức món ${title}.`, timerSeconds: 0 }
+      ];
+      return {
+        id: `ai-${Date.now()}`, title, category: "AI Tự tạo",
+        emoji: isSoup ? "🍲" : (isStir ? "🥘" : "🍛"),
+        cookTime: isSoup ? 25 : 20, difficulty: "Dễ", baseServings: 4,
+        safetyNote: blockedSubs.length ? blockedSubs.join(" ") : "Không phát hiện thành phần dị ứng hay cặp thực phẩm xung khắc đã chọn.",
+        ingredients, steps
+      };
+    }
+
+    async function generateSafeDish() {
+      const rawIngs = document.getElementById("ai-ingredients-input").value.trim();
+      const idea = document.getElementById("ai-idea-input").value.trim();
+      if (!rawIngs && !idea) return showToast("Hãy nhập nguyên liệu hoặc ý tưởng món ăn");
+      const btn = document.getElementById("btn-ai-generate");
+      btn.textContent = "⏳ Đang kiểm tra an toàn & tạo món...";
+      btn.disabled = true;
+      const { warnings, blockedSubs } = checkSafetyIssues(`${rawIngs} ${idea}`);
+      const alertBox = document.getElementById("ai-safety-alert");
+      if (warnings.length) {
+        alertBox.classList.remove("hidden");
+        document.getElementById("ai-safety-alert-text").innerHTML = warnings.map(w => `• ${w}`).join("<br>");
+      } else {
+        alertBox.classList.add("hidden");
+      }
+      let recipe = null;
+      const apiKey = localStorage.getItem("bep_wiki_gemini_key");
+      if (apiKey) {
+        try {
+          const allergenNames = [...selectedAllergens].map(id => ALLERGENS.find(a => a.id === id)?.label).join(", ") || "Không có";
+          const prompt = `Bạn là đầu bếp Việt Nam chú trọng an toàn thực phẩm. Từ nguyên liệu: "${rawIngs}" và ý tưởng: "${idea}". Hãy tạo 1 món ăn Việt Nam an toàn, KHÔNG dùng chất gây dị ứng: [${allergenNames}], tránh cặp thực phẩm gây ngộ độc/khó tiêu. Trả về đúng JSON (không markdown): {"title":"tên món","emoji":"1 emoji","cookTime":25,"safetyNote":"ghi chú an toàn ngắn","ingredients":[{"name":"tên","amount":300,"unit":"g"}],"steps":[{"text":"bước nấu","timerSeconds":300}]}`;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          const data = await res.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const parsed = JSON.parse(txt.replace(/```json|```/g, "").trim());
+          recipe = {
+            id: `ai-${Date.now()}`, title: parsed.title, category: "AI Tự tạo",
+            emoji: parsed.emoji || "🍲", cookTime: parsed.cookTime || 25,
+            difficulty: "Dễ", baseServings: 4, safetyNote: parsed.safetyNote || "Đã kiểm tra bởi AI.",
+            ingredients: (parsed.ingredients || []).map(i => ({ wikiId: "rau-cu", name: i.name, amount: i.amount || 100, unit: i.unit || "g" })),
+            steps: (parsed.steps || []).map((s, idx) => ({ text: s.text, voiceText: `Bước ${idx + 1}. ${s.text}`, timerSeconds: s.timerSeconds || 0 }))
+          };
+        } catch (e) { showToast("Không gọi được Gemini API, chuyển sang chế độ offline an toàn"); }
+      }
+      if (!recipe) recipe = buildOfflineSafeDish(rawIngs, idea, blockedSubs);
+      lastGeneratedAiRecipe = recipe;
+      renderAiResult(recipe);
+      btn.textContent = "✨ Sáng tạo món an toàn";
+      btn.disabled = false;
+    }
+
+    function renderAiResult(r) {
+      document.getElementById("ai-result-card").classList.remove("hidden");
+      document.getElementById("ai-res-title").textContent = r.title;
+      document.getElementById("ai-res-emoji").textContent = r.emoji;
+      document.getElementById("ai-res-meta").textContent = `⏱ ${r.cookTime} phút • 4 người • ${r.category}`;
+      document.getElementById("ai-res-safety-note").textContent = r.safetyNote;
+      document.getElementById("ai-res-ingredients").innerHTML = r.ingredients.map(i => `<li>• ${i.name}: <span class="text-terracotta-700 font-bold">${i.amount} ${i.unit}</span></li>`).join("");
+      document.getElementById("ai-res-steps").innerHTML = r.steps.map(s => `<li>${s.text}</li>`).join("");
+    }
+
+    function saveAiRecipeToLibrary() {
+      if (!lastGeneratedAiRecipe) return;
+      customAiRecipes.unshift(lastGeneratedAiRecipe);
+      localStorage.setItem("bep_wiki_ai_recipes", JSON.stringify(customAiRecipes));
+      RECIPES = [...customAiRecipes, ...BASE_RECIPES];
+      populatePlanModalSelects();
+      filterRecipes();
+      showToast("Đã lưu món mới vào Kho công thức!");
+    }
+
+    function openAiRecipeInCookMode() {
+      if (!lastGeneratedAiRecipe) return;
+      currentRecipe = lastGeneratedAiRecipe;
+      currentServings = 4;
+      startCookMode();
+    }
+
+    function renderCategories() {
+      document.getElementById("category-chips").innerHTML = CATEGORIES.map(cat => {
+        const active = cat === activeCategory;
+        return `<button onclick="setCategory('${cat}')" class="shrink-0 px-4 py-1.5 rounded-full text-sm font-bold ${active ? 'bg-terracotta-600 text-white shadow-sm' : 'bg-white border border-cream-300 text-cocoa-600'}">${cat}</button>`;
+      }).join("");
+    }
+    function setCategory(cat) { activeCategory = cat; renderCategories(); filterRecipes(); }
+    function clearSearch() { document.getElementById("search-input").value = ""; filterRecipes(); }
+    function filterRecipes() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      document.getElementById("clear-search").classList.toggle("hidden", !q);
+      const filtered = RECIPES.filter(r => (activeCategory === "Tất cả" || r.category === activeCategory) && (!q || r.title.toLowerCase().includes(q) || r.ingredients.some(i => i.name.toLowerCase().includes(q))));
+      document.getElementById("recipe-count-label").textContent = `${filtered.length}/${RECIPES.length} công thức • Sẵn sàng offline`;
+      const list = document.getElementById("recipe-list"), empty = document.getElementById("empty-state");
+      if (!filtered.length) { list.innerHTML = ""; empty.classList.remove("hidden"); return; }
+      empty.classList.add("hidden");
+      list.innerHTML = filtered.map(r => `
+        <div class="bg-white border border-cream-200 rounded-3xl p-3 flex items-center gap-3 shadow-sm">
+          <button onclick="openRecipe('${r.id}')" class="flex-1 min-w-0 flex items-center gap-3 text-left">
+            <div class="w-14 h-14 rounded-2xl bg-cream-100 flex items-center justify-center text-3xl shrink-0">${r.emoji}</div>
+            <div class="flex-1 min-w-0">
+              <div class="font-extrabold text-cocoa-900 text-base truncate">${r.title}</div>
+              <div class="flex items-center gap-2 mt-1 text-xs font-medium text-cocoa-400">
+                <span class="px-2 py-0.5 rounded-full bg-cream-100 text-cocoa-600 font-semibold">${r.category}</span>
+                <span>${r.cookTime} phút</span>
+              </div>
+            </div>
+          </button>
+          <button onclick="openAddToPlanModal('${r.id}')" class="shrink-0 w-9 h-9 rounded-full bg-herb-50 border border-herb-100 text-herb-700 font-bold text-lg flex items-center justify-center">+</button>
+        </div>`).join("");
+    }
+
+    function saveWeekPlan() { localStorage.setItem("bep_wiki_week_plan", JSON.stringify(weekPlan)); }
+    function populatePlanModalSelects() {
+      document.getElementById("plan-day-select").innerHTML = WEEK_DAYS.map(d => `<option value="${d}">${d}</option>`).join("");
+      document.getElementById("plan-recipe-select").innerHTML = RECIPES.map(r => `<option value="${r.id}">${r.emoji} ${r.title} (${r.category})</option>`).join("");
+    }
+    function openAddToPlanModal(recipeId, presetDay, presetMeal) {
+      pendingPlanRecipeId = recipeId || null;
+      document.getElementById("plan-recipe-picker-wrap").classList.toggle("hidden", !!recipeId);
+      if (presetDay) document.getElementById("plan-day-select").value = presetDay;
+      selectPlanMeal(presetMeal || "Trưa");
+      document.getElementById("plan-modal-backdrop").classList.remove("hidden");
+      document.getElementById("plan-modal").classList.remove("hidden");
+    }
+    function closePlanModal() { document.getElementById("plan-modal-backdrop").classList.add("hidden"); document.getElementById("plan-modal").classList.add("hidden"); }
+    function selectPlanMeal(meal) {
+      selectedPlanMeal = meal;
+      document.querySelectorAll(".plan-meal-btn").forEach(btn => {
+        const active = btn.dataset.meal === meal;
+        btn.className = active ? "plan-meal-btn py-2 rounded-xl border border-terracotta-600 bg-terracotta-50 text-terracotta-700 font-bold text-sm" : "plan-meal-btn py-2 rounded-xl border border-cream-300 bg-white text-cocoa-600 font-bold text-sm";
+      });
+    }
+    function confirmAddToPlan() {
+      const day = document.getElementById("plan-day-select").value;
+      const recipeId = pendingPlanRecipeId || document.getElementById("plan-recipe-select").value;
+      if (!recipeId) return;
+      if (!weekPlan[day]) weekPlan[day] = { Sáng: [], Trưa: [], Tối: [] };
+      weekPlan[day][selectedPlanMeal].push(recipeId);
+      saveWeekPlan(); closePlanModal(); renderPlanner(); showToast(`Đã thêm vào ${selectedPlanMeal} ${day}`);
+    }
+    function removeFromPlan(day, meal, index) { weekPlan[day][meal].splice(index, 1); saveWeekPlan(); renderPlanner(); }
+    function clearWeekPlan() { weekPlan = {}; shoppingChecked.clear(); saveWeekPlan(); localStorage.setItem("bep_wiki_shop_checked", "[]"); renderPlanner(); showToast("Đã xóa thực đơn tuần"); }
+    function autoGenerateWeekPlan() {
+      const pick = (cats) => { const pool = RECIPES.filter(r => cats.includes(r.category)); return pool[Math.floor(Math.random() * pool.length)].id; };
+      weekPlan = {};
+      WEEK_DAYS.forEach(day => { weekPlan[day] = { Sáng: [pick(["Bún/Phở/Mì", "Chay"])], Trưa: [pick(["Kho", "Chiên/Nướng"]), pick(["Canh"])], Tối: [pick(["Xào", "Gỏi/Cuốn", "Kho"]), pick(["Canh"])] }; });
+      saveWeekPlan(); renderPlanner(); showToast("Đã gợi ý thực đơn 7 ngày!");
+    }
+    function renderPlanner() {
+      let totalMeals = 0;
+      document.getElementById("planner-days").innerHTML = WEEK_DAYS.map(day => {
+        const dayObj = weekPlan[day] || { Sáng: [], Trưa: [], Tối: [] };
+        const mealBlocks = ["Sáng", "Trưa", "Tối"].map(meal => {
+          const ids = dayObj[meal] || []; totalMeals += ids.length;
+          const itemsHtml = ids.map((id, idx) => {
+            const r = RECIPES.find(x => x.id === id); if (!r) return "";
+            return `<div class="flex items-center justify-between bg-cream-50 border border-cream-200 rounded-xl px-2.5 py-1.5 text-sm"><button onclick="openRecipe('${r.id}')" class="truncate text-left font-semibold text-cocoa-900 flex-1">${r.emoji} ${r.title}</button><button onclick="removeFromPlan('${day}','${meal}',${idx})" class="text-cocoa-400 font-bold pl-2">✕</button></div>`;
+          }).join("");
+          return `<div class="space-y-1"><div class="flex items-center justify-between"><span class="text-xs font-bold text-cocoa-400 uppercase">${meal}</span><button onclick="openAddToPlanModal(null,'${day}','${meal}')" class="text-xs font-bold text-herb-600">+ Thêm món</button></div>${itemsHtml || `<div class="text-xs text-cocoa-400/70 italic">Chưa chọn món</div>`}</div>`;
+        }).join(`<div class="border-t border-cream-100 my-2"></div>`);
+        return `<div class="bg-white border border-cream-200 rounded-3xl p-4 shadow-sm space-y-2"><div class="font-extrabold text-terracotta-700 text-base">${day}</div>${mealBlocks}</div>`;
+      }).join("");
+      document.getElementById("planner-summary").textContent = totalMeals ? `Đang có ${totalMeals} món trong tuần` : "Chưa có món nào trong tuần";
+    }
+
+    function aggregateShoppingItems() {
+      const map = new Map();
+      WEEK_DAYS.forEach(day => {
+        const dayObj = weekPlan[day]; if (!dayObj) return;
+        ["Sáng", "Trưa", "Tối"].forEach(meal => (dayObj[meal] || []).forEach(id => {
+          const r = RECIPES.find(x => x.id === id); if (!r) return;
+          r.ingredients.forEach(ing => {
+            const key = `${ing.name}|${ing.unit}`;
+            if (!map.has(key)) map.set(key, { key, name: ing.name, unit: ing.unit, amount: 0, wikiId: ing.wikiId, count: 0 });
+            const e = map.get(key); e.amount += ing.amount; e.count += 1;
+          });
+        }));
+      });
+      return [...map.values()];
+    }
+    function buildStoreUrl(store, name) {
+      const q = encodeURIComponent(name);
+      if (store === "bhx") return `https://www.bachhoaxanh.com/tim-kiem?key=${q}`;
+      if (store === "winmart") return `https://winmart.vn/search/${q}`;
+      return `https://www.google.com/search?q=mua+${q}+gần+đây`;
+    }
+    function toggleShoppingCheck(key) {
+      shoppingChecked.has(key) ? shoppingChecked.delete(key) : shoppingChecked.add(key);
+      localStorage.setItem("bep_wiki_shop_checked", JSON.stringify([...shoppingChecked]));
+      renderShoppingList();
+    }
+    function renderShoppingList() {
+      const items = aggregateShoppingItems(), store = document.getElementById("store-select")?.value || "bhx";
+      const list = document.getElementById("shopping-list"), empty = document.getElementById("shopping-empty");
+      document.getElementById("shopping-summary").textContent = items.length ? `${items.filter(i => shoppingChecked.has(i.key)).length}/${items.length} nguyên liệu đã mua` : "Tổng hợp từ thực đơn tuần";
+      if (!items.length) { list.innerHTML = ""; empty.classList.remove("hidden"); return; }
+      empty.classList.add("hidden");
+      list.innerHTML = items.map(item => {
+        const checked = shoppingChecked.has(item.key);
+        return `<div class="bg-white border border-cream-200 rounded-2xl p-3.5 flex items-center gap-3 shadow-sm ${checked ? 'opacity-60 bg-herb-50/50' : ''}"><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleShoppingCheck('${item.key.replace(/'/g, "\\'")}')" class="w-5 h-5 accent-herb-600 rounded shrink-0" /><div class="flex-1 min-w-0"><button onclick="openWiki('${item.wikiId}')" class="text-left font-bold text-cocoa-900 truncate block ${checked ? 'line-through text-cocoa-400' : ''}">${item.name}</button><div class="text-xs font-semibold text-terracotta-700">${formatAmount(item.amount)} ${item.unit} <span class="text-cocoa-400 font-normal">• dùng cho ${item.count} món</span></div></div><a href="${buildStoreUrl(store, item.name)}" target="_blank" rel="noopener noreferrer" class="shrink-0 bg-terracotta-50 border border-terracotta-100 text-terracotta-700 text-xs font-bold px-3 py-2 rounded-xl">Tìm mua ↗</a></div>`;
+      }).join("");
+    }
+    function copyShoppingList() {
+      const items = aggregateShoppingItems(); if (!items.length) return showToast("Danh sách trống");
+      const text = "Danh sách đi chợ tuần (Bếp Wiki):\n" + items.map(i => `- [${shoppingChecked.has(i.key) ? 'x' : ' '}] ${i.name}: ${formatAmount(i.amount)} ${i.unit}`).join("\n");
+      navigator.clipboard?.writeText(text).then(() => showToast("Đã sao chép danh sách đi chợ!"));
+    }
+
+    function openRecipe(id) {
+      currentRecipe = RECIPES.find(r => r.id === id); if (!currentRecipe) return;
+      currentServings = currentRecipe.baseServings; checkedIngredients.clear();
+      document.getElementById("detail-emoji").textContent = currentRecipe.emoji;
+      document.getElementById("detail-title").textContent = currentRecipe.title;
+      document.getElementById("detail-tag").textContent = currentRecipe.category;
+      document.getElementById("detail-meta").textContent = `⏱ ${currentRecipe.cookTime} phút • Độ khó: ${currentRecipe.difficulty}`;
+      updateSaveButtonUI(); renderIngredients(); renderSteps(); updateServingsUI(); showView("detail");
+    }
+    function toggleSaveCurrent() {
+      if (!currentRecipe) return;
+      savedRecipes.has(currentRecipe.id) ? savedRecipes.delete(currentRecipe.id) : savedRecipes.add(currentRecipe.id);
+      localStorage.setItem("bep_wiki_saved", JSON.stringify([...savedRecipes])); updateSaveButtonUI();
+    }
+    function updateSaveButtonUI() {
+      const btn = document.getElementById("btn-save-recipe"), saved = savedRecipes.has(currentRecipe.id);
+      btn.textContent = saved ? "★ Đã lưu" : "🔖 Lưu";
+      btn.className = saved ? "text-xs font-bold px-3 py-1.5 rounded-xl bg-terracotta-50 border border-terracotta-100 text-terracotta-700" : "text-xs font-semibold px-3 py-1.5 rounded-xl bg-white border border-cream-300 text-cocoa-600";
+    }
+    function changeServings(d) { currentServings = Math.max(1, Math.min(20, currentServings + d)); updateServingsUI(); renderIngredients(); }
+    function updateServingsUI() { document.getElementById("servings-display").textContent = `${currentServings} người`; }
+    function formatAmount(v) { const r = Math.round(v * 10) / 10; return Number.isInteger(r) ? r : r.toString().replace(".", ","); }
+    function toggleIngredient(i) { checkedIngredients.has(i) ? checkedIngredients.delete(i) : checkedIngredients.add(i); renderIngredients(); }
+    function renderIngredients() {
+      const ratio = currentServings / currentRecipe.baseServings;
+      document.getElementById("detail-ingredients").innerHTML = currentRecipe.ingredients.map((ing, idx) => {
+        const checked = checkedIngredients.has(idx);
+        return `<li class="flex items-center justify-between px-4 py-3.5 ${checked ? 'bg-herb-50/60' : ''}"><div class="flex items-center gap-3"><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleIngredient(${idx})" class="w-5 h-5 accent-herb-600 rounded-md" /><button onclick="openWiki('${ing.wikiId}')" class="text-left font-semibold text-cocoa-900 ${checked ? 'line-through text-cocoa-400' : ''}">${ing.name} <span class="text-xs font-bold text-herb-600 ml-0.5">(Wiki)</span></button></div><span class="font-bold text-terracotta-700 text-sm shrink-0">${formatAmount(ing.amount * ratio)} ${ing.unit}</span></li>`;
+      }).join("");
+    }
+    function renderSteps() {
+      document.getElementById("detail-steps").innerHTML = currentRecipe.steps.map((st, idx) => `<li class="bg-white border border-cream-200 rounded-2xl p-4 flex gap-3.5 shadow-sm"><div class="w-8 h-8 rounded-full bg-terracotta-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">${idx + 1}</div><div class="text-sm font-medium text-cocoa-900 leading-relaxed pt-0.5">${st.text}</div></li>`).join("");
+    }
+    function openWiki(id) {
+      const item = WIKI_DATA[id]; if (!item) return;
+      document.getElementById("wiki-content").classList.remove("hidden"); document.getElementById("wiki-list-view").classList.add("hidden");
+      document.getElementById("wiki-title").textContent = item.name; document.getElementById("wiki-buy").textContent = item.buy;
+      document.getElementById("wiki-prep").textContent = item.prep; document.getElementById("wiki-sub").textContent = item.sub;
+      document.getElementById("wiki-backdrop").classList.remove("hidden"); document.getElementById("wiki-sheet").classList.remove("hidden");
+    }
+    function openWikiList() {
+      document.getElementById("wiki-content").classList.add("hidden"); const lv = document.getElementById("wiki-list-view"); lv.classList.remove("hidden");
+      document.getElementById("wiki-title").textContent = "Từ điển nguyên liệu";
+      lv.innerHTML = Object.entries(WIKI_DATA).map(([id, item]) => `<button onclick="openWiki('${id}')" class="w-full text-left bg-white border border-cream-200 rounded-2xl p-3.5 flex items-center justify-between"><span class="font-bold text-cocoa-900">${item.name}</span><span class="text-xs font-semibold text-herb-600">Xem mẹo ›</span></button>`).join("");
+      document.getElementById("wiki-backdrop").classList.remove("hidden"); document.getElementById("wiki-sheet").classList.remove("hidden");
+    }
+    function closeWiki() { document.getElementById("wiki-backdrop").classList.add("hidden"); document.getElementById("wiki-sheet").classList.add("hidden"); }
+
+    const TIMER_CIRCUMFERENCE = 2 * Math.PI * 80;
+    let cookStepIdx = 0, timerInterval = null, timerTotal = 0, timerRemaining = 0, timerRunning = false, wakeLock = null;
+    function startCookMode() { cookStepIdx = 0; document.getElementById("cook-recipe-title").textContent = currentRecipe.title; renderCookStep(); showView("cook"); }
+    function exitCookMode() { stopTimer(); stopVoiceControl(); if (wakeLock) { wakeLock.release(); wakeLock = null; } window.speechSynthesis?.cancel(); showView("detail"); }
+    function renderCookStep() {
+      stopTimer();
+      const total = currentRecipe.steps.length, step = currentRecipe.steps[cookStepIdx];
+      document.getElementById("cook-step-counter").textContent = `Bước ${cookStepIdx + 1}/${total}`;
+      document.getElementById("cook-step-badge").textContent = `Bước ${cookStepIdx + 1}`;
+      document.getElementById("cook-progress").style.width = `${((cookStepIdx + 1) / total) * 100}%`;
+      document.getElementById("cook-step-text").textContent = step.text;
+      document.getElementById("btn-prev").disabled = cookStepIdx === 0;
+      document.getElementById("btn-prev").classList.toggle("opacity-40", cookStepIdx === 0);
+      document.getElementById("btn-next").textContent = cookStepIdx === total - 1 ? "Hoàn tất ✓" : "Tiếp →";
+      const tb = document.getElementById("cook-timer-container");
+      if (step.timerSeconds > 0) { tb.classList.remove("hidden"); timerTotal = step.timerSeconds; timerRemaining = step.timerSeconds; updateTimerUI(); } else tb.classList.add("hidden");
+      if (voiceEnabled) speakCurrentStep();
+    }
+    function prevStep() { if (cookStepIdx > 0) { cookStepIdx--; renderCookStep(); } }
+    function nextStep() { if (cookStepIdx < currentRecipe.steps.length - 1) { cookStepIdx++; renderCookStep(); } else { playBeep(880, 0.25); exitCookMode(); } }
+    function formatTime(s) { return `${Math.floor(s / 60).toString().padStart(2, "0")}:${(s % 60).toString().padStart(2, "0")}`; }
+    function updateTimerUI() {
+      document.getElementById("cook-timer-display").textContent = formatTime(timerRemaining);
+      document.getElementById("cook-timer-btn").textContent = timerRunning ? "Tạm dừng" : "Bắt đầu";
+      const ring = document.getElementById("timer-ring");
+      if (ring && timerTotal > 0) ring.style.strokeDashoffset = TIMER_CIRCUMFERENCE * (1 - timerRemaining / timerTotal);
+    }
+    function toggleTimer() {
+      if (timerRunning) stopTimer();
+      else { timerRunning = true; updateTimerUI(); timerInterval = setInterval(() => { timerRemaining--; updateTimerUI(); if (timerRemaining <= 0) { stopTimer(); playBeep(660, 0.4); setTimeout(() => playBeep(880, 0.4), 450); } }, 1000); }
+    }
+    function stopTimer() { timerRunning = false; clearInterval(timerInterval); if (document.getElementById("cook-timer-btn")) updateTimerUI(); }
+    async function toggleWakeLock() {
+      const btn = document.getElementById("btn-wakelock"); if (!("wakeLock" in navigator)) return (btn.textContent = "Không hỗ trợ");
+      if (wakeLock) { await wakeLock.release(); wakeLock = null; btn.textContent = "☀️ Sáng"; } else { try { wakeLock = await navigator.wakeLock.request("screen"); btn.textContent = "☀️ Đang giữ"; } catch (e) {} }
+    }
+    function playBeep(f = 520, d = 0.18) { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const o = ctx.createOscillator(); o.frequency.value = f; o.connect(ctx.destination); o.start(); setTimeout(() => { o.stop(); ctx.close(); }, d * 1000); } catch (e) {} }
+    let voiceEnabled = false, recognition = null;
+    function speakCurrentStep() { if (!("speechSynthesis" in window) || !currentRecipe) return; window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(currentRecipe.steps[cookStepIdx].voiceText || currentRecipe.steps[cookStepIdx].text); u.lang = "vi-VN"; u.rate = 0.95; window.speechSynthesis.speak(u); }
+    function toggleVoiceControl() { voiceEnabled ? stopVoiceControl() : startVoiceControl(); }
+    function startVoiceControl() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return (document.getElementById("voice-status").textContent = "Không hỗ trợ giọng nói");
+      voiceEnabled = true; document.getElementById("mic-ring").classList.remove("hidden"); document.getElementById("btn-voice").classList.replace("bg-cream-200", "bg-herb-600");
+      document.getElementById("voice-status").textContent = "Đang nghe giọng nói...";
+      recognition = new SR(); recognition.lang = "vi-VN"; recognition.continuous = true;
+      recognition.onresult = (e) => { const last = e.results[e.results.length - 1][0].transcript.toLowerCase().trim(); document.getElementById("voice-hint").textContent = `Nghe thấy: "${last}"`; if (last.includes("tiếp") || last.includes("xong")) { playBeep(700, 0.12); nextStep(); } else if (last.includes("lùi") || last.includes("trước")) { playBeep(450, 0.12); prevStep(); } else if (last.includes("đọc lại")) speakCurrentStep(); };
+      recognition.onend = () => { if (voiceEnabled) try { recognition.start(); } catch (e) {} };
+      try { recognition.start(); } catch (e) {} speakCurrentStep();
+    }
+    function stopVoiceControl() {
+      voiceEnabled = false; document.getElementById("mic-ring").classList.add("hidden"); document.getElementById("btn-voice").classList.replace("bg-herb-600", "bg-cream-200");
+      document.getElementById("voice-status").textContent = "Giọng nói đang tắt"; if (recognition) { try { recognition.stop(); } catch (e) {} recognition = null; }
+    }
+    function exportJson(type) { const blob = new Blob([JSON.stringify(type === "recipes" ? RECIPES : WIKI_DATA, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${type}.json`; a.click(); }
+    function registerOfflineSW() { if ("serviceWorker" in navigator) { const blob = new Blob([`self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));`], { type: "text/javascript" }); navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {}); } }
+
+    initApp();
+  </script>
+</body>
+</html>
