@@ -1,0 +1,20 @@
+{
+  "name": "Bếp Wiki - Thực đơn, Đi chợ & Cook Mode",
+  "short_name": "Bếp Wiki",
+  "description": "Ứng dụng nấu ăn gia đình offline: 100 công thức món Việt, thực đơn tuần, đi chợ theo quầy, lọc dị ứng và Cook Mode.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF6F0",
+  "theme_color": "#D95D24",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
