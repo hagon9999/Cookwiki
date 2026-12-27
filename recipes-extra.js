@@ -404,5 +404,60 @@ window.DETAILED_RECIPES = {
       { text: "Cho sợi bánh canh, trứng cút và nước bột năng pha loãng vào nồi nước dùng khuấy đều cho sánh nhẹ 5 phút.", voiceText: "Bước 3. Nấu sợi bánh canh sánh nhẹ 5 phút.", timerSeconds: 300 },
       { text: "Múc ra tô, xếp thịt cua và chả, rắc hành ngò, tiêu xay và dùng nóng.", voiceText: "Bước 4. Xếp thịt cua và dùng nóng.", timerSeconds: 0 }
     ]
+  },
+  "Canh sườn hầm củ quả": {
+    costVnd: 115000, calories: 260, spicy: 0, meals: ["Trưa", "Tối"], isVeg: false,
+    ingredients: [
+      { name: "Sườn non / Sườn heo chặt khúc", amount: 450, unit: "g", aisle: "Thịt & Cá" },
+      { name: "Cà rốt, khoai tây & củ cải trắng", amount: 450, unit: "g", aisle: "Rau củ & Nấm" },
+      { name: "Hành tím, hành lá & ngò rí", amount: 40, unit: "g", aisle: "Rau củ & Nấm" },
+      { name: "Nước mắm, hạt nêm & tiêu xay", amount: 2, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" }
+    ],
+    steps: [
+      { text: "Chần sườn heo qua nước sôi có chút muối và gừng 3 phút, rửa sạch để ráo giúp nước canh trong.", voiceText: "Bước 1. Chần sườn heo 3 phút cho sạch bọt.", timerSeconds: 180 },
+      { text: "Hầm sườn với 1.4 lít nước và hành tím đập dập lửa nhỏ khoảng 30 phút, thường xuyên hớt bọt.", voiceText: "Bước 2. Hầm sườn 30 phút cho mềm ngọt.", timerSeconds: 1800 },
+      { text: "Cho cà rốt, củ cải rồi khoai tây vào hầm thêm 15–20 phút đến khi củ mềm bùi, nêm nước mắm và hạt nêm vừa ăn.", voiceText: "Bước 3. Hầm củ quả thêm 15 đến 20 phút.", timerSeconds: 1080 },
+      { text: "Tắt bếp, rắc hành lá, ngò rí và chút tiêu xay, dùng nóng.", voiceText: "Bước 4. Rắc hành ngò và dùng nóng.", timerSeconds: 0 }
+    ]
+  },
+  "Sườn non kho dứa": {
+    costVnd: 120000, calories: 380, spicy: 1, meals: ["Trưa", "Tối"], isVeg: false,
+    ingredients: [
+      { name: "Sườn non heo chặt miếng vừa ăn", amount: 500, unit: "g", aisle: "Thịt & Cá" },
+      { name: "Dứa (thơm) chín cắt lát", amount: 200, unit: "g", aisle: "Rau củ & Nấm" },
+      { name: "Hành tím, tỏi băm & ớt tươi", amount: 30, unit: "g", aisle: "Rau củ & Nấm" },
+      { name: "Nước mắm, đường nâu & tiêu xay", amount: 3, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" }
+    ],
+    steps: [
+      { text: "Chần sơ sườn non 2 phút, rửa sạch rồi ướp với hành tỏi băm, nước mắm và đường khoảng 15 phút.", voiceText: "Bước 1. Chần sơ và ướp sườn non 15 phút.", timerSeconds: 900 },
+      { text: "Thắng nhẹ đường tạo màu cánh gián, cho sườn vào đảo săn rồi thêm nước xâm xấp kho nhỏ lửa 25 phút.", voiceText: "Bước 2. Kho sườn nhỏ lửa 25 phút.", timerSeconds: 1500 },
+      { text: "Cho dứa vào kho thêm 8–10 phút cho nước kho sánh lại, rắc tiêu và hành lá.", voiceText: "Bước 3. Cho dứa vào kho sánh lại.", timerSeconds: 540 }
+    ]
+  },
+  "Canh bí xanh nấu sườn": {
+    costVnd: 95000, calories: 195, spicy: 0, meals: ["Trưa", "Tối"], isVeg: false,
+    ingredients: [
+      { name: "Sườn non / Sườn heo", amount: 350, unit: "g", aisle: "Thịt & Cá" },
+      { name: "Bí xanh (bí đao) gọt vỏ", amount: 500, unit: "g", aisle: "Rau củ & Nấm" },
+      { name: "Hành tím, hành lá & ngò rí", amount: 30, unit: "g", aisle: "Rau củ & Nấm" }
+    ],
+    steps: [
+      { text: "Chần sườn heo cho sạch, ninh với 1.2 lít nước và hành tím lửa nhỏ 25 phút.", voiceText: "Bước 1. Chần và ninh sườn 25 phút.", timerSeconds: 1500 },
+      { text: "Thả bí xanh cắt khoanh vào nấu thêm 8–10 phút cho bí vừa trong và mềm ngọt.", voiceText: "Bước 2. Nấu bí xanh 8 đến 10 phút.", timerSeconds: 540 },
+      { text: "Nêm gia vị vừa ăn, rắc hành ngò và tiêu xay rồi tắt bếp.", voiceText: "Bước 3. Nêm nếm và hoàn thành.", timerSeconds: 0 }
+    ]
+  },
+  "Sườn nướng mật ong": {
+    costVnd: 130000, calories: 430, spicy: 0, meals: ["Trưa", "Tối"], isVeg: false,
+    ingredients: [
+      { name: "Sườn non heo", amount: 600, unit: "g", aisle: "Thịt & Cá" },
+      { name: "Mật ong, dầu hào & nước tương", amount: 4, unit: "muỗng canh", aisle: "Gia vị & Đồ khô" },
+      { name: "Tỏi, hành tím băm & tiêu xay", amount: 30, unit: "g", aisle: "Rau củ & Nấm" }
+    ],
+    steps: [
+      { text: "Rửa sạch sườn non, ướp với mật ong, dầu hào, nước tương, hành tỏi băm và tiêu ít nhất 30 phút.", voiceText: "Bước 1. Ướp sườn non với sốt mật ong 30 phút.", timerSeconds: 1800 },
+      { text: "Nướng nồi chiên không dầu hoặc lò 180°C khoảng 20 phút, giữa chừng lật mặt và phết thêm nước sốt.", voiceText: "Bước 2. Nướng sườn 20 phút ở 180 độ.", timerSeconds: 1200 },
+      { text: "Tăng nhiệt 200°C nướng thêm 3–4 phút cho xém vàng óng đẹp mắt.", voiceText: "Bước 3. Nướng xém vàng mặt sườn.", timerSeconds: 240 }
+    ]
   }
 };

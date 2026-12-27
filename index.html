@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#D95D24" />
-  <meta name="app-version" content="2.0.0" />
+  <meta name="app-version" content="2.1.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Bếp Wiki" />
@@ -70,7 +70,7 @@
         <div>
           <h1 class="text-2xl font-extrabold text-cocoa-900 tracking-tight flex items-center gap-1.5">
             🍳 Bếp Wiki
-            <span id="app-version-badge" class="text-[10px] font-bold text-cocoa-400 bg-cream-200/80 px-1.5 py-0.5 rounded-full">v2.0.0</span>
+            <span id="app-version-badge" class="text-[10px] font-bold text-cocoa-400 bg-cream-200/80 px-1.5 py-0.5 rounded-full">v2.1.0</span>
           </h1>
           <p class="text-xs font-medium text-cocoa-400" id="recipe-count-label">100 công thức • Sẵn sàng offline</p>
         </div>
@@ -382,6 +382,9 @@
     </header>
 
     <div class="p-4 space-y-4">
+      <div id="detail-image-wrap" class="hidden overflow-hidden rounded-3xl border border-cream-200 bg-cream-100 shadow-sm">
+        <img id="detail-image" loading="lazy" referrerpolicy="no-referrer" alt="Ảnh thật món ăn" class="w-full h-52 object-cover" />
+      </div>
       <div class="bg-white border border-cream-200 rounded-3xl p-4 shadow-sm flex items-center gap-4">
         <div id="detail-emoji" class="text-5xl bg-cream-100 w-20 h-20 rounded-2xl flex items-center justify-center shrink-0"></div>
         <div class="flex-1 min-w-0">
@@ -393,8 +396,10 @@
           </div>
           <h2 id="detail-title" class="text-xl font-extrabold text-cocoa-900 leading-tight"></h2>
           <p id="detail-meta" class="text-xs font-medium text-cocoa-400 mt-1"></p>
+          <a id="detail-real-photo-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-2 text-[11px] font-bold text-terracotta-700 bg-terracotta-50 border border-terracotta-100 px-2.5 py-1 rounded-full active:scale-95">📷 Xem ảnh thật món này</a>
         </div>
       </div>
+      <div id="detail-verified-note" class="hidden bg-herb-50 border border-herb-100 text-herb-700 rounded-2xl px-3.5 py-2 text-xs font-semibold"></div>
 
       <!-- Thông tin chi phí, calories, lịch sử nấu -->
       <div class="grid grid-cols-3 gap-2 text-center">
@@ -658,11 +663,13 @@
   <script src="./data/batch-08.js"></script>
   <script src="./data/batch-09.js"></script>
   <script src="./data/batch-10.js"></script>
+  <script src="./data/batch-11.js"></script>
   <script>
-    const APP_VERSION = "2.0.0";
+    const APP_VERSION = "2.1.0";
 
     const WIKI_DATA = {
       "thit-ba-chi": { name: "Thịt ba chỉ" },
+      "suon-heo": { name: "Sườn non / Sườn heo" },
       "nuoc-dua": { name: "Nước dừa tươi" },
       "nuoc-mam": { name: "Nước mắm" },
       "hanh-toi": { name: "Hành tím & Tỏi" },
@@ -722,12 +729,12 @@
       { a: ["mật ong"], b: ["hành", "tỏi"], reason: "Nên tránh nấu mật ong trực tiếp với nhiều hành/tỏi ở nhiệt độ cao." }
     ];
 
-    const CATEGORIES = ["Tất cả", "Kho", "Xào", "Canh", "Chiên/Nướng", "Bún/Phở/Mì", "Gỏi/Cuốn", "Chay", "Tráng miệng", "Gia đình", "AI Tự tạo"];
+    const CATEGORIES = ["Tất cả", "Kho", "Xào", "Canh", "Chiên/Nướng", "Bún/Phở/Mì", "Gỏi/Cuốn", "Chay", "Tráng miệng", "Làm bánh", "Hot trend", "Gia đình", "AI Tự tạo"];
     const RAW_RECIPES = [
       ["Thịt kho tàu nước dừa", "Kho", "🥩", 60, "Dễ", "thit-ba-chi"], ["Cá bống kho tiêu", "Kho", "🐟", 35, "Dễ", "ca"],
       ["Thịt kho tiêu", "Kho", "🥩", 30, "Dễ", "thit-ba-chi"], ["Cá lóc kho tộ", "Kho", "🍲", 40, "Trung bình", "ca"],
       ["Gà kho gừng", "Kho", "🍗", 35, "Dễ", "thit-ga"], ["Gà kho sả ớt", "Kho", "🍗", 35, "Dễ", "thit-ga"],
-      ["Sườn non kho dứa", "Kho", "🍖", 45, "Trung bình", "thit-ba-chi"], ["Tôm rim thịt ba chỉ", "Kho", "🦐", 30, "Dễ", "tom"],
+      ["Sườn non kho dứa", "Kho", "🍖", 45, "Trung bình", "suon-heo"], ["Tôm rim thịt ba chỉ", "Kho", "🦐", 30, "Dễ", "tom"],
       ["Cá nục kho cà chua", "Kho", "🐟", 50, "Dễ", "ca"], ["Thịt kho mắm ruốc sả ớt", "Kho", "🥩", 25, "Dễ", "thit-ba-chi"],
       ["Trứng cút kho thịt bằm", "Kho", "🥚", 25, "Dễ", "trung"], ["Cá hú kho nước dừa", "Kho", "🐟", 40, "Dễ", "ca"],
       ["Bò kho bánh mì", "Kho", "🍲", 90, "Khó", "thit-bo"], ["Đậu hũ kho nấm rơm", "Kho", "🍄", 25, "Dễ", "dau-hu"],
@@ -742,13 +749,13 @@
       ["Nấm đùi gà xào sả ớt", "Xào", "🍄", 15, "Dễ", "dau-hu"],
       ["Canh chua cá lóc", "Canh", "🍲", 35, "Trung bình", "ca"], ["Canh bí đỏ thịt bằm", "Canh", "🎃", 25, "Dễ", "thit-ba-chi"],
       ["Canh rau ngót thịt bằm", "Canh", "🥬", 15, "Dễ", "rau-cu"], ["Canh khổ qua nhồi thịt", "Canh", "🥒", 45, "Trung bình", "thit-ba-chi"],
-      ["Canh sườn hầm củ quả", "Canh", "🍖", 60, "Dễ", "thit-ba-chi"], ["Canh cua mồng tơi mướp", "Canh", "🦀", 30, "Trung bình", "rau-cu"],
+      ["Canh sườn hầm củ quả", "Canh", "🍖", 60, "Dễ", "suon-heo"], ["Canh cua mồng tơi mướp", "Canh", "🦀", 30, "Trung bình", "rau-cu"],
       ["Canh bầu nấu tôm", "Canh", "🦐", 20, "Dễ", "tom"], ["Canh chua tôm", "Canh", "🦐", 25, "Dễ", "tom"],
       ["Canh cải xanh gừng thịt bằm", "Canh", "🥬", 15, "Dễ", "rau-cu"], ["Canh kim chi đậu hũ", "Canh", "🍲", 25, "Dễ", "dau-hu"],
       ["Canh gà lá giang", "Canh", "🍗", 40, "Trung bình", "thit-ga"], ["Canh cà chua trứng (mây)", "Canh", "🍅", 10, "Dễ", "trung"],
-      ["Canh rong biển thịt bằm", "Canh", "🥣", 15, "Dễ", "rau-cu"], ["Canh măng nấu xương", "Canh", "🍲", 60, "Trung bình", "thit-ba-chi"],
-      ["Canh bí xanh nấu sườn", "Canh", "🍲", 45, "Dễ", "thit-ba-chi"],
-      ["Sườn nướng mật ong", "Chiên/Nướng", "🍖", 45, "Trung bình", "thit-ba-chi"], ["Gà chiên nước mắm", "Chiên/Nướng", "🍗", 35, "Dễ", "thit-ga"],
+      ["Canh rong biển thịt bằm", "Canh", "🥣", 15, "Dễ", "rau-cu"], ["Canh măng nấu xương", "Canh", "🍲", 60, "Trung bình", "suon-heo"],
+      ["Canh bí xanh nấu sườn", "Canh", "🍲", 45, "Dễ", "suon-heo"],
+      ["Sườn nướng mật ong", "Chiên/Nướng", "🍖", 45, "Trung bình", "suon-heo"], ["Gà chiên nước mắm", "Chiên/Nướng", "🍗", 35, "Dễ", "thit-ga"],
       ["Cá diêu hồng chiên xù", "Chiên/Nướng", "🐟", 35, "Trung bình", "ca"], ["Đậu hũ chiên sả ớt", "Chiên/Nướng", "🧈", 20, "Dễ", "dau-hu"],
       ["Trứng chiên thịt bằm", "Chiên/Nướng", "🍳", 12, "Dễ", "trung"], ["Chả giò (Nem rán) truyền thống", "Chiên/Nướng", "🥢", 45, "Trung bình", "thit-ba-chi"],
       ["Ba chỉ quay giòn bì", "Chiên/Nướng", "🥓", 60, "Khó", "thit-ba-chi"], ["Cánh gà chiên bơ tỏi", "Chiên/Nướng", "🍗", 30, "Dễ", "thit-ga"],
@@ -810,13 +817,15 @@
 
     function estimateDefaultCost(category, mainWikiId) {
       if (category === "Chay" || category === "Tráng miệng") return 45000;
+      if (category === "Làm bánh") return 75000;
       if (mainWikiId === "thit-bo" || mainWikiId === "tom" || mainWikiId === "muc" || mainWikiId === "cua") return 125000;
+      if (mainWikiId === "suon-heo") return 110000;
       if (mainWikiId === "ca" || mainWikiId === "thit-ga" || mainWikiId === "thit-ba-chi") return 85000;
       return 60000;
     }
 
     function estimateDefaultCalories(category) {
-      return { "Kho": 380, "Xào": 260, "Canh": 180, "Chiên/Nướng": 390, "Bún/Phở/Mì": 420, "Gỏi/Cuốn": 220, "Chay": 230, "Tráng miệng": 210 }[category] || 300;
+      return { "Kho": 380, "Xào": 260, "Canh": 180, "Chiên/Nướng": 390, "Bún/Phở/Mì": 420, "Gỏi/Cuốn": 220, "Chay": 230, "Tráng miệng": 210, "Làm bánh": 295, "Hot trend": 320 }[category] || 300;
     }
 
     const DETAILED_MAP = window.DETAILED_RECIPES || {};
@@ -877,6 +886,8 @@
           calories: raw.calories || 300,
           spicy: raw.spicy || 0,
           meals: raw.meals || ["Trưa", "Tối"],
+          image: raw.image || "",
+          verifiedNote: raw.verifiedNote || "",
           ingredients: (raw.ingredients || []).map(i => ({ ...i, aisle: i.aisle || guessAisle(i.name) })),
           steps: raw.steps || []
         });
@@ -1785,6 +1796,33 @@
       document.getElementById("detail-emoji").textContent = currentRecipe.emoji;
       document.getElementById("detail-title").textContent = currentRecipe.title;
       document.getElementById("detail-tag").textContent = currentRecipe.category;
+      const imgWrap = document.getElementById("detail-image-wrap");
+      const imgEl = document.getElementById("detail-image");
+      if (imgWrap && imgEl) {
+        if (currentRecipe.image) {
+          imgEl.src = currentRecipe.image;
+          imgEl.alt = currentRecipe.title;
+          imgEl.onerror = () => imgWrap.classList.add("hidden");
+          imgWrap.classList.remove("hidden");
+        } else {
+          imgEl.removeAttribute("src");
+          imgWrap.classList.add("hidden");
+        }
+      }
+      const photoLink = document.getElementById("detail-real-photo-link");
+      if (photoLink) {
+        const q = encodeURIComponent(`${currentRecipe.title} món ăn`);
+        photoLink.href = `https://www.google.com/search?tbm=isch&q=${q}`;
+      }
+      const verifiedEl = document.getElementById("detail-verified-note");
+      if (verifiedEl) {
+        if (currentRecipe.verifiedNote) {
+          verifiedEl.textContent = `✅ Đã kiểm chứng: ${currentRecipe.verifiedNote}`;
+          verifiedEl.classList.remove("hidden");
+        } else {
+          verifiedEl.classList.add("hidden");
+        }
+      }
       document.getElementById("detail-protein").textContent = getProteinGroup(currentRecipe);
       const regEl = document.getElementById("detail-region");
       if (regEl) { if (currentRecipe.region) { regEl.textContent = `📍 ${currentRecipe.region}`; regEl.classList.remove("hidden"); } else regEl.classList.add("hidden"); }

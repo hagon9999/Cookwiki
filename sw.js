@@ -1,4 +1,5 @@
-const CACHE_NAME = "bep-wiki-v2.0.0";
+const CACHE_NAME = "bep-wiki-v2.1.0";
+const IMAGE_CACHE = "bep-wiki-images-v1";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -13,6 +14,7 @@ const APP_SHELL = [
   "./data/batch-08.js",
   "./data/batch-09.js",
   "./data/batch-10.js",
+  "./data/batch-11.js",
   "./manifest.json",
   "./icon.svg",
   "./icon-180.png",
@@ -48,6 +50,24 @@ self.addEventListener("fetch", (event) => {
   // Luôn lấy version.json trực tiếp từ mạng để phát hiện bản mới tức thì (iOS/Android)
   if (url.pathname.endsWith("/version.json")) {
     event.respondWith(fetch(req, { cache: "no-store" }));
+    return;
+  }
+
+  // Cache ảnh thật theo nhu cầu vào IMAGE_CACHE riêng để giữ APP_SHELL nhẹ
+  if (req.destination === "image" && url.origin !== self.location.origin) {
+    event.respondWith(
+      caches.open(IMAGE_CACHE).then((cache) =>
+        cache.match(req).then((cached) => {
+          if (cached) return cached;
+          return fetch(req).then((res) => {
+            if (res && (res.status === 200 || res.type === "opaque")) {
+              cache.put(req, res.clone()).catch(() => {});
+            }
+            return res;
+          }).catch(() => cached);
+        })
+      )
+    );
     return;
   }
 
