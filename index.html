@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#D95D24" />
-  <meta name="app-version" content="2.2.0" />
+  <meta name="app-version" content="2.3.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Bếp Wiki" />
@@ -70,7 +70,7 @@
         <div>
           <h1 class="text-2xl font-extrabold text-cocoa-900 tracking-tight flex items-center gap-1.5">
             🍳 Bếp Wiki
-            <span id="app-version-badge" class="text-[10px] font-bold text-cocoa-400 bg-cream-200/80 px-1.5 py-0.5 rounded-full">v2.2.0</span>
+            <span id="app-version-badge" class="text-[10px] font-bold text-cocoa-400 bg-cream-200/80 px-1.5 py-0.5 rounded-full">v2.3.0</span>
           </h1>
           <p class="text-xs font-medium text-cocoa-400" id="recipe-count-label">100 công thức • Sẵn sàng offline</p>
         </div>
@@ -218,9 +218,13 @@
         </div>
       </div>
 
-      <div class="flex justify-end">
-        <button onclick="clearWeekPlan()" class="text-[11px] font-semibold text-cocoa-400 hover:text-red-600 px-2 py-0.5 rounded-lg">
-          🗑️ Xóa hết thực đơn tuần
+      <div class="flex items-center justify-between gap-2">
+        <div class="inline-flex bg-white border border-cream-200 rounded-xl p-0.5 shadow-sm">
+          <button id="btn-planner-scroll" onclick="setPlannerViewMode('scroll')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-terracotta-600 text-white transition-colors">📜 Dạng cuộn</button>
+          <button id="btn-planner-grid" onclick="setPlannerViewMode('grid')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg text-cocoa-600 transition-colors">📅 Bảng tuần</button>
+        </div>
+        <button onclick="clearWeekPlan()" class="text-[11px] font-semibold text-cocoa-400 hover:text-red-600 px-2 py-0.5 rounded-lg shrink-0">
+          🗑️ Xóa hết
         </button>
       </div>
     </header>
@@ -665,7 +669,7 @@
   <script src="./data/batch-10.js"></script>
   <script src="./data/batch-11.js"></script>
   <script>
-    const APP_VERSION = "2.2.0";
+    const APP_VERSION = "2.3.0";
 
     const WIKI_DATA = {
       "thit-ba-chi": { name: "Thịt ba chỉ" },
@@ -1666,36 +1670,144 @@
       showToast(`Đã tạo thực đơn 7 ngày (${modeNames[dietMode]})!`);
     }
 
+    let plannerViewMode = localStorage.getItem("bep_wiki_planner_mode") || "scroll";
+
+    function setPlannerViewMode(mode) {
+      plannerViewMode = mode === "grid" ? "grid" : "scroll";
+      localStorage.setItem("bep_wiki_planner_mode", plannerViewMode);
+      renderPlanner();
+    }
+
+    function updatePlannerModeToggleUI() {
+      const btnScroll = document.getElementById("btn-planner-scroll");
+      const btnGrid = document.getElementById("btn-planner-grid");
+      if (!btnScroll || !btnGrid) return;
+      const isGrid = plannerViewMode === "grid";
+      btnScroll.className = `text-[11px] font-bold px-2.5 py-1 rounded-lg transition-colors ${!isGrid ? "bg-terracotta-600 text-white" : "text-cocoa-600"}`;
+      btnGrid.className = `text-[11px] font-bold px-2.5 py-1 rounded-lg transition-colors ${isGrid ? "bg-terracotta-600 text-white" : "text-cocoa-600"}`;
+    }
+
     function renderPlanner() {
+      updatePlannerModeToggleUI();
       let totalMeals = 0, totalCost = 0;
-      document.getElementById("planner-days").innerHTML = WEEK_DAYS.map(day => {
-        const dayObj = weekPlan[day] || { Sáng: [], Trưa: [], Tối: [] };
-        let dayCalories = 0;
-        const mealBlocks = ["Sáng", "Trưa", "Tối"].map(meal => {
-          const ids = dayObj[meal] || [];
-          const itemsHtml = ids.map((item, idx) => {
-            if (item && typeof item === "object" && item.suggestion) {
-              dayCalories += (item.cal || 320);
-              return `<div class="flex items-center justify-between bg-amber-50/70 border border-amber-200 rounded-xl px-2.5 py-1.5 text-sm">
-                <div class="truncate text-left font-semibold text-cocoa-900 flex-1">${item.emoji} ${item.title} <span class="text-[10px] font-bold bg-amber-200/70 text-amber-900 px-1.5 py-0.5 rounded-full ml-1">Gợi ý</span></div>
-                <button onclick="shuffleBreakfastSuggestion('${day}')" title="Đổi gợi ý" class="text-xs font-bold text-terracotta-700 px-1.5">↻</button>
-                <button onclick="removeFromPlan('${day}','${meal}',${idx})" class="text-cocoa-400 font-bold pl-1">✕</button>
-              </div>`;
-            }
-            const r = RECIPES.find(x => x.id === item); if (!r) return "";
-            totalMeals++;
-            totalCost += (r.costVnd || 80000);
-            dayCalories += (r.calories || 300);
-            return `<div class="flex items-center justify-between bg-cream-50 border border-cream-200 rounded-xl px-2.5 py-1.5 text-sm">
-              <button onclick="openRecipe('${r.id}')" class="truncate text-left font-semibold text-cocoa-900 flex-1">${r.emoji} ${r.title}</button>
-              <span class="text-[10px] font-bold text-cocoa-400 mr-2 shrink-0">${formatVnd(r.costVnd || 80000)}</span>
-              <button onclick="removeFromPlan('${day}','${meal}',${idx})" class="text-cocoa-400 font-bold">✕</button>
-            </div>`;
+      const container = document.getElementById("planner-days");
+
+      if (plannerViewMode === "grid") {
+        const shortDay = (d) => d === "Chủ nhật" ? "CN" : d.replace("Thứ ", "T");
+        const dayCalMap = {};
+        WEEK_DAYS.forEach(day => {
+          const dayObj = weekPlan[day] || { Sáng: [], Trưa: [], Tối: [] };
+          let dCal = 0;
+          ["Sáng", "Trưa", "Tối"].forEach(meal => {
+            (dayObj[meal] || []).forEach(item => {
+              if (item && typeof item === "object" && item.suggestion) {
+                dCal += (item.cal || 320);
+              } else {
+                const r = RECIPES.find(x => x.id === item);
+                if (r) {
+                  totalMeals++;
+                  totalCost += (r.costVnd || 80000);
+                  dCal += (r.calories || 300);
+                }
+              }
+            });
+          });
+          dayCalMap[day] = dCal;
+        });
+
+        const headerCols = WEEK_DAYS.map(day => {
+          const cal = dayCalMap[day];
+          return `<th class="min-w-[116px] max-w-[132px] px-2 py-2 text-center bg-cream-50 border-b border-l border-cream-200 align-bottom">
+            <div class="text-xs font-extrabold text-terracotta-700">${shortDay(day)}</div>
+            <div class="text-[9px] font-semibold text-cocoa-400">${day}</div>
+            ${cal ? `<div class="text-[9px] font-bold text-herb-700 mt-0.5">~${cal.toLocaleString("vi-VN")} kcal</div>` : ""}
+          </th>`;
+        }).join("");
+
+        const rowsHtml = ["Sáng", "Trưa", "Tối"].map(meal => {
+          const cells = WEEK_DAYS.map(day => {
+            const ids = (weekPlan[day] && weekPlan[day][meal]) || [];
+            const chips = ids.map((item, idx) => {
+              if (item && typeof item === "object" && item.suggestion) {
+                return `<div class="bg-amber-50 border border-amber-200 rounded-lg px-1.5 py-1 text-[10px] leading-tight text-left">
+                  <div class="font-bold text-cocoa-900 line-clamp-2">${item.emoji} ${item.title}</div>
+                  <div class="flex items-center justify-between mt-0.5">
+                    <span class="text-[8px] font-bold text-amber-800">Gợi ý</span>
+                    <div class="flex gap-1">
+                      <button onclick="shuffleBreakfastSuggestion('${day}')" title="Đổi gợi ý" class="text-terracotta-700 font-bold">↻</button>
+                      <button onclick="removeFromPlan('${day}','${meal}',${idx})" class="text-cocoa-400 font-bold">✕</button>
+                    </div>
+                  </div>
+                </div>`;
+              }
+              const r = RECIPES.find(x => x.id === item);
+              if (!r) return "";
+              return `<button onclick="openRecipe('${r.id}')" class="w-full bg-cream-50 hover:bg-terracotta-50 border border-cream-200 rounded-lg px-1.5 py-1.5 text-[10px] leading-tight text-left active:scale-[0.98] transition-colors">
+                <div class="font-bold text-cocoa-900 line-clamp-2">${r.emoji} ${r.title}</div>
+                <div class="text-[9px] font-semibold text-cocoa-400 mt-0.5">${r.cookTime || 30}p • ${formatVnd(r.costVnd || 80000)}</div>
+              </button>`;
+            }).join("");
+            return `<td class="min-w-[116px] max-w-[132px] p-1.5 border-b border-l border-cream-100 align-top bg-white">
+              <div class="space-y-1">
+                ${chips}
+                <button onclick="openAddToPlanModal(null,'${day}','${meal}')" class="w-full text-[10px] font-bold text-herb-600 bg-herb-50/70 border border-dashed border-herb-200 rounded-lg py-1 active:scale-95">+ Thêm</button>
+              </div>
+            </td>`;
           }).join("");
-          return `<div class="space-y-1"><div class="flex items-center justify-between"><span class="text-xs font-bold text-cocoa-400 uppercase">${meal}</span><button onclick="openAddToPlanModal(null,'${day}','${meal}')" class="text-xs font-bold text-herb-600">+ Thêm món</button></div>${itemsHtml || `<div class="text-xs text-cocoa-400/70 italic">Chưa chọn món</div>`}</div>`;
-        }).join(`<div class="border-t border-cream-100 my-2"></div>`);
-        return `<div class="bg-white border border-cream-200 rounded-3xl p-4 shadow-sm space-y-2"><div class="flex items-center justify-between"><div class="font-extrabold text-terracotta-700 text-base">${day}</div>${dayCalories ? `<span class="text-[11px] font-bold text-herb-700 bg-herb-50 px-2 py-0.5 rounded-full">~${dayCalories.toLocaleString("vi-VN")} kcal/người</span>` : ""}</div>${mealBlocks}</div>`;
-      }).join("");
+          return `<tr>
+            <th class="sticky left-0 z-10 bg-cream-50 px-2 py-2.5 text-[10px] font-extrabold text-cocoa-600 uppercase border-b border-cream-200 align-top">${meal}</th>
+            ${cells}
+          </tr>`;
+        }).join("");
+
+        container.innerHTML = `<div class="bg-white border border-cream-200 rounded-2xl shadow-sm overflow-hidden">
+          <div class="text-[10px] font-semibold text-cocoa-400 px-3 py-1.5 bg-cream-50/70 border-b border-cream-100 flex items-center justify-between">
+            <span>👈 Vuốt ngang xem đủ Thứ 2 – Chủ nhật</span>
+            <span class="text-terracotta-700 font-bold">Chạm món xem chi tiết</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse">
+              <thead>
+                <tr>
+                  <th class="sticky left-0 z-10 bg-cream-100 px-2 py-2 text-[10px] font-extrabold text-cocoa-600 border-b border-cream-200">Buổi</th>
+                  ${headerCols}
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        </div>`;
+      } else {
+        container.innerHTML = WEEK_DAYS.map(day => {
+          const dayObj = weekPlan[day] || { Sáng: [], Trưa: [], Tối: [] };
+          let dayCalories = 0;
+          const mealBlocks = ["Sáng", "Trưa", "Tối"].map(meal => {
+            const ids = dayObj[meal] || [];
+            const itemsHtml = ids.map((item, idx) => {
+              if (item && typeof item === "object" && item.suggestion) {
+                dayCalories += (item.cal || 320);
+                return `<div class="flex items-center justify-between bg-amber-50/70 border border-amber-200 rounded-xl px-2.5 py-1.5 text-sm">
+                  <div class="truncate text-left font-semibold text-cocoa-900 flex-1">${item.emoji} ${item.title} <span class="text-[10px] font-bold bg-amber-200/70 text-amber-900 px-1.5 py-0.5 rounded-full ml-1">Gợi ý</span></div>
+                  <button onclick="shuffleBreakfastSuggestion('${day}')" title="Đổi gợi ý" class="text-xs font-bold text-terracotta-700 px-1.5">↻</button>
+                  <button onclick="removeFromPlan('${day}','${meal}',${idx})" class="text-cocoa-400 font-bold pl-1">✕</button>
+                </div>`;
+              }
+              const r = RECIPES.find(x => x.id === item); if (!r) return "";
+              totalMeals++;
+              totalCost += (r.costVnd || 80000);
+              dayCalories += (r.calories || 300);
+              return `<div class="flex items-center justify-between bg-cream-50 border border-cream-200 rounded-xl px-2.5 py-1.5 text-sm">
+                <button onclick="openRecipe('${r.id}')" class="truncate text-left font-semibold text-cocoa-900 flex-1">${r.emoji} ${r.title}</button>
+                <span class="text-[10px] font-bold text-cocoa-400 mr-2 shrink-0">${formatVnd(r.costVnd || 80000)}</span>
+                <button onclick="removeFromPlan('${day}','${meal}',${idx})" class="text-cocoa-400 font-bold">✕</button>
+              </div>`;
+            }).join("");
+            return `<div class="space-y-1"><div class="flex items-center justify-between"><span class="text-xs font-bold text-cocoa-400 uppercase">${meal}</span><button onclick="openAddToPlanModal(null,'${day}','${meal}')" class="text-xs font-bold text-herb-600">+ Thêm món</button></div>${itemsHtml || `<div class="text-xs text-cocoa-400/70 italic">Chưa chọn món</div>`}</div>`;
+          }).join(`<div class="border-t border-cream-100 my-2"></div>`);
+          return `<div class="bg-white border border-cream-200 rounded-3xl p-4 shadow-sm space-y-2"><div class="flex items-center justify-between"><div class="font-extrabold text-terracotta-700 text-base">${day}</div>${dayCalories ? `<span class="text-[11px] font-bold text-herb-700 bg-herb-50 px-2 py-0.5 rounded-full">~${dayCalories.toLocaleString("vi-VN")} kcal/người</span>` : ""}</div>${mealBlocks}</div>`;
+        }).join("");
+      }
+
       document.getElementById("planner-summary").textContent = totalMeals ? `${totalMeals} món nấu • Ước tính ${formatVnd(totalCost)}/tuần` : "Chưa có món nấu nào trong tuần";
       const barWrap = document.getElementById("planner-budget-bar-wrap");
       if (plannerPrefs.budget > 0 && totalMeals > 0) {

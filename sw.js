@@ -1,4 +1,4 @@
-const CACHE_NAME = "bep-wiki-v2.2.0";
+const CACHE_NAME = "bep-wiki-v2.3.0";
 const IMAGE_CACHE = "bep-wiki-images-v1";
 const APP_SHELL = [
   "./",
