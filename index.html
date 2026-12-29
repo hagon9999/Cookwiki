@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#D95D24" />
-  <meta name="app-version" content="2.3.0" />
+  <meta name="app-version" content="2.4.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Bếp Wiki" />
@@ -70,7 +70,7 @@
         <div>
           <h1 class="text-2xl font-extrabold text-cocoa-900 tracking-tight flex items-center gap-1.5">
             🍳 Bếp Wiki
-            <span id="app-version-badge" class="text-[10px] font-bold text-cocoa-400 bg-cream-200/80 px-1.5 py-0.5 rounded-full">v2.3.0</span>
+            <span id="app-version-badge" class="text-[10px] font-bold text-cocoa-400 bg-cream-200/80 px-1.5 py-0.5 rounded-full">v2.4.0</span>
           </h1>
           <p class="text-xs font-medium text-cocoa-400" id="recipe-count-label">100 công thức • Sẵn sàng offline</p>
         </div>
@@ -657,6 +657,7 @@
   <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-cocoa-900 text-cream-50 text-xs font-bold px-4 py-2.5 rounded-full shadow-lg text-center max-w-[90vw]"></div>
 
   <script src="./recipes-extra.js"></script>
+  <script src="./recipes-patch-v2.4.0.js"></script>
   <script src="./data/batch-01.js"></script>
   <script src="./data/batch-02.js"></script>
   <script src="./data/batch-03.js"></script>
@@ -669,7 +670,7 @@
   <script src="./data/batch-10.js"></script>
   <script src="./data/batch-11.js"></script>
   <script>
-    const APP_VERSION = "2.3.0";
+    const APP_VERSION = "2.4.0";
 
     const WIKI_DATA = {
       "thit-ba-chi": { name: "Thịt ba chỉ" },
@@ -753,11 +754,11 @@
       ["Nấm đùi gà xào sả ớt", "Xào", "🍄", 15, "Dễ", "dau-hu"],
       ["Canh chua cá lóc", "Canh", "🍲", 35, "Trung bình", "ca"], ["Canh bí đỏ thịt bằm", "Canh", "🎃", 25, "Dễ", "thit-ba-chi"],
       ["Canh rau ngót thịt bằm", "Canh", "🥬", 15, "Dễ", "rau-cu"], ["Canh khổ qua nhồi thịt", "Canh", "🥒", 45, "Trung bình", "thit-ba-chi"],
-      ["Canh sườn hầm củ quả", "Canh", "🍖", 60, "Dễ", "suon-heo"], ["Canh cua mồng tơi mướp", "Canh", "🦀", 30, "Trung bình", "rau-cu"],
+      ["Canh sườn hầm củ quả", "Canh", "🍖", 60, "Dễ", "suon-heo"],
       ["Canh bầu nấu tôm", "Canh", "🦐", 20, "Dễ", "tom"], ["Canh chua tôm", "Canh", "🦐", 25, "Dễ", "tom"],
       ["Canh cải xanh gừng thịt bằm", "Canh", "🥬", 15, "Dễ", "rau-cu"], ["Canh kim chi đậu hũ", "Canh", "🍲", 25, "Dễ", "dau-hu"],
       ["Canh gà lá giang", "Canh", "🍗", 40, "Trung bình", "thit-ga"], ["Canh cà chua trứng (mây)", "Canh", "🍅", 10, "Dễ", "trung"],
-      ["Canh rong biển thịt bằm", "Canh", "🥣", 15, "Dễ", "rau-cu"], ["Canh măng nấu xương", "Canh", "🍲", 60, "Trung bình", "suon-heo"],
+      ["Canh măng nấu xương", "Canh", "🍲", 60, "Trung bình", "suon-heo"],
       ["Canh bí xanh nấu sườn", "Canh", "🍲", 45, "Dễ", "suon-heo"],
       ["Sườn nướng mật ong", "Chiên/Nướng", "🍖", 45, "Trung bình", "suon-heo"], ["Gà chiên nước mắm", "Chiên/Nướng", "🍗", 35, "Dễ", "thit-ga"],
       ["Cá diêu hồng chiên xù", "Chiên/Nướng", "🐟", 35, "Trung bình", "ca"], ["Đậu hũ chiên sả ớt", "Chiên/Nướng", "🧈", 20, "Dễ", "dau-hu"],
@@ -768,26 +769,26 @@
       ["Khoai tây chiên bơ", "Chiên/Nướng", "🍟", 20, "Dễ", "rau-cu"], ["Bắp nướng mỡ hành", "Chiên/Nướng", "🌽", 20, "Dễ", "rau-cu"],
       ["Thịt viên sốt cà chua", "Chiên/Nướng", "🧆", 30, "Dễ", "thit-ba-chi"],
       ["Phở bò Hà Nội", "Bún/Phở/Mì", "🍜", 180, "Khó", "thit-bo"], ["Phở gà ta", "Bún/Phở/Mì", "🍜", 90, "Trung bình", "thit-ga"],
-      ["Bún bò Huế", "Bún/Phở/Mì", "🍲", 150, "Khó", "thit-bo"], ["Bún riêu cua", "Bún/Phở/Mì", "🦀", 60, "Trung bình", "rau-cu"],
+      ["Bún riêu cua", "Bún/Phở/Mì", "🦀", 60, "Trung bình", "rau-cu"],
       ["Bún thịt nướng", "Bún/Phở/Mì", "🥗", 45, "Trung bình", "thit-ba-chi"], ["Hủ tiếu Nam Vang", "Bún/Phở/Mì", "🍜", 90, "Khó", "tom"],
       ["Mì Quảng gà", "Bún/Phở/Mì", "🍜", 60, "Trung bình", "thit-ga"], ["Bánh canh cua", "Bún/Phở/Mì", "🍲", 50, "Trung bình", "cua"],
-      ["Bún chả Hà Nội", "Bún/Phở/Mì", "🍢", 50, "Trung bình", "thit-ba-chi"], ["Miến gà nấu măng", "Bún/Phở/Mì", "🥣", 45, "Dễ", "thit-ga"],
+      ["Miến gà nấu măng", "Bún/Phở/Mì", "🥣", 45, "Dễ", "thit-ga"],
       ["Mì xào bò rau cải", "Bún/Phở/Mì", "🍝", 20, "Dễ", "thit-bo"], ["Cháo thịt bằm hành tiêu", "Bún/Phở/Mì", "🥣", 35, "Dễ", "thit-ba-chi"],
       ["Gỏi cuốn tôm thịt", "Gỏi/Cuốn", "🌯", 30, "Dễ", "tom"], ["Gỏi gà xé phay bắp cải", "Gỏi/Cuốn", "🥗", 30, "Dễ", "thit-ga"],
-      ["Gỏi ngó sen tôm thịt", "Gỏi/Cuốn", "🥗", 30, "Trung bình", "tom"], ["Gỏi xoài khô cá sặc", "Gỏi/Cuốn", "🥭", 20, "Dễ", "ca"],
+      ["Gỏi ngó sen tôm thịt", "Gỏi/Cuốn", "🥗", 30, "Trung bình", "tom"],
       ["Nộm đu đủ bò khô", "Gỏi/Cuốn", "🥗", 25, "Dễ", "thit-bo"], ["Bò bía mặn", "Gỏi/Cuốn", "🌯", 35, "Trung bình", "trung"],
       ["Gỏi bưởi tôm thịt", "Gỏi/Cuốn", "🥗", 30, "Dễ", "tom"], ["Salad dầu giấm trứng luộc", "Gỏi/Cuốn", "🥗", 15, "Dễ", "trung"],
-      ["Dưa góp cà rốt củ cải", "Gỏi/Cuốn", "🥕", 20, "Dễ", "rau-cu"], ["Cà pháo muối xổi", "Gỏi/Cuốn", "🍆", 20, "Dễ", "rau-cu"],
+      ["Dưa góp cà rốt củ cải", "Gỏi/Cuốn", "🥕", 20, "Dễ", "rau-cu"],
       ["Đậu hũ ky kho tiêu", "Chay", "🌱", 25, "Dễ", "dau-hu"], ["Canh chua chay", "Chay", "🍲", 25, "Dễ", "dau-hu"],
       ["Cà ri chay", "Chay", "🍛", 40, "Trung bình", "rau-cu"], ["Rau củ luộc kho quẹt chay", "Chay", "🥦", 25, "Dễ", "rau-cu"],
       ["Nấm rơm kho tộ", "Chay", "🍄", 25, "Dễ", "dau-hu"], ["Chả giò chay", "Chay", "🥢", 40, "Trung bình", "dau-hu"],
       ["Cơm chiên dương châu chay", "Chay", "🍚", 20, "Dễ", "rau-cu"], ["Miến xào chay thập cẩm", "Chay", "🍜", 25, "Dễ", "rau-cu"],
-      ["Đậu hũ non hấp nấm", "Chay", "🥣", 20, "Dễ", "dau-hu"], ["Đậu hũ sốt cà chua chay", "Chay", "🍅", 20, "Dễ", "dau-hu"],
+      ["Đậu hũ non hấp nấm", "Chay", "🥣", 20, "Dễ", "dau-hu"],
       ["Bún riêu chay", "Chay", "🍜", 35, "Trung bình", "dau-hu"], ["Phở chay nấm", "Chay", "🍜", 45, "Trung bình", "dau-hu"],
       ["Cháo nấm hạt sen chay", "Chay", "🥣", 35, "Dễ", "rau-cu"],
       ["Sương sáo đường phèn", "Tráng miệng", "🍮", 30, "Dễ", "nuoc-dua"], ["Chè cao linh quy", "Tráng miệng", "🥣", 25, "Dễ", "nuoc-dua"],
       ["Chè đậu xanh nước cốt dừa", "Tráng miệng", "🍨", 45, "Dễ", "nuoc-dua"], ["Chè trôi nước", "Tráng miệng", "🍡", 50, "Trung bình", "nuoc-dua"],
-      ["Bánh flan (Caramel)", "Tráng miệng", "🍮", 45, "Trung bình", "trung"], ["Rau câu dừa", "Tráng miệng", "🥥", 30, "Dễ", "nuoc-dua"],
+      ["Rau câu dừa", "Tráng miệng", "🥥", 30, "Dễ", "nuoc-dua"],
       ["Sữa chua nếp cẩm", "Tráng miệng", "🍨", 40, "Dễ", "nuoc-dua"], ["Chuối chưng nước cốt dừa", "Tráng miệng", "🍌", 30, "Dễ", "nuoc-dua"],
       ["Bắp luộc đường muối", "Tráng miệng", "🌽", 25, "Dễ", "rau-cu"]
     ];
@@ -1715,12 +1716,12 @@
           dayCalMap[day] = dCal;
         });
 
+        const fmtKcalShort = (cal) => cal >= 1000 ? `${(cal / 1000).toFixed(1)}k` : `${cal}`;
         const headerCols = WEEK_DAYS.map(day => {
           const cal = dayCalMap[day];
-          return `<th class="min-w-[116px] max-w-[132px] px-2 py-2 text-center bg-cream-50 border-b border-l border-cream-200 align-bottom">
-            <div class="text-xs font-extrabold text-terracotta-700">${shortDay(day)}</div>
-            <div class="text-[9px] font-semibold text-cocoa-400">${day}</div>
-            ${cal ? `<div class="text-[9px] font-bold text-herb-700 mt-0.5">~${cal.toLocaleString("vi-VN")} kcal</div>` : ""}
+          return `<th class="min-w-[84px] max-w-[100px] px-1 py-1.5 text-center bg-cream-50 border-b border-l border-cream-200 align-middle">
+            <div class="text-[11px] font-extrabold text-terracotta-700 leading-none">${shortDay(day)}</div>
+            ${cal ? `<div class="text-[8.5px] font-bold text-herb-700 mt-0.5 leading-none">${fmtKcalShort(cal)}</div>` : ""}
           </th>`;
         }).join("");
 
@@ -1729,47 +1730,47 @@
             const ids = (weekPlan[day] && weekPlan[day][meal]) || [];
             const chips = ids.map((item, idx) => {
               if (item && typeof item === "object" && item.suggestion) {
-                return `<div class="bg-amber-50 border border-amber-200 rounded-lg px-1.5 py-1 text-[10px] leading-tight text-left">
+                return `<div class="bg-amber-50/90 border border-amber-200 rounded-md px-1 py-0.5 text-[9.5px] leading-[1.2] text-left">
                   <div class="font-bold text-cocoa-900 line-clamp-2">${item.emoji} ${item.title}</div>
                   <div class="flex items-center justify-between mt-0.5">
                     <span class="text-[8px] font-bold text-amber-800">Gợi ý</span>
-                    <div class="flex gap-1">
-                      <button onclick="shuffleBreakfastSuggestion('${day}')" title="Đổi gợi ý" class="text-terracotta-700 font-bold">↻</button>
-                      <button onclick="removeFromPlan('${day}','${meal}',${idx})" class="text-cocoa-400 font-bold">✕</button>
-                    </div>
+                    <span class="flex gap-1">
+                      <button onclick="shuffleBreakfastSuggestion('${day}')" title="Đổi gợi ý" class="text-terracotta-700 font-bold leading-none">↻</button>
+                      <button onclick="removeFromPlan('${day}','${meal}',${idx})" class="text-cocoa-400 font-bold leading-none">✕</button>
+                    </span>
                   </div>
                 </div>`;
               }
               const r = RECIPES.find(x => x.id === item);
               if (!r) return "";
-              return `<button onclick="openRecipe('${r.id}')" class="w-full bg-cream-50 hover:bg-terracotta-50 border border-cream-200 rounded-lg px-1.5 py-1.5 text-[10px] leading-tight text-left active:scale-[0.98] transition-colors">
+              return `<button onclick="openRecipe('${r.id}')" class="w-full bg-cream-50 hover:bg-terracotta-50 border border-cream-200 rounded-md px-1 py-1 text-[9.5px] leading-[1.2] text-left active:scale-[0.98] transition-colors">
                 <div class="font-bold text-cocoa-900 line-clamp-2">${r.emoji} ${r.title}</div>
-                <div class="text-[9px] font-semibold text-cocoa-400 mt-0.5">${r.cookTime || 30}p • ${formatVnd(r.costVnd || 80000)}</div>
+                <div class="text-[8.5px] font-semibold text-cocoa-400 mt-0.5 leading-none">${r.cookTime || 30}p</div>
               </button>`;
             }).join("");
-            return `<td class="min-w-[116px] max-w-[132px] p-1.5 border-b border-l border-cream-100 align-top bg-white">
+            return `<td class="min-w-[84px] max-w-[100px] p-1 border-b border-l border-cream-100 align-top bg-white">
               <div class="space-y-1">
                 ${chips}
-                <button onclick="openAddToPlanModal(null,'${day}','${meal}')" class="w-full text-[10px] font-bold text-herb-600 bg-herb-50/70 border border-dashed border-herb-200 rounded-lg py-1 active:scale-95">+ Thêm</button>
+                <button onclick="openAddToPlanModal(null,'${day}','${meal}')" title="Thêm món" class="w-full h-5 text-[11px] font-bold text-herb-600 bg-herb-50/70 border border-dashed border-herb-200 rounded-md leading-none active:scale-95">+</button>
               </div>
             </td>`;
           }).join("");
           return `<tr>
-            <th class="sticky left-0 z-10 bg-cream-50 px-2 py-2.5 text-[10px] font-extrabold text-cocoa-600 uppercase border-b border-cream-200 align-top">${meal}</th>
+            <th class="sticky left-0 z-10 w-[42px] min-w-[42px] max-w-[42px] bg-cream-50 px-1 py-2 text-[9px] font-extrabold text-cocoa-600 uppercase border-b border-cream-200 align-middle leading-tight">${meal}</th>
             ${cells}
           </tr>`;
         }).join("");
 
         container.innerHTML = `<div class="bg-white border border-cream-200 rounded-2xl shadow-sm overflow-hidden">
-          <div class="text-[10px] font-semibold text-cocoa-400 px-3 py-1.5 bg-cream-50/70 border-b border-cream-100 flex items-center justify-between">
-            <span>👈 Vuốt ngang xem đủ Thứ 2 – Chủ nhật</span>
+          <div class="text-[9.5px] font-semibold text-cocoa-400 px-2.5 py-1 bg-cream-50/70 border-b border-cream-100 flex items-center justify-between">
+            <span>Vuốt ngang • T2–CN</span>
             <span class="text-terracotta-700 font-bold">Chạm món xem chi tiết</span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full border-collapse">
               <thead>
                 <tr>
-                  <th class="sticky left-0 z-10 bg-cream-100 px-2 py-2 text-[10px] font-extrabold text-cocoa-600 border-b border-cream-200">Buổi</th>
+                  <th class="sticky left-0 z-10 w-[42px] min-w-[42px] max-w-[42px] bg-cream-100 px-1 py-1.5 text-[9px] font-extrabold text-cocoa-600 border-b border-cream-200">Buổi</th>
                   ${headerCols}
                 </tr>
               </thead>
@@ -2162,10 +2163,42 @@
     }
     function playBeep(f = 520, d = 0.18) { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const o = ctx.createOscillator(); o.frequency.value = f; o.connect(ctx.destination); o.start(); setTimeout(() => { o.stop(); ctx.close(); }, d * 1000); } catch (e) {} }
 
-    let voiceEnabled = false, recognition = null, isSpeaking = false, lastVoiceCmdAt = 0;
+    let voiceEnabled = false, recognition = null, isSpeaking = false, speakingWatchdog = null, lastVoiceCmdAt = 0, lastInterimKey = "";
     function normalizeVoiceCmd(str) {
       return (str || "").toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
     }
+    function clearSpeakingState() {
+      isSpeaking = false;
+      if (speakingWatchdog) { clearTimeout(speakingWatchdog); speakingWatchdog = null; }
+    }
+    function setSpeakingState(estimatedMs) {
+      isSpeaking = true;
+      if (speakingWatchdog) clearTimeout(speakingWatchdog);
+      const wait = Math.min(Math.max(estimatedMs || 4500, 2000), 12000);
+      speakingWatchdog = setTimeout(() => { clearSpeakingState(); }, wait);
+    }
+    function matchCookVoiceCmd(raw) {
+      const cmd = normalizeVoiceCmd(raw);
+      if (!cmd) return null;
+      if (/\b(dung hen gio|tat hen gio|tam dung|dung lai|stop timer|pause timer|stop)\b/.test(cmd)) return "timer_stop";
+      if (/\b(bat dau hen gio|bat hen gio|chay hen gio|start timer|bam gio|bat dau|dem gio|hen gio)\b/.test(cmd)) return "timer_start";
+      if (/\b(doc lai|nhac lai|nghe lai|lap lai|noi lai|repeat)\b/.test(cmd)) return "repeat";
+      if (/\b(buoc truoc|quay lai|lui lai|tro lai|go back|previous step|lui|truoc|back|prev|previous)\b/.test(cmd)) return "prev";
+      if (/\b(tiep theo|buoc tiep|buoc sau|buoc moi|qua buoc|chuyen buoc|sang buoc|ke tiep|xong roi|lam xong|da xong|duoc roi|ok tiep|oke tiep|next step|go next|hoan tat|tiep tuc)\b/.test(cmd)) return "next";
+      const words = cmd.split(" ").filter(Boolean);
+      if (words.length <= 4) {
+        const nextSet = new Set(["tiep", "tiec", "tiet", "tip", "tep", "xong", "song", "ok", "oke", "okay", "next", "nex", "net", "nech", "nek", "nach", "nec", "let", "nhet", "text", "roi"]);
+        if (words.some(w => nextSet.has(w))) return "next";
+      }
+      const last = words[words.length - 1];
+      if (["tiep", "next", "xong"].includes(last)) return "next";
+      return null;
+    }
+    window.testCookVoice = function (phrase) {
+      const res = matchCookVoiceCmd(phrase);
+      console.log("[CookVoice Test]", JSON.stringify(phrase), "=>", res);
+      return res;
+    };
     function pickViVoice() {
       const voices = window.speechSynthesis?.getVoices?.() || [];
       return voices.find(v => /^vi(-|_|$)/i.test(v.lang)) || voices.find(v => /vietnam/i.test(v.name)) || null;
@@ -2174,58 +2207,65 @@
       if (!("speechSynthesis" in window) || !currentRecipe) return;
       const step = currentRecipe.steps[cookStepIdx];
       if (!step) return;
+      const text = step.voiceText || step.text || "";
+      const estimatedMs = Math.min(text.length * 75 + 1200, 12000);
       try {
         window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(step.voiceText || step.text);
+        const u = new SpeechSynthesisUtterance(text);
         u.lang = "vi-VN";
         u.rate = 0.96;
         const vi = pickViVoice();
         if (vi) u.voice = vi;
-        isSpeaking = true;
-        u.onend = () => { setTimeout(() => { isSpeaking = false; }, 350); };
-        u.onerror = () => { isSpeaking = false; };
+        setSpeakingState(estimatedMs);
+        u.onstart = () => setSpeakingState(estimatedMs);
+        u.onend = () => { setTimeout(clearSpeakingState, 250); };
+        u.onerror = () => clearSpeakingState();
         window.speechSynthesis.speak(u);
       } catch (e) {
-        isSpeaking = false;
+        clearSpeakingState();
       }
     }
-    function handleVoiceTranscript(alternatives) {
-      if (!voiceEnabled || isSpeaking) return;
+    function handleVoiceTranscript(alternatives, isFinal = true, resultIdx = 0) {
+      if (!voiceEnabled) return;
+      if (isSpeaking && !isFinal) return;
       const now = Date.now();
-      if (now - lastVoiceCmdAt < 1200) return;
+      if (now - lastVoiceCmdAt < 900) return;
       const raw = alternatives[0] || "";
       const hintEl = document.getElementById("voice-hint");
-      if (hintEl) hintEl.textContent = `Nghe thấy: "${raw}"`;
+      let matched = null, matchedPhrase = raw;
       for (const alt of alternatives) {
-        const cmd = normalizeVoiceCmd(alt);
-        if (!cmd) continue;
-        if (/\b(tiep|xong|qua buoc|buoc sau|buoc moi|ke tiep|duoc roi|ok|next|hoan tat|roi|di)\b/.test(cmd)) {
-          lastVoiceCmdAt = now;
-          playBeep(700, 0.12);
-          nextStep();
-          return;
-        }
-        if (/\b(lui|truoc|quay lai|buoc truoc|back)\b/.test(cmd)) {
-          lastVoiceCmdAt = now;
-          playBeep(450, 0.12);
-          prevStep();
-          return;
-        }
-        if (/\b(doc lai|nhac lai|nghe lai|lap lai|repeat)\b/.test(cmd)) {
-          lastVoiceCmdAt = now;
-          speakCurrentStep();
-          return;
-        }
-        if (/\b(bat dau|dem gio|hen gio)\b/.test(cmd)) {
-          lastVoiceCmdAt = now;
-          if (!timerRunning && timerRemaining > 0) toggleTimer();
-          return;
-        }
-        if (/\b(tam dung|dung lai|stop)\b/.test(cmd)) {
-          lastVoiceCmdAt = now;
-          if (timerRunning) toggleTimer();
-          return;
-        }
+        const action = matchCookVoiceCmd(alt);
+        if (action) { matched = action; matchedPhrase = alt; break; }
+      }
+      if (!matched) {
+        if (hintEl && raw) hintEl.textContent = `Nghe thấy: "${raw}"`;
+        return;
+      }
+      const key = `${resultIdx}:${matched}:${matchedPhrase}`;
+      if (!isFinal && key === lastInterimKey) return;
+      lastInterimKey = key;
+      lastVoiceCmdAt = now;
+      if (isSpeaking) {
+        clearSpeakingState();
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      if (matched === "next") {
+        if (hintEl) hintEl.textContent = `Nghe: "${matchedPhrase}" → Bước tiếp theo`;
+        playBeep(700, 0.12);
+        nextStep();
+      } else if (matched === "prev") {
+        if (hintEl) hintEl.textContent = `Nghe: "${matchedPhrase}" → Bước trước`;
+        playBeep(450, 0.12);
+        prevStep();
+      } else if (matched === "repeat") {
+        if (hintEl) hintEl.textContent = `Nghe: "${matchedPhrase}" → Đọc lại`;
+        speakCurrentStep();
+      } else if (matched === "timer_start") {
+        if (hintEl) hintEl.textContent = `Nghe: "${matchedPhrase}" → Bắt đầu hẹn giờ`;
+        if (!timerRunning && timerRemaining > 0) toggleTimer();
+      } else if (matched === "timer_stop") {
+        if (hintEl) hintEl.textContent = `Nghe: "${matchedPhrase}" → Dừng hẹn giờ`;
+        if (timerRunning) toggleTimer();
       }
     }
     function toggleVoiceControl() { voiceEnabled ? stopVoiceControl() : startVoiceControl(); }
@@ -2236,24 +2276,27 @@
         showToast("Trình duyệt này chưa hỗ trợ nhận diện giọng nói.");
         return;
       }
+      if (recognition) { try { recognition.onend = null; recognition.stop(); } catch (e) {} recognition = null; }
       voiceEnabled = true;
       document.getElementById("mic-ring").classList.remove("hidden");
       document.getElementById("btn-voice").classList.replace("bg-cream-200", "bg-herb-600");
-      document.getElementById("voice-status").textContent = "Đang nghe... nói \"Tiếp\", \"Xong\", \"Lùi\", \"Đọc lại\"";
+      document.getElementById("voice-status").textContent = "Đang nghe... nói \"Tiếp\", \"Next\", \"Xong\", \"Lùi\"";
       recognition = new SR();
       recognition.lang = "vi-VN";
       recognition.continuous = true;
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 3;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 5;
       recognition.onstart = () => {
-        if (voiceEnabled) document.getElementById("voice-status").textContent = "Đang nghe... nói \"Tiếp\", \"Xong\", \"Lùi\", \"Đọc lại\"";
+        if (voiceEnabled) document.getElementById("voice-status").textContent = "Đang nghe... nói \"Tiếp\", \"Next\", \"Xong\", \"Lùi\"";
       };
       recognition.onresult = (e) => {
-        const res = e.results[e.results.length - 1];
-        if (!res || !res.isFinal) return;
-        const alts = [];
-        for (let i = 0; i < res.length; i++) alts.push((res[i].transcript || "").trim());
-        handleVoiceTranscript(alts);
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const res = e.results[i];
+          if (!res) continue;
+          const alts = [];
+          for (let a = 0; a < res.length; a++) alts.push((res[a].transcript || "").trim());
+          handleVoiceTranscript(alts, !!res.isFinal, i);
+        }
       };
       recognition.onerror = (ev) => {
         const st = document.getElementById("voice-status");
@@ -2268,13 +2311,13 @@
         }
       };
       recognition.onend = () => {
-        if (voiceEnabled) setTimeout(() => { if (voiceEnabled) try { recognition.start(); } catch (e) {} }, 200);
+        if (voiceEnabled) setTimeout(() => { if (voiceEnabled) try { recognition.start(); } catch (e) {} }, 250);
       };
       try { recognition.start(); } catch (e) {}
     }
     function stopVoiceControl() {
       voiceEnabled = false;
-      isSpeaking = false;
+      clearSpeakingState();
       document.getElementById("mic-ring").classList.add("hidden");
       document.getElementById("btn-voice").classList.replace("bg-herb-600", "bg-cream-200");
       document.getElementById("voice-status").textContent = "Giọng nói đang tắt";

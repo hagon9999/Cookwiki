@@ -1,5 +1,5 @@
 {
-  "version": "2.3.0",
-  "releasedAt": "2026-12-29",
-  "notes": "Thực đơn tuần hỗ trợ 2 chế độ hiển thị: Dạng cuộn và Bảng tuần (Thứ 2 – Chủ nhật), chạm trực tiếp vào món để xem chi tiết"
+  "version": "2.4.0",
+  "releasedAt": "2026-12-30",
+  "notes": "Vá 30 công thức chi tiết (sửa Canh khổ qua nhồi thịt & các lỗi pattern), dọn trùng Bánh flan, sửa voice Cook Mode (Tiếp/Next/Xong + chống kẹt đọc), thu gọn bảng lịch ăn theo tuần"
 }
