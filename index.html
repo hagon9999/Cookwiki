@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#D95D24" />
-  <meta name="app-version" content="2.5.1" />
+  <meta name="app-version" content="2.5.2" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Bếp Wiki" />
@@ -254,39 +254,42 @@
     </header>
 
     <main class="p-4 flex-1 space-y-4">
-      <!-- Nguyên liệu sẵn có trong tủ lạnh / bếp nhà -->
-      <section class="bg-white border border-cream-200 rounded-2xl p-3.5 shadow-sm space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-herb-700">🧊 Tủ lạnh / Đã có sẵn</span>
-          <span class="text-[11px] text-cocoa-400">Tự động trừ khỏi danh sách</span>
-        </div>
-        <div class="flex gap-2">
-          <input id="pantry-input" type="text" placeholder="Thêm nguyên liệu sẵn có (vd: tỏi, trứng...)"
-            class="flex-1 bg-cream-50 border border-cream-300 rounded-xl px-3 py-1.5 text-sm text-cocoa-900 focus:outline-none"
-            onkeydown="if(event.key==='Enter') addPantryItem()" />
-          <button type="button" onclick="startFridgeVoiceQuick()" title="Nói nguyên liệu sẵn có" class="bg-terracotta-50 border border-terracotta-200 text-terracotta-700 text-xs font-bold px-2.5 py-1.5 rounded-xl shrink-0">🎙️</button>
-          <button onclick="addPantryItem()" class="bg-herb-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl shrink-0">Thêm</button>
-        </div>
-        <div id="pantry-chips" class="flex flex-wrap gap-1.5"></div>
-      </section>
-
-      <!-- Alpha: Ghi chú tiền đi chợ bằng giọng nói -->
-      <details id="expense-alpha-panel" class="bg-white border border-cream-200 rounded-2xl p-3.5 shadow-sm">
-        <summary class="text-xs font-extrabold uppercase tracking-wider text-terracotta-700 cursor-pointer flex items-center justify-between">
-          <span>💰 Ghi tiền đi chợ (Alpha)</span>
-          <span id="expense-total-badge" class="text-[10px] font-bold bg-terracotta-50 text-terracotta-700 px-2 py-0.5 rounded-full">0đ</span>
-        </summary>
-        <div class="mt-2.5 space-y-2">
-          <div class="flex gap-1.5">
-            <input id="expense-voice-input" type="text" placeholder="Vd: nửa ký thịt ba chỉ 65k, 2 bó rau muống 20k"
-              class="flex-1 bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-1.5 text-xs text-cocoa-900 focus:outline-none"
-              onkeydown="if(event.key==='Enter') saveVoiceExpenseInput()" />
-            <button type="button" onclick="startExpenseVoiceQuick()" id="btn-expense-mic" class="bg-terracotta-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl shrink-0">🎙️</button>
-            <button type="button" onclick="saveVoiceExpenseInput()" class="bg-herb-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl shrink-0">Lưu</button>
+      <!-- Thu gọn các tiện ích phụ để danh sách đi chợ luôn ở đầu màn hình -->
+      <div class="space-y-2">
+        <details class="bg-white border border-cream-200 rounded-2xl px-3.5 py-2.5 shadow-sm">
+          <summary class="text-xs font-bold text-herb-700 cursor-pointer flex items-center justify-between">
+            <span>🧊 Đã có ở nhà / Tủ lạnh</span>
+            <span class="text-[10px] font-normal text-cocoa-400">Chạm để thêm</span>
+          </summary>
+          <div class="mt-2 pt-2 border-t border-cream-100 space-y-2">
+            <div class="flex gap-1.5">
+              <input id="pantry-input" type="text" placeholder="Vd: tỏi, trứng, hành..."
+                class="flex-1 bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-1.5 text-xs text-cocoa-900 focus:outline-none"
+                onkeydown="if(event.key==='Enter') addPantryItem()" />
+              <button type="button" onclick="startFridgeVoiceQuick()" title="Nói nguyên liệu đã có" class="bg-terracotta-50 border border-terracotta-200 text-terracotta-700 text-xs font-bold px-2.5 py-1.5 rounded-xl shrink-0">🎙️</button>
+              <button onclick="addPantryItem()" class="bg-herb-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl shrink-0">Thêm</button>
+            </div>
+            <div id="pantry-chips" class="flex flex-wrap gap-1.5"></div>
           </div>
-          <div id="expense-summary-box" class="text-[11px] text-cocoa-600 space-y-1"></div>
-        </div>
-      </details>
+        </details>
+
+        <details id="expense-alpha-panel" class="bg-white border border-cream-200 rounded-2xl px-3.5 py-2.5 shadow-sm">
+          <summary class="text-xs font-bold text-terracotta-700 cursor-pointer flex items-center justify-between">
+            <span>💰 Ghi tiền đi chợ (Alpha)</span>
+            <span id="expense-total-badge" class="text-[10px] font-bold bg-terracotta-50 text-terracotta-700 px-2 py-0.5 rounded-full">0đ</span>
+          </summary>
+          <div class="mt-2 pt-2 border-t border-cream-100 space-y-2">
+            <div class="flex gap-1.5">
+              <input id="expense-voice-input" type="text" placeholder="Vd: thịt ba chỉ 65k, 2 bó rau muống 20k"
+                class="flex-1 bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-1.5 text-xs text-cocoa-900 focus:outline-none"
+                onkeydown="if(event.key==='Enter') saveVoiceExpenseInput()" />
+              <button type="button" onclick="startExpenseVoiceQuick()" id="btn-expense-mic" class="bg-terracotta-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl shrink-0">🎙️</button>
+              <button type="button" onclick="saveVoiceExpenseInput()" class="bg-herb-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl shrink-0">Lưu</button>
+            </div>
+            <div id="expense-summary-box" class="text-[11px] text-cocoa-600 space-y-1"></div>
+          </div>
+        </details>
+      </div>
 
       <div id="shopping-list" class="space-y-4"></div>
       <div id="shopping-empty" class="hidden text-center py-12 text-cocoa-400">
@@ -326,19 +329,19 @@
         <div id="ai-sos-results" class="space-y-2"></div>
       </section>
 
-      <!-- Mẹo đi chợ & nấu ăn gọn đẹp -->
-      <section class="bg-white border border-cream-200 rounded-3xl p-3.5 shadow-sm space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5">
-            <span class="text-sm">💡</span>
-            <span id="ai-tip-group-badge" class="text-[10px] font-extrabold uppercase bg-herb-50 text-herb-700 px-2 py-0.5 rounded-full">Mẹo bếp</span>
-          </div>
-          <button type="button" onclick="nextCookingTip()" class="text-[11px] font-bold text-terracotta-700 bg-terracotta-50 hover:bg-terracotta-100 px-2.5 py-1 rounded-lg active:scale-95">
+      <!-- Mẹo bếp thu gọn 1 dòng để UI thoáng -->
+      <details class="bg-white border border-cream-200 rounded-2xl px-3.5 py-2.5 shadow-sm">
+        <summary class="text-xs font-bold text-cocoa-700 cursor-pointer flex items-center justify-between">
+          <span class="flex items-center gap-1.5">💡 Mẹo đi chợ & nấu ăn</span>
+          <span id="ai-tip-group-badge" class="text-[10px] font-bold bg-herb-50 text-herb-700 px-2 py-0.5 rounded-full">Mẹo bếp</span>
+        </summary>
+        <div class="mt-2 pt-2 border-t border-cream-100 space-y-2">
+          <div id="ai-tip-card-body"></div>
+          <button type="button" onclick="nextCookingTip()" class="text-[11px] font-bold text-terracotta-700 bg-terracotta-50 px-2.5 py-1 rounded-lg active:scale-95">
             Mẹo khác →
           </button>
         </div>
-        <div id="ai-tip-card-body"></div>
-      </section>
+      </details>
 
       <div class="bg-white border border-cream-200 rounded-3xl p-4 shadow-sm space-y-3.5">
         <div>
@@ -725,7 +728,7 @@
   <script src="./health-meal-profile.js"></script>
   <script src="./voice-expense-tracker.js"></script>
   <script>
-    const APP_VERSION = "2.5.1";
+    const APP_VERSION = "2.5.2";
 
     const WIKI_DATA = {
       "thit-ba-chi": { name: "Thịt ba chỉ" },
@@ -1143,19 +1146,30 @@
     }
 
     function startFridgeVoiceQuick() {
-      if (!window.PantryFridgeHelper?.startFridgeVoiceInput) return showToast("Trình duyệt chưa hỗ trợ giọng nói");
-      showToast("🎙️ Đang nghe nguyên liệu trong tủ lạnh...");
+      if (!window.PantryFridgeHelper?.startFridgeVoiceInput) {
+        return showToast("Trình duyệt chưa hỗ trợ giọng nói");
+      }
+      showToast("🎙️ Đang nghe nguyên liệu đã có...");
       window.PantryFridgeHelper.startFridgeVoiceInput({
-        onResult: (text) => {
+        onStatus: (msg) => showToast("🎙️ " + msg),
+        onParsed: (items, transcript) => {
+          const list = Array.isArray(items) && items.length
+            ? items
+            : (transcript ? String(transcript).split(/,|và|với/i).map(s => s.trim()).filter(Boolean) : []);
+          if (!list.length) return showToast("Không nghe rõ nguyên liệu, thử nói lại nhé");
           const inp = document.getElementById("pantry-input");
-          if (inp) { inp.value = text; }
-          const parsed = window.PantryFridgeHelper.parseFridgeInput ? window.PantryFridgeHelper.parseFridgeInput(text) : [text];
-          (Array.isArray(parsed) ? parsed : []).forEach(item => {
-            if (typeof item === "string" && item.trim() && inp) { inp.value = item.trim(); addPantryItem(); }
+          let added = 0;
+          list.forEach(item => {
+            const name = String(item || "").trim();
+            if (!name || !inp) return;
+            inp.value = name;
+            addPantryItem();
+            added++;
           });
-          showToast("✅ Đã thêm từ giọng nói: " + text);
+          if (inp) inp.value = "";
+          showToast(`✅ Đã thêm ${added} món sẵn có`);
         },
-        onError: () => showToast("Không nghe rõ, bạn thử gõ tay nhé")
+        onError: (err) => showToast(typeof err === "string" ? err : "Không nghe rõ, bạn thử gõ tay nhé")
       });
     }
 
@@ -1179,41 +1193,69 @@
       rec.start();
     }
 
+    function getCleanExpenseLog() {
+      try {
+        const raw = window.VoiceExpenseTracker?.loadExpenseLog
+          ? window.VoiceExpenseTracker.loadExpenseLog()
+          : JSON.parse(localStorage.getItem("bep_wiki_expense_log") || "[]");
+        const clean = Array.isArray(raw) ? raw.filter(e => e && typeof e === "object" && !Array.isArray(e) && e.name && e.price > 0) : [];
+        if (Array.isArray(raw) && clean.length !== raw.length) {
+          localStorage.setItem("bep_wiki_expense_log", JSON.stringify(clean));
+        }
+        return clean;
+      } catch (e) {
+        return [];
+      }
+    }
+
     function saveVoiceExpenseInput() {
       const inp = document.getElementById("expense-voice-input");
       const text = inp?.value?.trim() || "";
       if (!text) return showToast("Hãy nói hoặc nhập khoản chi đi chợ");
       if (!window.VoiceExpenseTracker?.parseExpenseTranscript) return showToast("Chưa tải mô-đun ghi tiền chợ");
       const parsed = window.VoiceExpenseTracker.parseExpenseTranscript(text);
-      const items = parsed?.items || [];
-      if (!items.length) return showToast("Chưa tách được món & giá tiền, thử viết vd: rau muống 20k");
-      const log = JSON.parse(localStorage.getItem("bep_wiki_expense_log") || "[]");
-      const updated = window.VoiceExpenseTracker.addExpenseItems(log, items, parsed.date || new Date().toISOString().slice(0, 10));
-      localStorage.setItem("bep_wiki_expense_log", JSON.stringify(updated));
+      const items = Array.isArray(parsed?.items) ? parsed.items : [];
+      if (!items.length) return showToast("Chưa tách được món & giá, thử vd: thịt heo 65k, rau muống 20k");
+      const current = getCleanExpenseLog();
+      const updated = current.concat(items);
+      if (window.VoiceExpenseTracker.saveExpenseLog) {
+        window.VoiceExpenseTracker.saveExpenseLog(updated);
+      } else {
+        localStorage.setItem("bep_wiki_expense_log", JSON.stringify(updated));
+      }
       if (inp) inp.value = "";
       showToast(`✅ Đã ghi ${items.length} món (${(parsed.computedTotal || 0).toLocaleString("vi-VN")}đ)`);
       renderExpenseAlphaBox();
+    }
+
+    function clearExpenseLog() {
+      localStorage.setItem("bep_wiki_expense_log", "[]");
+      renderExpenseAlphaBox();
+      showToast("Đã xóa ghi chú tiền chợ");
     }
 
     function renderExpenseAlphaBox() {
       const badge = document.getElementById("expense-total-badge");
       const box = document.getElementById("expense-summary-box");
       if (!badge || !box || !window.VoiceExpenseTracker) return;
-      const log = JSON.parse(localStorage.getItem("bep_wiki_expense_log") || "[]");
+      const log = getCleanExpenseLog();
       if (!log.length) {
         badge.textContent = "0đ";
-        box.innerHTML = "<div class='text-cocoa-400'>Chưa có ghi chép nào. Bấm 🎙️ nói một lèo để app tự tách món & giá.</div>";
+        box.innerHTML = "<div class='text-cocoa-400'>Chưa có ghi chép nào. Bấm 🎙️ hoặc gõ vd: <i>thịt ba chỉ 65k, rau muống 20k</i>.</div>";
         return;
       }
       const stats = window.VoiceExpenseTracker.getExpenseStats(log);
       const trends = window.VoiceExpenseTracker.getItemPriceTrends ? window.VoiceExpenseTracker.getItemPriceTrends(log) : [];
       badge.textContent = `${(stats.totalSpent || 0).toLocaleString("vi-VN")}đ`;
-      const trendHtml = trends.slice(0, 3).map(t => {
+      const recentHtml = log.slice(-4).reverse().map(e =>
+        `<div class='flex justify-between text-cocoa-700'><span>• ${String(e.name).replace(/</g, "&lt;")}</span><span class='font-semibold'>${Number(e.price).toLocaleString("vi-VN")}đ</span></div>`
+      ).join("");
+      const trendHtml = trends.slice(0, 2).map(t => {
         const icon = t.status === "up" ? "▲" : t.status === "down" ? "▼" : "─";
         const color = t.status === "up" ? "text-red-600" : t.status === "down" ? "text-herb-700" : "text-cocoa-400";
-        return `<div class='flex justify-between'><span>${t.name}</span><span class='${color} font-bold'>${icon} ${t.changePct > 0 ? "+" : ""}${t.changePct}% (${t.latestPrice.toLocaleString("vi-VN")}${t.basis})</span></div>`;
+        return `<div class='flex justify-between'><span>${String(t.name).replace(/</g, "&lt;")}</span><span class='${color} font-bold'>${icon} ${t.changePct > 0 ? "+" : ""}${t.changePct}% (${t.latestPrice.toLocaleString("vi-VN")}${t.basis})</span></div>`;
       }).join("");
-      box.innerHTML = `<div>Đã ghi <b>${log.length}</b> mục • TB <b>${(stats.avgPerShoppingDay || 0).toLocaleString("vi-VN")}đ</b>/ngày chợ</div>${trendHtml}`;
+      box.innerHTML = `<div class='flex justify-between items-center'><span><b>${log.length}</b> mục • TB <b>${(stats.avgPerShoppingDay || 0).toLocaleString("vi-VN")}đ</b>/ngày</span><button type='button' onclick='clearExpenseLog()' class='text-red-500 font-bold text-[10px]'>Xóa</button></div><div class='pt-1 space-y-0.5 border-t border-cream-200'>${recentHtml}</div>${trendHtml ? `<div class='pt-1 space-y-0.5 border-t border-cream-200'>${trendHtml}</div>` : ""}`;
     }
 
     function showToast(msg) {

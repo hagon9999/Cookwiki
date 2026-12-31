@@ -1,5 +1,5 @@
 {
-  "version": "2.5.1",
+  "version": "2.5.2",
   "releasedAt": "2026-12-31",
-  "notes": "Sửa lỗi SOS Cứu bữa gấp luôn ra 1 món (đọc đúng danh sách RECIPES thật, bấm mở công thức trực tiếp), gom SOS và thẻ Mẹo nấu ăn gọn đẹp sang tab AI Món mới, dọn sạch header tab Thực đơn"
+  "notes": "Làm gọn UI tab Đi chợ & AI Món mới (thu gọn Tủ lạnh, Ghi tiền chợ và Mẹo bếp thành dòng xổ ra); sửa lỗi callback onParsed khi nói món sẵn có và lỗi tham số addExpenseItems khi lưu tiền chợ"
 }
