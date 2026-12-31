@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#D95D24" />
-  <meta name="app-version" content="2.6.2" />
+  <meta name="app-version" content="2.7.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Bếp Wiki" />
@@ -64,17 +64,20 @@
   </div>
 
   <!-- ==================== VIEW 1: KHO CÔNG THỨC ==================== -->
-  <div id="view-library" class="max-w-md mx-auto min-h-screen flex flex-col pb-24">
+  <div id="view-library" class="hidden max-w-md mx-auto min-h-screen flex flex-col pb-24">
     <header class="sticky top-0 z-20 bg-cream-100/95 backdrop-blur-md border-b border-cream-200 px-4 pt-3.5 pb-3">
-      <div class="flex items-center justify-between mb-2.5">
-        <div>
-          <h1 class="text-2xl font-extrabold text-cocoa-900 tracking-tight flex items-center gap-1.5">
-            🍳 Bếp Wiki
-            <span id="app-version-badge" class="text-[10px] font-bold text-cocoa-400 bg-cream-200/80 px-1.5 py-0.5 rounded-full">v2.4.0</span>
-          </h1>
-          <p class="text-xs font-medium text-cocoa-400" id="recipe-count-label">100 công thức • Sẵn sàng offline</p>
+      <div class="flex items-center justify-between mb-2.5 gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" onclick="openSideMenu()" title="Mở menu" class="w-9 h-9 rounded-xl bg-white border border-cream-300 text-cocoa-900 font-bold text-lg flex items-center justify-center shadow-sm active:scale-95 shrink-0">☰</button>
+          <div class="min-w-0">
+            <h1 class="text-2xl font-extrabold text-cocoa-900 tracking-tight flex items-center gap-1.5">
+              🍳 Bếp Wiki
+              <span id="app-version-badge" class="text-[10px] font-bold text-cocoa-400 bg-cream-200/80 px-1.5 py-0.5 rounded-full">v2.7.0</span>
+            </h1>
+            <p class="text-xs font-medium text-cocoa-400" id="recipe-count-label">100 công thức • Sẵn sàng offline</p>
+          </div>
         </div>
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 shrink-0">
           <button id="btn-install-pwa" onclick="installPwa()" class="hidden text-xs font-bold bg-terracotta-50 border border-terracotta-100 text-terracotta-700 px-2.5 py-1.5 rounded-xl">📲 Cài app</button>
           <button onclick="openCustomRecipeModal()" title="Thêm món gia đình" class="w-9 h-9 rounded-xl bg-terracotta-600 text-white font-extrabold text-lg flex items-center justify-center shadow-sm active:scale-95">+</button>
           <button onclick="openSettingsModal()" title="Gia đình & Dữ liệu" class="w-9 h-9 rounded-xl bg-white border border-cream-300 text-cocoa-600 text-base flex items-center justify-center shadow-sm active:scale-95">⚙️</button>
@@ -111,18 +114,22 @@
     </main>
   </div>
 
-  <!-- ==================== VIEW 2: LÊN THỰC ĐƠN TUẦN ==================== -->
-  <div id="view-planner" class="hidden max-w-md mx-auto min-h-screen flex flex-col pb-28 bg-cream-100">
+  <!-- ==================== VIEW 2: LÊN THỰC ĐƠN TUẦN (TRANG CHÍNH) ==================== -->
+  <div id="view-planner" class="max-w-md mx-auto min-h-screen flex flex-col pb-28 bg-cream-100">
     <header class="sticky top-0 z-20 bg-cream-100/95 backdrop-blur-md border-b border-cream-200 px-4 pt-3.5 pb-3 space-y-2.5">
       <div class="flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <h1 class="text-2xl font-extrabold text-cocoa-900 tracking-tight">📅 Thực đơn tuần</h1>
-          <p class="text-xs font-medium text-cocoa-400" id="planner-summary">Chưa có món nào trong tuần</p>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" onclick="openSideMenu()" title="Mở menu" class="w-9 h-9 rounded-xl bg-white border border-cream-300 text-cocoa-900 font-bold text-lg flex items-center justify-center shadow-sm active:scale-95 shrink-0">☰</button>
+          <div class="min-w-0">
+            <h1 class="text-2xl font-extrabold text-cocoa-900 tracking-tight truncate">📅 Thực đơn tuần</h1>
+            <p class="text-xs font-medium text-cocoa-400" id="planner-summary">Chưa có món nào trong tuần</p>
+          </div>
         </div>
-        <button onclick="showView('shopping')" class="shrink-0 bg-herb-600 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow-sm active:scale-95 flex items-center gap-1">
-          🛒 Đi chợ
-        </button>
+        <button onclick="openSettingsModal()" title="Gia đình & Dữ liệu" class="w-9 h-9 rounded-xl bg-white border border-cream-300 text-cocoa-600 text-base flex items-center justify-center shadow-sm active:scale-95 shrink-0">⚙️</button>
       </div>
+
+      <p id="planner-market-quote" onclick="nextCookingTip()" title="Chạm để đổi mẹo đi chợ khác"
+        class="hidden text-[11px] italic text-cocoa-600 leading-snug bg-cream-50/90 border border-cream-200 rounded-xl px-3 py-1.5 cursor-pointer active:scale-[0.99]"></p>
 
       <!-- Khối Cấu hình & Gợi ý cả tuần (thu gọn mặc định) -->
       <div class="bg-white border border-cream-200 rounded-2xl p-2.5 space-y-2 shadow-sm">
@@ -238,11 +245,16 @@
   <div id="view-shopping" class="hidden max-w-md mx-auto min-h-screen flex flex-col pb-28 bg-cream-100">
     <header class="sticky top-0 z-20 bg-cream-100/95 backdrop-blur-md border-b border-cream-200 px-4 pt-3.5 pb-3">
       <div class="flex items-center justify-between gap-2">
-        <div>
-          <h1 class="text-2xl font-extrabold text-cocoa-900 tracking-tight">💰 Ghi tiền chợ</h1>
-          <p class="text-xs font-medium text-cocoa-400">Đọc hoặc gõ một lèo • Tự tách món, nhóm & giá</p>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" onclick="openSideMenu()" title="Mở menu" class="w-9 h-9 rounded-xl bg-white border border-cream-300 text-cocoa-900 font-bold text-lg flex items-center justify-center shadow-sm active:scale-95 shrink-0">☰</button>
+          <div class="min-w-0">
+            <h1 class="text-xl font-extrabold text-cocoa-900 tracking-tight flex items-center gap-1.5">
+              💰 Ghi tiền chợ <span class="text-[10px] font-extrabold uppercase bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Alpha</span>
+            </h1>
+            <p class="text-[11px] font-medium text-cocoa-400">Thử nghiệm • Chưa sẵn sàng dùng chính thức</p>
+          </div>
         </div>
-        <button type="button" onclick="clearExpenseLog()" class="text-[11px] font-bold text-red-600 bg-white border border-cream-300 px-2.5 py-1.5 rounded-xl shadow-sm active:scale-95">
+        <button type="button" onclick="clearExpenseLog()" class="text-[11px] font-bold text-red-600 bg-white border border-cream-300 px-2.5 py-1.5 rounded-xl shadow-sm active:scale-95 shrink-0">
           Xóa hết
         </button>
       </div>
@@ -302,12 +314,13 @@
   <!-- ==================== VIEW 4: PHÁT TRIỂN MÓN BẰNG AI AN TOÀN ==================== -->
   <div id="view-ai" class="hidden max-w-md mx-auto min-h-screen flex flex-col pb-28 bg-cream-100">
     <header class="sticky top-0 z-20 bg-cream-100/95 backdrop-blur-md border-b border-cream-200 px-4 pt-3.5 pb-3">
-      <div class="flex items-center justify-between">
-        <div>
-          <h1 class="text-2xl font-extrabold text-cocoa-900 tracking-tight flex items-center gap-2">
-            ✨ Phát triển món <span class="text-[10px] font-extrabold uppercase bg-terracotta-600 text-white px-2 py-0.5 rounded-full">Alpha</span>
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="openSideMenu()" title="Mở menu" class="w-9 h-9 rounded-xl bg-white border border-cream-300 text-cocoa-900 font-bold text-lg flex items-center justify-center shadow-sm active:scale-95 shrink-0">☰</button>
+        <div class="min-w-0">
+          <h1 class="text-xl font-extrabold text-cocoa-900 tracking-tight flex items-center gap-2">
+            ✨ AI món mới & SOS <span class="text-[10px] font-extrabold uppercase bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Alpha</span>
           </h1>
-          <p class="text-xs font-medium text-cocoa-400">Sáng tạo từ nguyên liệu sẵn có • Kiểm tra dị ứng & an toàn</p>
+          <p class="text-[11px] font-medium text-cocoa-400">Thử nghiệm • Chưa sẵn sàng dùng chính thức</p>
         </div>
       </div>
     </header>
@@ -558,21 +571,54 @@
     </div>
   </div>
 
-  <!-- ==================== BOTTOM TAB BAR ==================== -->
-  <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-20 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-cream-200 px-1 py-2 flex justify-around text-[10px] font-bold">
-    <button onclick="showView('library')" id="nav-library" class="flex flex-col items-center gap-0.5 text-terracotta-600 px-2">
-      <span class="text-xl">🧭</span><span>Khám phá</span>
-    </button>
-    <button onclick="showView('planner')" id="nav-planner" class="flex flex-col items-center gap-0.5 text-cocoa-400 px-2">
+  <!-- ==================== BOTTOM TAB BAR (2 TAB CHÍNH) ==================== -->
+  <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-20 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-cream-200 px-2 py-2 flex justify-around text-xs font-bold">
+    <button onclick="showView('planner')" id="nav-planner" class="flex-1 flex flex-col items-center gap-0.5 text-terracotta-600 px-2">
       <span class="text-xl">📅</span><span>Thực đơn</span>
     </button>
-    <button onclick="showView('shopping')" id="nav-shopping" class="flex flex-col items-center gap-0.5 text-cocoa-400 px-2">
-      <span class="text-xl">💰</span><span>Tiền chợ</span>
-    </button>
-    <button onclick="showView('ai')" id="nav-ai" class="flex flex-col items-center gap-0.5 text-cocoa-400 px-2">
-      <span class="text-xl">✨</span><span>AI Món mới</span>
+    <button onclick="showView('library')" id="nav-library" class="flex-1 flex flex-col items-center gap-0.5 text-cocoa-400 px-2">
+      <span class="text-xl">🧭</span><span>Khám phá</span>
     </button>
   </nav>
+
+  <!-- ==================== SIDE MENU (CÔNG CỤ PHỤ & ALPHA) ==================== -->
+  <div id="side-menu-backdrop" class="hidden fixed inset-0 z-40 bg-cocoa-900/45 backdrop-blur-[1px]" onclick="closeSideMenu()"></div>
+  <aside id="side-menu" class="hidden fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[82vw] bg-cream-50 shadow-2xl border-r border-cream-200 flex flex-col">
+    <div class="px-4 pt-5 pb-3 border-b border-cream-200 flex items-center justify-between">
+      <div>
+        <div class="text-lg font-extrabold text-cocoa-900">🍳 Bếp Wiki</div>
+        <div class="text-[11px] font-medium text-cocoa-400">Trợ lý thực đơn hằng ngày</div>
+      </div>
+      <button type="button" onclick="closeSideMenu()" class="w-8 h-8 rounded-full bg-cream-200 font-bold text-cocoa-700">✕</button>
+    </div>
+    <div class="p-3 space-y-1.5 flex-1 overflow-y-auto">
+      <div class="text-[10px] font-extrabold uppercase tracking-wider text-cocoa-400 px-2 pt-1">Chính</div>
+      <button type="button" onclick="navFromSideMenu('planner')" class="w-full text-left px-3 py-2.5 rounded-2xl hover:bg-white font-bold text-sm text-cocoa-900 flex items-center gap-2.5">
+        <span class="text-lg">📅</span><span>Thực đơn tuần</span>
+      </button>
+      <button type="button" onclick="navFromSideMenu('library')" class="w-full text-left px-3 py-2.5 rounded-2xl hover:bg-white font-bold text-sm text-cocoa-900 flex items-center gap-2.5">
+        <span class="text-lg">🧭</span><span>Khám phá công thức</span>
+      </button>
+
+      <div class="pt-3 mt-2 border-t border-cream-200">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 px-2 pb-1">Thử nghiệm (Alpha)</div>
+        <button type="button" onclick="navFromSideMenu('shopping')" class="w-full text-left px-3 py-2.5 rounded-2xl hover:bg-white font-bold text-sm text-cocoa-900 flex items-center justify-between gap-2">
+          <span class="flex items-center gap-2.5"><span class="text-lg">💰</span><span>Ghi tiền chợ</span></span>
+          <span class="text-[9px] font-extrabold uppercase bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full">Alpha</span>
+        </button>
+        <button type="button" onclick="navFromSideMenu('ai')" class="w-full text-left px-3 py-2.5 rounded-2xl hover:bg-white font-bold text-sm text-cocoa-900 flex items-center justify-between gap-2">
+          <span class="flex items-center gap-2.5"><span class="text-lg">✨</span><span>AI món mới & SOS</span></span>
+          <span class="text-[9px] font-extrabold uppercase bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full">Alpha</span>
+        </button>
+        <p class="text-[10px] text-cocoa-400 px-3 pt-1 leading-snug">Các tính năng Alpha đang thử nghiệm, chưa sẵn sàng dùng chính thức.</p>
+      </div>
+    </div>
+    <div class="p-3 border-t border-cream-200">
+      <button type="button" onclick="closeSideMenu(); openSettingsModal();" class="w-full text-left px-3 py-2.5 rounded-2xl bg-white border border-cream-200 font-bold text-sm text-cocoa-900 flex items-center gap-2.5">
+        <span class="text-lg">⚙️</span><span>Gia đình & Dữ liệu</span>
+      </button>
+    </div>
+  </aside>
 
   <!-- ==================== MODAL: THÊM VÀO THỰC ĐƠN ==================== -->
   <div id="plan-modal-backdrop" class="hidden fixed inset-0 z-40 bg-cocoa-900/45 backdrop-blur-[1px]" onclick="closePlanModal()"></div>
@@ -712,7 +758,7 @@
   <script src="./health-meal-profile.js"></script>
   <script src="./voice-expense-tracker.js"></script>
   <script>
-    const APP_VERSION = "2.6.2";
+    const APP_VERSION = "2.7.0";
 
     const WIKI_DATA = {
       "thit-ba-chi": { name: "Thịt ba chỉ" },
@@ -996,7 +1042,7 @@
       dietNoFried: true,
       dietLowCarb: false
     }, JSON.parse(localStorage.getItem("bep_wiki_planner_prefs") || "{}"));
-    let currentView = "library", lastTabView = "library", lastLibraryScrollY = 0;
+    let currentView = "planner", lastTabView = "planner", lastLibraryScrollY = 0;
     let currentRecipe = null, currentServings = 4, checkedIngredients = new Set();
     let pendingPlanRecipeId = null, selectedPlanMeal = "Trưa", lastGeneratedAiRecipe = null;
     let deferredInstallPrompt = null, swRegistrationWaiting = null;
@@ -1060,14 +1106,18 @@
 
     let _currentTipIndex = -1;
     function renderCookingTipCard(tipObj) {
-      const quoteEl = document.getElementById("header-market-quote");
-      if (!quoteEl || !tipObj) return;
+      if (!tipObj) return;
       const safeText = String(tipObj.text || tipObj.title || "").trim();
       const safeTitle = String(tipObj.title || "").trim();
-      quoteEl.textContent = safeTitle && safeText && !safeText.toLowerCase().startsWith(safeTitle.toLowerCase())
+      const line = safeTitle && safeText && !safeText.toLowerCase().startsWith(safeTitle.toLowerCase())
         ? `“${safeTitle}: ${safeText}”`
         : `“${safeText || safeTitle}”`;
-      quoteEl.classList.remove("hidden");
+      ["header-market-quote", "planner-market-quote"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = line;
+        el.classList.remove("hidden");
+      });
     }
 
     function nextCookingTip() {
@@ -1412,15 +1462,31 @@
       window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2400);
     }
 
+    // ==================== SIDE MENU ====================
+    function openSideMenu() {
+      document.getElementById("side-menu-backdrop")?.classList.remove("hidden");
+      document.getElementById("side-menu")?.classList.remove("hidden");
+    }
+
+    function closeSideMenu() {
+      document.getElementById("side-menu-backdrop")?.classList.add("hidden");
+      document.getElementById("side-menu")?.classList.add("hidden");
+    }
+
+    function navFromSideMenu(viewName) {
+      closeSideMenu();
+      showView(viewName);
+    }
+
     // ==================== NAVIGATION + HISTORY API ====================
     function setupNavigationHistory() {
-      history.replaceState({ view: "library" }, "", "#library");
+      history.replaceState({ view: "planner" }, "", "#planner");
       window.addEventListener("popstate", (e) => {
         if (closeTopmostModal()) {
           history.pushState({ view: currentView }, "", `#${currentView}`);
           return;
         }
-        const target = e.state?.view || "library";
+        const target = e.state?.view || "planner";
         if (target === "detail" && e.state?.recipeId) {
           openRecipe(e.state.recipeId, true);
         } else {
@@ -1431,6 +1497,7 @@
 
     function closeTopmostModal() {
       const modals = [
+        { id: "side-menu", close: closeSideMenu },
         { id: "settings-modal", close: closeSettingsModal },
         { id: "custom-modal", close: closeCustomRecipeModal },
         { id: "plan-modal", close: closePlanModal }
@@ -1454,10 +1521,10 @@
       }
       currentView = viewName;
       ["library", "planner", "shopping", "ai", "detail", "cook"].forEach(v => {
-        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== viewName);
+        document.getElementById(`view-${v}`)?.classList.toggle("hidden", v !== viewName);
       });
-      document.getElementById("bottom-nav").classList.toggle("hidden", viewName === "cook" || viewName === "detail");
-      ["library", "planner", "shopping", "ai"].forEach(id => {
+      document.getElementById("bottom-nav")?.classList.toggle("hidden", viewName === "cook" || viewName === "detail");
+      ["planner", "library"].forEach(id => {
         const el = document.getElementById(`nav-${id}`);
         if (!el) return;
         const active = id === viewName;
@@ -1468,7 +1535,7 @@
         history.pushState({ view: viewName, recipeId: currentRecipe?.id || null }, "", `#${viewName}`);
       }
       if (viewName === "planner") renderPlanner();
-      if (viewName === "shopping") { renderPantryChips(); renderShoppingList(); }
+      if (viewName === "shopping") renderExpenseAlphaBox();
       if (viewName === "library" && opts.restoreScroll) {
         setTimeout(() => window.scrollTo(0, lastLibraryScrollY), 0);
       } else {
@@ -1477,7 +1544,7 @@
     }
 
     function goBackFromDetail() {
-      showView(lastTabView || "library", { restoreScroll: lastTabView === "library" });
+      showView(lastTabView || "planner", { restoreScroll: lastTabView === "library" });
     }
 
     function saveApiKey() {

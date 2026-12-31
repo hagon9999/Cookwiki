@@ -1,5 +1,5 @@
 {
-  "version": "2.6.2",
+  "version": "2.7.0",
   "releasedAt": "2026-12-31",
-  "notes": "Chuyển Mẹo đi chợ thành 1 câu quote ngẫu nhiên ngay trên header màn hình chính (chạm để đổi câu mới), gỡ khung mẹo cũ trong tab AI Món mới cho gọn"
+  "notes": "Thiết kế lại điều hướng: Thực đơn tuần làm trang chính mặc định, thanh đáy chỉ còn 2 tab (Thực đơn & Khám phá); đưa Ghi tiền chợ và AI món mới & SOS vào Side Menu với nhãn Alpha; hiển thị câu quote mẹo đi chợ ngẫu nhiên trên cả 2 trang chính"
 }
