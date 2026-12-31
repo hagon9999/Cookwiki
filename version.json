@@ -1,5 +1,5 @@
 {
-  "version": "2.7.0",
+  "version": "2.8.0",
   "releasedAt": "2026-12-31",
-  "notes": "Thiết kế lại điều hướng: Thực đơn tuần làm trang chính mặc định, thanh đáy chỉ còn 2 tab (Thực đơn & Khám phá); đưa Ghi tiền chợ và AI món mới & SOS vào Side Menu với nhãn Alpha; hiển thị câu quote mẹo đi chợ ngẫu nhiên trên cả 2 trang chính"
+  "notes": "Nâng cấp Ghi tiền chợ (Alpha): lưu nguyên văn mọi nội dung nói/gõ thành history log (bep_wiki_expense_raw_logs), thêm mục Phân tích nâng cao (Advanced) yêu cầu người dùng chủ động tải model trích xuất nhỏ Qwen2.5-0.5B-Instruct (q4, cache trình duyệt) kèm nút Tách nhanh offline dự phòng"
 }

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#D95D24" />
-  <meta name="app-version" content="2.7.0" />
+  <meta name="app-version" content="2.8.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Bếp Wiki" />
@@ -282,6 +282,37 @@
         </div>
       </section>
 
+      <!-- Nhật ký nguyên văn đã lưu (Raw History Log) -->
+      <section class="bg-white border border-cream-200 rounded-3xl p-4 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-cocoa-600">📜 Nhật ký đã lưu</span>
+          <span id="expense-raw-count" class="text-[10px] font-bold bg-cream-100 text-cocoa-600 px-2 py-0.5 rounded-full">0 bản ghi</span>
+        </div>
+        <div id="expense-raw-log-box" class="space-y-2 max-h-60 overflow-y-auto"></div>
+      </section>
+
+      <!-- Phân tích nâng cao bằng model nhỏ on-device (Tùy chọn tải về) -->
+      <section class="bg-white border border-amber-200 rounded-3xl p-4 shadow-sm space-y-2.5">
+        <div>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">🧠 Phân tích nâng cao (Advanced)</h2>
+          <p class="text-[11px] text-cocoa-500 mt-1 leading-snug">
+            Tải model trích xuất nhỏ chạy trực tiếp trên trình duyệt (<b>Qwen2.5-0.5B-Instruct q4</b>, lưu cache sau lần tải đầu) để tự động trích món, nhóm & giá từ các bản ghi thô.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 gap-2">
+          <button type="button" id="btn-expense-model" onclick="downloadAndAnalyzeWithSmallModel()" class="w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-white text-xs font-extrabold py-2.5 px-3 rounded-2xl shadow-sm active:scale-[0.98]">
+            ⬇️ Tải model & Phân tích log
+          </button>
+          <button type="button" onclick="analyzeRawLogsOffline()" class="w-full bg-cream-100 hover:bg-cream-200 border border-cream-300 text-cocoa-900 text-xs font-bold py-2 px-3 rounded-2xl active:scale-[0.98]">
+            ⚡ Tách nhanh (offline, không cần tải model)
+          </button>
+        </div>
+        <div id="expense-model-progress-wrap" class="hidden h-2 bg-cream-200 rounded-full overflow-hidden">
+          <div id="expense-model-progress-bar" class="h-full bg-amber-500 transition-all duration-200" style="width: 0%"></div>
+        </div>
+        <div id="expense-model-status" class="text-[11px] font-semibold text-cocoa-400">Chưa tải model. Ứng dụng không tự động tải khi mở trang.</div>
+      </section>
+
       <!-- Thống kê nhanh -->
       <section class="grid grid-cols-3 gap-2 text-center">
         <div class="bg-white border border-cream-200 rounded-2xl p-2.5 shadow-sm">
@@ -304,7 +335,7 @@
         <div id="expense-category-box" class="space-y-2"></div>
       </section>
 
-      <!-- Biến động giá & Lịch sử -->
+      <!-- Biến động giá & Mục đã trích xuất -->
       <section class="bg-white border border-cream-200 rounded-2xl p-3.5 shadow-sm">
         <div id="expense-summary-box" class="space-y-1"></div>
       </section>
@@ -758,7 +789,7 @@
   <script src="./health-meal-profile.js"></script>
   <script src="./voice-expense-tracker.js"></script>
   <script>
-    const APP_VERSION = "2.7.0";
+    const APP_VERSION = "2.8.0";
 
     const WIKI_DATA = {
       "thit-ba-chi": { name: "Thịt ba chỉ" },
@@ -1379,39 +1410,231 @@
       }
     }
 
+    const EXPENSE_RAW_KEY = "bep_wiki_expense_raw_logs";
+    let _expenseExtractorPipeline = null;
+    let _expenseModelLoading = false;
+
+    function loadRawExpenseLogs() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(EXPENSE_RAW_KEY) || "[]");
+        return Array.isArray(raw) ? raw.filter(x => x && typeof x === "object" && x.text) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveRawExpenseLogs(list) {
+      localStorage.setItem(EXPENSE_RAW_KEY, JSON.stringify(list || []));
+    }
+
+    function deleteRawExpenseLog(id) {
+      const updated = loadRawExpenseLogs().filter(x => x.id !== id);
+      saveRawExpenseLogs(updated);
+      renderExpenseAlphaBox();
+      showToast("Đã xóa 1 dòng nhật ký");
+    }
+
     function saveVoiceExpenseInput() {
       if (_expenseListening) stopExpenseVoiceQuick();
       const inp = document.getElementById("expense-voice-input");
       const text = inp?.value?.trim() || "";
-      if (!text) return showToast("Hãy nói hoặc nhập khoản chi đi chợ");
-      if (!window.VoiceExpenseTracker?.parseExpenseTranscript) return showToast("Chưa tải mô-đun ghi tiền chợ");
-      const parsed = window.VoiceExpenseTracker.parseExpenseTranscript(text);
-      const items = Array.isArray(parsed?.items) ? parsed.items : [];
-      if (!items.length) {
-        setExpenseVoiceStatus("Chưa tách được món & giá. Thử ghi rõ: tên món + giá (vd: rau muống 20k).", true);
-        return showToast("Chưa tách được món & giá tiền");
-      }
-      const current = getCleanExpenseLog();
-      const updated = current.concat(items);
-      if (window.VoiceExpenseTracker.saveExpenseLog) {
-        window.VoiceExpenseTracker.saveExpenseLog(updated);
-      } else {
-        localStorage.setItem("bep_wiki_expense_log", JSON.stringify(updated));
-      }
+      if (!text) return showToast("Hãy nói hoặc nhập nội dung đi chợ");
+      const now = new Date();
+      const dateStr = now.toISOString().slice(0, 10);
+      const timeStr = now.toTimeString().slice(0, 5);
+      const logs = loadRawExpenseLogs();
+      logs.push({
+        id: "log-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        date: dateStr,
+        time: timeStr,
+        text,
+        analyzed: false,
+        parsedCount: 0,
+        analyzer: ""
+      });
+      saveRawExpenseLogs(logs);
       if (inp) inp.value = "";
-      setExpenseVoiceStatus(`✅ Đã lưu ${items.length} món • Tổng ${(parsed.computedTotal || 0).toLocaleString("vi-VN")}đ`);
-      showToast(`✅ Đã lưu ${items.length} món (${(parsed.computedTotal || 0).toLocaleString("vi-VN")}đ)`);
+      setExpenseVoiceStatus(`✅ Đã lưu nguyên văn vào nhật ký lúc ${timeStr} (${dateStr}).`);
+      showToast("✅ Đã lưu vào nhật ký tiền chợ");
       renderExpenseAlphaBox();
     }
 
     function clearExpenseLog() {
       localStorage.setItem("bep_wiki_expense_log", "[]");
+      saveRawExpenseLogs([]);
       renderExpenseAlphaBox();
-      setExpenseVoiceStatus("Đã xóa toàn bộ ghi chú tiền chợ.");
-      showToast("Đã xóa ghi chú tiền chợ");
+      setExpenseVoiceStatus("Đã xóa toàn bộ nhật ký & thống kê tiền chợ.");
+      showToast("Đã xóa nhật ký tiền chợ");
+    }
+
+    function setModelStatus(msg, pct, isError) {
+      const txt = document.getElementById("expense-model-status");
+      const wrap = document.getElementById("expense-model-progress-wrap");
+      const bar = document.getElementById("expense-model-progress-bar");
+      if (txt) {
+        txt.textContent = msg || "";
+        txt.className = "text-[11px] font-semibold " + (isError ? "text-red-600" : "text-cocoa-600");
+      }
+      if (wrap && bar) {
+        if (typeof pct === "number" && pct >= 0) {
+          wrap.classList.remove("hidden");
+          bar.style.width = `${Math.min(100, Math.max(0, Math.round(pct)))}%`;
+        } else {
+          wrap.classList.add("hidden");
+        }
+      }
+    }
+
+    function analyzeRawLogsOffline() {
+      const rawLogs = loadRawExpenseLogs();
+      if (!rawLogs.length) return showToast("Chưa có nhật ký nào để phân tích");
+      if (!window.VoiceExpenseTracker?.parseExpenseTranscript) return showToast("Chưa tải bộ tách offline");
+      const pending = rawLogs.filter(x => !x.analyzed);
+      const targets = pending.length ? pending : rawLogs;
+      const existing = pending.length ? getCleanExpenseLog() : [];
+      const extracted = [];
+      targets.forEach(entry => {
+        const parsed = window.VoiceExpenseTracker.parseExpenseTranscript(entry.text, entry.date);
+        const items = Array.isArray(parsed?.items) ? parsed.items : [];
+        items.forEach(it => extracted.push(Object.assign({}, it, { sourceLogId: entry.id })));
+        entry.analyzed = items.length > 0;
+        entry.parsedCount = items.length;
+        entry.analyzer = items.length ? "regex-offline" : "";
+      });
+      saveRawExpenseLogs(rawLogs);
+      const merged = existing.concat(extracted);
+      if (window.VoiceExpenseTracker.saveExpenseLog) {
+        window.VoiceExpenseTracker.saveExpenseLog(merged);
+      } else {
+        localStorage.setItem("bep_wiki_expense_log", JSON.stringify(merged));
+      }
+      setModelStatus(`⚡ Đã tách nhanh (offline) ${extracted.length} mục từ ${targets.length} nhật ký.`);
+      showToast(`⚡ Tách được ${extracted.length} mục`);
+      renderExpenseAlphaBox();
+    }
+
+    async function downloadAndAnalyzeWithSmallModel() {
+      const rawLogs = loadRawExpenseLogs();
+      if (!rawLogs.length) return showToast("Hãy lưu ít nhất 1 nhật ký trước khi tải model");
+      if (_expenseModelLoading) return;
+      _expenseModelLoading = true;
+      const btn = document.getElementById("btn-expense-model");
+      if (btn) btn.disabled = true;
+
+      try {
+        if (!_expenseExtractorPipeline) {
+          setModelStatus("Đang tải thư viện Transformers.js...", 5);
+          const tfMod = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.1.2");
+          const { pipeline, env } = tfMod;
+          env.allowLocalModels = false;
+          setModelStatus("Đang tải model trích xuất nhỏ (Qwen2.5-0.5B-Instruct q4, lưu cache trình duyệt)...", 12);
+          _expenseExtractorPipeline = await pipeline(
+            "text-generation",
+            "onnx-community/Qwen2.5-0.5B-Instruct",
+            {
+              dtype: "q4",
+              progress_callback: (info) => {
+                if (info && typeof info.progress === "number") {
+                  const label = info.file ? ` (${info.file})` : "";
+                  setModelStatus(`Đang tải model${label}... ${Math.round(info.progress)}%`, 12 + info.progress * 0.78);
+                }
+              }
+            }
+          );
+        }
+
+        const pending = rawLogs.filter(x => !x.analyzed);
+        const targets = pending.length ? pending : rawLogs;
+        const existing = pending.length ? getCleanExpenseLog() : [];
+        const extracted = [];
+
+        for (let i = 0; i < targets.length; i++) {
+          const entry = targets[i];
+          setModelStatus(`Đang phân tích nhật ký ${i + 1}/${targets.length}...`, 90 + (i / targets.length) * 10);
+          const prompt = [
+            {
+              role: "system",
+              content: "Extract Vietnamese grocery expense items as a JSON array ONLY. Each item: {\"name\":string,\"category\":\"Thịt\"|\"Cá & Hải sản\"|\"Rau củ\"|\"Trái cây\"|\"Trứng & Khác\"|\"Gia vị & Khô\",\"price\":number}. Convert 'k'/'nghìn' to VND (65k=65000). Return [] if none."
+            },
+            { role: "user", content: entry.text }
+          ];
+          const out = await _expenseExtractorPipeline(prompt, { max_new_tokens: 256, do_sample: false });
+          const rawReply = String(out?.[0]?.generated_text?.at?.(-1)?.content || out?.[0]?.generated_text || "");
+          const match = rawReply.match(/\[[\s\S]*\]/);
+          let items = [];
+          if (match) {
+            try {
+              const arr = JSON.parse(match[0]);
+              if (Array.isArray(arr)) {
+                items = arr
+                  .filter(x => x && x.name && Number(x.price) > 0)
+                  .map(x => ({
+                    date: entry.date,
+                    name: String(x.name).trim(),
+                    category: String(x.category || (window.VoiceExpenseTracker?.categorizeItem?.(x.name) || "Trứng & Khác")),
+                    price: Math.round(Number(x.price)),
+                    sourceLogId: entry.id
+                  }));
+              }
+            } catch (e) {}
+          }
+          if (!items.length && window.VoiceExpenseTracker?.parseExpenseTranscript) {
+            const fallback = window.VoiceExpenseTracker.parseExpenseTranscript(entry.text, entry.date);
+            items = (fallback?.items || []).map(it => Object.assign({}, it, { sourceLogId: entry.id }));
+          }
+          items.forEach(it => extracted.push(it));
+          entry.analyzed = items.length > 0;
+          entry.parsedCount = items.length;
+          entry.analyzer = "qwen2.5-0.5b";
+        }
+
+        saveRawExpenseLogs(rawLogs);
+        const merged = existing.concat(extracted);
+        if (window.VoiceExpenseTracker?.saveExpenseLog) {
+          window.VoiceExpenseTracker.saveExpenseLog(merged);
+        } else {
+          localStorage.setItem("bep_wiki_expense_log", JSON.stringify(merged));
+        }
+        setModelStatus(`✅ Model đã trích xuất ${extracted.length} mục từ ${targets.length} nhật ký.`, 100);
+        showToast(`✅ Đã phân tích ${extracted.length} mục`);
+        renderExpenseAlphaBox();
+      } catch (err) {
+        const msg = err && err.message ? err.message : "Không tải được model (cần mạng & RAM đủ lớn).";
+        setModelStatus(`Chưa chạy được model on-device (${msg}). Bạn vẫn có thể bấm "Tách nhanh (offline)".`, -1, true);
+      } finally {
+        _expenseModelLoading = false;
+        if (btn) btn.disabled = false;
+      }
     }
 
     function renderExpenseAlphaBox() {
+      const rawBox = document.getElementById("expense-raw-log-box");
+      const rawCountEl = document.getElementById("expense-raw-count");
+      const rawLogs = loadRawExpenseLogs();
+      if (rawCountEl) rawCountEl.textContent = `${rawLogs.length} bản ghi`;
+      if (rawBox) {
+        if (!rawLogs.length) {
+          rawBox.innerHTML = "<div class='text-xs text-cocoa-400 text-center py-2'>Chưa có nhật ký nào. Nói hoặc gõ rồi bấm <b>Lưu nhật ký</b>.</div>";
+        } else {
+          rawBox.innerHTML = rawLogs.slice().reverse().map(entry => {
+            const safeText = String(entry.text || "").replace(/</g, "&lt;");
+            const statusChip = entry.analyzed
+              ? `<span class="text-[9px] font-bold bg-herb-50 text-herb-700 px-1.5 py-0.5 rounded-full">Đã tách ${entry.parsedCount || 0} món</span>`
+              : `<span class="text-[9px] font-bold bg-amber-50 text-amber-800 px-1.5 py-0.5 rounded-full">Chưa phân tích</span>`;
+            return `<div class="bg-cream-50 border border-cream-200 rounded-2xl p-2.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-bold text-cocoa-500">${String(entry.date || "")} ${String(entry.time || "")}</span>
+                  ${statusChip}
+                </div>
+                <button type="button" onclick="deleteRawExpenseLog('${String(entry.id).replace(/'/g, "\\'")}')" class="text-[11px] text-cocoa-400 hover:text-red-600 font-bold px-1">✕</button>
+              </div>
+              <p class="text-xs text-cocoa-900 leading-relaxed whitespace-pre-wrap">${safeText}</p>
+            </div>`;
+          }).join("");
+        }
+      }
+
       const badge = document.getElementById("expense-total-badge");
       const avgEl = document.getElementById("expense-avg-badge");
       const countEl = document.getElementById("expense-count-badge");
@@ -1424,7 +1647,7 @@
         if (avgEl) avgEl.textContent = "0đ";
         if (countEl) countEl.textContent = "0";
         if (catBox) catBox.innerHTML = "";
-        box.innerHTML = "<div class='text-xs text-cocoa-400 text-center py-4'>Chưa có ghi chép nào. Bấm <b>🎙️ Bấm để nói</b> hoặc <b>Dùng câu mẫu</b> để thử.</div>";
+        box.innerHTML = "<div class='text-xs text-cocoa-400 text-center py-3'>Chưa có số liệu thống kê. Sau khi lưu nhật ký, bấm <b>Tách nhanh (offline)</b> hoặc <b>Tải model & Phân tích</b>.</div>";
         return;
       }
       const stats = window.VoiceExpenseTracker.getExpenseStats(log);
@@ -1451,7 +1674,7 @@
         const color = t.status === "up" ? "text-red-600" : t.status === "down" ? "text-herb-700" : "text-cocoa-400";
         return `<div class='flex justify-between text-xs'><span>${String(t.name).replace(/</g, "&lt;")}</span><span class='${color} font-bold'>${icon} ${t.changePct > 0 ? "+" : ""}${t.changePct}% (${t.latestPrice.toLocaleString("vi-VN")}${t.basis})</span></div>`;
       }).join("");
-      box.innerHTML = `${trendHtml ? `<div class='bg-cream-50 border border-cream-200 rounded-xl p-2.5 space-y-1 mb-2'><div class='text-[10px] font-extrabold uppercase text-cocoa-500'>Biến động giá</div>${trendHtml}</div>` : ""}<div class='text-[10px] font-extrabold uppercase text-cocoa-500 mb-1'>Ghi chép gần đây</div><div>${recentHtml}</div>`;
+      box.innerHTML = `${trendHtml ? `<div class='bg-cream-50 border border-cream-200 rounded-xl p-2.5 space-y-1 mb-2'><div class='text-[10px] font-extrabold uppercase text-cocoa-500'>Biến động giá</div>${trendHtml}</div>` : ""}<div class='text-[10px] font-extrabold uppercase text-cocoa-500 mb-1'>Mục đã trích xuất</div><div>${recentHtml}</div>`;
     }
 
     function showToast(msg) {
