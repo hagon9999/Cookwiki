@@ -1,5 +1,5 @@
 {
-  "version": "2.4.0",
-  "releasedAt": "2026-12-30",
-  "notes": "Vá 30 công thức chi tiết (sửa Canh khổ qua nhồi thịt & các lỗi pattern), dọn trùng Bánh flan, sửa voice Cook Mode (Tiếp/Next/Xong + chống kẹt đọc), thu gọn bảng lịch ăn theo tuần"
+  "version": "2.5.0",
+  "releasedAt": "2026-12-31",
+  "notes": "Thêm 24 món thường ngày (batch-12), bộ xáo thực đơn tuần thông minh, trợ lý đi chợ & tủ lạnh bằng giọng nói, nút Cứu bữa gấp + 210 mẹo nấu ăn, hồ sơ thực đơn lành mạnh, và Alpha Ghi chú tiền đi chợ bằng giọng nói"
 }

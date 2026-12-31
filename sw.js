@@ -1,4 +1,4 @@
-const CACHE_NAME = "bep-wiki-v2.4.0";
+const CACHE_NAME = "bep-wiki-v2.5.0";
 const IMAGE_CACHE = "bep-wiki-images-v1";
 const APP_SHELL = [
   "./",
@@ -16,6 +16,14 @@ const APP_SHELL = [
   "./data/batch-09.js",
   "./data/batch-10.js",
   "./data/batch-11.js",
+  "./data/batch-12.js",
+  "./weekly-shuffle-engine.js",
+  "./market-shopping-helper.js",
+  "./pantry-and-fridge-helper.js",
+  "./quick-rescue-and-tips.js",
+  "./data-tips-bank.js",
+  "./health-meal-profile.js",
+  "./voice-expense-tracker.js",
   "./manifest.json",
   "./icon.svg",
   "./icon-180.png",
