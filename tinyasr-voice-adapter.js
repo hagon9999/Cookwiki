@@ -1,11 +1,12 @@
 /**
- * Bếp Wiki — TinyASR (Telegram) Browser Adapter (v2.10.0)
+ * Bếp Wiki — TinyASR (Telegram) Browser Adapter (v2.11.0)
  *
  * Cấu trúc:
  * - Engine WASM: `./tinyasr/tinyasr-relaxed.wasm` (~861 KB, chạy trên Web Worker `./tinyasr-worker.js`).
  * - Gói model (tải 1 chạm vào Cache Storage `bep-wiki-tinyasr-v1`):
  *   1. `models/vi.tzf.gz` (~35 MB)
  *   2. `models/silero_vad.onnx.gz` (~1.85 MB)
+ * - Hỗ trợ hiện chữ TRỰC QUAN theo thời gian thực khi đang nói (chụp PCM 16 kHz định kỳ mỗi ~2.2s gửi sang Worker).
  */
 (function (root) {
   "use strict";
@@ -19,12 +20,19 @@
   const CACHE_NAME = "bep-wiki-tinyasr-v1";
   const APPROX_MODEL_BYTES = 35 * 1024 * 1024;
   const APPROX_VAD_BYTES = 1.9 * 1024 * 1024;
+  const TARGET_RATE = 16000;
 
   let _worker = null;
-  let _mediaRecorder = null;
   let _mediaStream = null;
-  let _chunks = [];
+  let _audioCtx = null;
+  let _sourceNode = null;
+  let _processorNode = null;
+  let _pcmChunks = [];
+  let _totalSamples = 0;
+  let _inputRate = 48000;
   let _recording = false;
+  let _liveTimer = null;
+  let _workerBusy = false;
 
   async function isUrlCached(url) {
     if (typeof caches === "undefined") return false;
@@ -181,30 +189,34 @@
     return _worker;
   }
 
-  async function decodeToPcm16k(blob) {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) throw new Error("Trình duyệt không hỗ trợ AudioContext.");
-    const ctx = new AudioCtx();
-    try {
-      const arrayBuf = await blob.arrayBuffer();
-      const decoded = await ctx.decodeAudioData(arrayBuf.slice(0));
-      const targetRate = 16000;
-      const frameCount = Math.max(1, Math.ceil(decoded.duration * targetRate));
-      const offline = new OfflineAudioContext(1, frameCount, targetRate);
-      const src = offline.createBufferSource();
-      src.buffer = decoded;
-      src.connect(offline.destination);
-      src.start(0);
-      const rendered = await offline.startRendering();
-      return rendered.getChannelData(0).slice();
-    } finally {
-      await ctx.close().catch(() => {});
+  function mergeAndResampleTo16k(chunks, totalLen, srcRate, maxSeconds) {
+    if (!totalLen) return new Float32Array(0);
+    const maxSrcSamples = maxSeconds ? Math.floor(srcRate * maxSeconds) : totalLen;
+    const merged = new Float32Array(totalLen);
+    let offset = 0;
+    for (const c of chunks) {
+      merged.set(c, offset);
+      offset += c.length;
     }
+    const slice = totalLen > maxSrcSamples ? merged.subarray(totalLen - maxSrcSamples) : merged;
+    if (srcRate === TARGET_RATE) return slice.slice();
+    const ratio = srcRate / TARGET_RATE;
+    const outLen = Math.max(1, Math.floor(slice.length / ratio));
+    const out = new Float32Array(outLen);
+    for (let i = 0; i < outLen; i++) {
+      const idx = i * ratio;
+      const i0 = Math.floor(idx);
+      const i1 = Math.min(slice.length - 1, i0 + 1);
+      const frac = idx - i0;
+      out[i] = slice[i0] * (1 - frac) + slice[i1] * frac;
+    }
+    return out;
   }
 
   function transcribePcmInWorker(pcm, onStatus) {
     return new Promise((resolve, reject) => {
       const w = ensureWorker();
+      _workerBusy = true;
       const onMsg = (event) => {
         const msg = event.data || {};
         if (msg.type === "status") {
@@ -224,6 +236,7 @@
         reject(new Error(err?.message || "Lỗi worker không xác định."));
       };
       const cleanup = () => {
+        _workerBusy = false;
         w.removeEventListener("message", onMsg);
         w.removeEventListener("error", onErr);
       };
@@ -233,21 +246,53 @@
     });
   }
 
-  async function startRecording() {
+  async function startRecording(onLiveText, onStatus) {
     if (_recording) return false;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       throw new Error("Trình duyệt không hỗ trợ ghi âm micro.");
     }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) throw new Error("Trình duyệt không hỗ trợ AudioContext.");
+
     _mediaStream = await navigator.mediaDevices.getUserMedia({
       audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
     });
-    _chunks = [];
-    _mediaRecorder = new MediaRecorder(_mediaStream);
-    _mediaRecorder.ondataavailable = (e) => {
-      if (e.data && e.data.size > 0) _chunks.push(e.data);
+    _audioCtx = new AudioCtx();
+    _inputRate = _audioCtx.sampleRate || 48000;
+    _pcmChunks = [];
+    _totalSamples = 0;
+
+    _sourceNode = _audioCtx.createMediaStreamSource(_mediaStream);
+    _processorNode = _audioCtx.createScriptProcessor(4096, 1, 1);
+    _processorNode.onaudioprocess = (e) => {
+      if (!_recording) return;
+      const ch = e.inputBuffer.getChannelData(0);
+      const copy = new Float32Array(ch.length);
+      copy.set(ch);
+      _pcmChunks.push(copy);
+      _totalSamples += copy.length;
     };
-    _mediaRecorder.start();
+    _sourceNode.connect(_processorNode);
+    _processorNode.connect(_audioCtx.destination);
     _recording = true;
+
+    // Làm nóng worker ngay khi bấm micro
+    try {
+      ensureWorker().postMessage({ type: "warmup" });
+    } catch (_) {}
+
+    // Giải mã tạm mỗi 2.2s để hiện chữ trực quan ngay trên ô nhập
+    if (typeof onLiveText === "function") {
+      _liveTimer = setInterval(async () => {
+        if (!_recording || _workerBusy) return;
+        if (_totalSamples < _inputRate * 0.8) return;
+        const snapshot = mergeAndResampleTo16k(_pcmChunks, _totalSamples, _inputRate, 25);
+        try {
+          const text = await transcribePcmInWorker(snapshot, onStatus);
+          if (_recording && text) onLiveText(text);
+        } catch (_) {}
+      }, 2200);
+    }
     return true;
   }
 
@@ -256,21 +301,39 @@
   }
 
   async function stopAndTranscribe(onStatus) {
-    if (!_recording || !_mediaRecorder) return "";
-    const blob = await new Promise((resolve) => {
-      _mediaRecorder.onstop = () => {
-        const mime = _mediaRecorder.mimeType || "audio/webm";
-        resolve(new Blob(_chunks, { type: mime }));
-      };
-      _mediaRecorder.stop();
-    });
+    if (!_recording) return "";
+    _recording = false;
+    if (_liveTimer) {
+      clearInterval(_liveTimer);
+      _liveTimer = null;
+    }
+    try {
+      if (_processorNode) _processorNode.disconnect();
+      if (_sourceNode) _sourceNode.disconnect();
+    } catch (_) {}
     if (_mediaStream) {
       _mediaStream.getTracks().forEach((t) => t.stop());
       _mediaStream = null;
     }
-    _recording = false;
-    if (typeof onStatus === "function") onStatus("Đang chuyển âm thanh sang 16 kHz...");
-    const pcm = await decodeToPcm16k(blob);
+    const finalChunks = _pcmChunks;
+    const finalLen = _totalSamples;
+    const finalRate = _inputRate;
+    _pcmChunks = [];
+    _totalSamples = 0;
+    if (_audioCtx) {
+      await _audioCtx.close().catch(() => {});
+      _audioCtx = null;
+    }
+
+    // Chờ worker hoàn tất nhịp xem trước cuối nếu đang chạy
+    let waited = 0;
+    while (_workerBusy && waited < 6000) {
+      await new Promise((r) => setTimeout(r, 80));
+      waited += 80;
+    }
+    if (!finalLen) return "";
+    if (typeof onStatus === "function") onStatus("Đang chốt bản chép lời cuối...");
+    const pcm = mergeAndResampleTo16k(finalChunks, finalLen, finalRate, 0);
     return await transcribePcmInWorker(pcm, onStatus);
   }
 

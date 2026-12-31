@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#D95D24" />
-  <meta name="app-version" content="2.10.2" />
+  <meta name="app-version" content="2.11.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Bếp Wiki" />
@@ -243,8 +243,8 @@
         <div class="flex items-center gap-2.5 min-w-0">
           <button type="button" onclick="openSideMenu()" title="Mở menu" class="w-9 h-9 rounded-xl bg-white border border-cream-300 text-cocoa-900 font-bold text-lg flex items-center justify-center shadow-sm active:scale-95 shrink-0">☰</button>
           <div class="min-w-0">
-            <h1 class="text-xl font-extrabold text-cocoa-900 tracking-tight flex items-center gap-1.5">
-              💰 Ghi tiền chợ <span class="text-[10px] font-extrabold uppercase bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Alpha</span>
+            <h1 class="text-lg font-extrabold text-cocoa-900 tracking-tight flex items-center gap-1.5 whitespace-nowrap">
+              💰 Ghi tiền chợ <span class="text-[9px] font-extrabold uppercase bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full">Alpha</span>
             </h1>
             <p class="text-[11px] font-medium text-cocoa-400">Thử nghiệm • Chưa sẵn sàng dùng chính thức</p>
           </div>
@@ -839,7 +839,7 @@
   <script src="./voice-expense-tracker.js"></script>
   <script src="./tinyasr-voice-adapter.js"></script>
   <script>
-    const APP_VERSION = "2.10.2";
+    const APP_VERSION = "2.11.0";
 
     const WIKI_DATA = {
       "thit-ba-chi": { name: "Thịt ba chỉ" },
@@ -1225,28 +1225,42 @@
       updateExpenseMicButton();
     }
 
+    let _tinyAsrBaseText = "";
+
     async function toggleTinyASRRecord() {
       const btnMic = document.getElementById("btn-expense-mic");
       const ta = document.getElementById("expense-voice-input");
       if (!window.TinyASRAdapter) return;
       try {
         if (!window.TinyASRAdapter.isRecording()) {
-          await window.TinyASRAdapter.startRecording();
+          _tinyAsrBaseText = ta && ta.value.trim() ? ta.value.trim() + "\n" : "";
+          await window.TinyASRAdapter.startRecording(
+            (liveText) => {
+              if (ta && liveText) {
+                ta.value = _tinyAsrBaseText + liveText;
+                ta.scrollTop = ta.scrollHeight;
+              }
+            },
+            (statusMsg) => {
+              setExpenseVoiceStatus(statusMsg);
+            }
+          );
           _expenseListening = true;
           updateExpenseMicButton();
-          setExpenseVoiceStatus("🔴 Đang ghi âm offline (AI Model)... nói xong bấm Dừng nghe.");
+          setExpenseVoiceStatus("🔴 Đang nghe (AI Model)... chữ sẽ hiện trực tiếp trên ô.");
         } else {
           _expenseListening = false;
           if (btnMic) {
             btnMic.disabled = true;
             btnMic.innerHTML = "⏳ Đang chép lời...";
-            btnMic.className = "flex-1 bg-amber-600 text-white text-sm font-extrabold py-3 px-4 rounded-2xl shadow-md opacity-80";
+            btnMic.className = "bg-amber-600 text-white text-sm font-extrabold py-2.5 px-4 rounded-xl opacity-80";
           }
           const text = await window.TinyASRAdapter.stopAndTranscribe((statusMsg) => {
             setExpenseVoiceStatus(statusMsg);
           });
           if (text && ta) {
-            ta.value = ta.value.trim() ? `${ta.value.trim()}\n${text}` : text;
+            ta.value = _tinyAsrBaseText + text;
+            ta.scrollTop = ta.scrollHeight;
             setExpenseVoiceStatus("Đã chép lời xong bằng AI Model! Kiểm tra lại rồi bấm Lưu.");
           } else {
             setExpenseVoiceStatus("Chưa nghe rõ giọng nói, bạn thử nói gần micro hơn nhé.");

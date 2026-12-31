@@ -26,9 +26,12 @@
   }
 
   function cleanItemName(str) {
-    return String(str || "")
-      .replace(/^\s*(mua thêm|mua|lấy|thêm|với|và|cùng|có|là|hết|tốn|tiền|hôm nay|sáng nay|chiều nay|tối nay|đi chợ)\s+/gi, "")
-      .replace(/\s+(hết|tốn|là|giá|chỗ đó|đó|nữa|luôn|nhé|nha|ạ)\s*$/gi, "")
+    let s = String(str || "");
+    for (let i = 0; i < 3; i++) {
+      s = s.replace(/^\s*(?:hôm qua|hôm nay|sáng nay|chiều nay|tối nay|đi chợ|mua thêm|mua được|lấy được|mua|lấy|được|thêm|với|và|bằng|cùng|có|là|hết|tốn|tiền)\s+/gi, "");
+    }
+    return s
+      .replace(/\s+(?:hết|tốn|là|giá|chỗ đó|đó|nữa|luôn|nhé|nha|ạ)\s*$/gi, "")
       .replace(/^[,.;:\s]+|[,.;:\s]+$/g, "")
       .replace(/\s+/g, " ")
       .trim();
@@ -55,7 +58,7 @@
     // 4. Trái cây
     if (/(táo|cam|chuối|xoài|bưởi|nho|dưa hấu|ổi|lê|thanh long|bơ|dâu|mít|sầu riêng|mận|nhãn|chôm chôm|trái cây)/.test(raw)) return "Trái cây";
     // 5. Rau củ
-    if (/(rau|cải|muống|mồng tơi|cà chua|cà rốt|cà tím|khổ qua|mướp|bầu|bí|su hào|su su|củ cải|nấm|hành|tỏi|gừng|sả|ớt|xà lách|giá đỗ|ngò|hẹ|bắp cải|đậu cô ve|khoai|dưa leo)/.test(raw)) return "Rau củ";
+    if (/(rau|cải|muống|mồng tơi|cà chua|cà rốt|cà tím|khổ qua|mướp|bầu|bí|su hào|su su|củ cải|nấm|hành|tỏi|gừng|sả|ớt|xà lách|xà lợp|giá đỗ|ngò|hẹ|bắp cải|đậu cô ve|khoai|dưa leo)/.test(raw)) return "Rau củ";
     return "Trứng & Khác";
   }
 
@@ -105,7 +108,7 @@
     if (nuaMatch) {
       return { amount: 0.5, unit: "kg", rawMatch: nuaMatch[0] };
     }
-    const wMatch = raw.match(/(\d+(?:[.,]\d+)?)\s*(kg|ký|cân|g|gr|gram|lạng|bó|chục|trái|quả|củ|con|miếng|hộp|gói|ổ|chai)(?=\s|$|[,.;])/i);
+    const wMatch = raw.match(/(\d+(?:[.,]\d+)?)\s*(kg|ký|cân|g|gr|gram|lạng|bó|chục|trái|quả|củ|con|miếng|hộp|gói|cái|bông|bắp|đĩa|dĩa|mớ|ổ|chai)(?=\s|$|[,.;])/i);
     if (wMatch) {
       let amount = parseFloat(wMatch[1].replace(",", "."));
       let unit = wMatch[2].toLowerCase();
@@ -150,9 +153,20 @@
       (_, t, o, u) => `${digitWords[t.toLowerCase()] * 10 + digitWords[o.toLowerCase()]} ${u}`);
     s = s.replace(/\b(hai|ba|bốn|năm|sáu|bảy|tám|chín)\s*mươi\s*(nghìn|ngàn|k)\b/gi,
       (_, t, u) => `${digitWords[t.toLowerCase()] * 10} ${u}`);
-    // Số chữ trước đơn vị đi chợ: "hai bó", "một chục", "ba lạng"
-    s = s.replace(/\b(một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)\s*(kg|ký|cân|lạng|bó|chục|trái|quả|củ|con|miếng|hộp|gói|ổ|chai)(?=\s|$|[,.;])/gi,
+    // "hai chục" (không có chữ nghìn theo sau, không phải "chục trứng") -> "20 nghìn"
+    s = s.replace(/\b(một|hai|ba|bốn|năm|sáu|bảy|tám|chín)\s*chục(?!\s*(?:trứng|hột|quả|trái|cái|nghìn|ngàn|k))(?=\s|$|[,.;])/gi,
+      (_, d) => `${digitWords[d.toLowerCase()] * 10} nghìn`);
+    // Số chữ trước đơn vị đi chợ: "hai bó", "một cái", "một bông", "ba lạng"
+    s = s.replace(/\b(một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)\s*(kg|ký|cân|lạng|bó|chục|trái|quả|củ|con|miếng|hộp|gói|cái|bông|bắp|đĩa|dĩa|mớ|ổ|chai)(?=\s|$|[,.;])/gi,
       (_, d, u) => `${d.toLowerCase() === "mười" ? 10 : digitWords[d.toLowerCase()]} ${u}`);
+    // Xử lý "giá 200", "giá 15", "giá 12" (số trần < 1000 không kèm đơn vị tiền)
+    s = s.replace(/\bgiá\s+(\d{1,3})(?!\s*(?:k|nghìn|ngàn|triệu|tr|đ|đồng|kg|ký|g|lạng|bó|gói|cái|bông|chục|trái|quả|củ|con))\b/gi,
+      "giá $1 nghìn");
+    // Xử lý số trần cuối vế sau tên món (vd: "một ký thịt heo 95 và ...")
+    s = s.replace(/([a-zA-ZÀ-ỹ])\s+(\d{1,3})(?=\s*(?:$|[,.;]|và\b|với\b|bằng\b|rồi\b))/gi,
+      (_, ch, n) => `${ch} ${n} nghìn`);
+    // Tách vế khi ASR nghe nhầm "với"/"một" thành "bằng" trước đơn vị đi chợ
+    s = s.replace(/\s+bằng\s+(?=(?:\d+\s*)?(?:gói|bó|ký|kg|cái|bông|con|trái|quả|củ|lạng|hộp|mớ|bắp)\b)/gi, ", ");
     return s;
   }
 
@@ -164,7 +178,7 @@
 
     const original = String(transcript).trim();
     let working = normalizeSpokenVietnameseNumbers(original)
-      .replace(/[;!?]+/g, ",")
+      .replace(/[.!?;]+/g, ",")
       .replace(/\s+(?:và|với|thêm|cùng|rồi)\s+/gi, ", ")
       .replace(/(\d+(?:[.,]\d+)?\s*(?:k|nghìn|ngàn|triệu|tr|đồng|đ)\b)\s+(?=[a-zA-ZÀ-ỹ0-9])/gi, "$1, ")
       .replace(/,\s*,+/g, ",");
