@@ -1,4 +1,4 @@
-const CACHE_NAME = "bep-wiki-v2.12.0";
+const CACHE_NAME = "bep-wiki-v2.12.1";
 const IMAGE_CACHE = "bep-wiki-images-v1";
 const APP_SHELL = [
   "./",
@@ -40,10 +40,12 @@ self.addEventListener("install", (event) => {
   );
 });
 
+const KEEP_CACHES = new Set([CACHE_NAME, IMAGE_CACHE, "bep-wiki-tinyasr-v1"]);
+
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => !KEEP_CACHES.has(k)).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
