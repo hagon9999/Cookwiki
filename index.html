@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#D95D24" />
-  <meta name="app-version" content="2.5.0" />
+  <meta name="app-version" content="2.5.1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Bếp Wiki" />
@@ -203,15 +203,9 @@
             </div>
           </div>
         </details>
-        <div class="flex gap-2">
-          <button onclick="autoGenerateWeekPlan()" class="flex-1 bg-terracotta-600 text-white text-xs font-extrabold py-2.5 px-3 rounded-xl shadow-sm active:scale-[0.98] flex items-center justify-center gap-1.5">
-            <span>✨ Gợi ý cả tuần</span>
-          </button>
-          <button onclick="openQuickRescueToast()" class="bg-amber-500 text-white text-xs font-extrabold py-2.5 px-3 rounded-xl shadow-sm active:scale-[0.98] shrink-0">
-            🆘 Cứu bữa gấp
-          </button>
-        </div>
-        <div id="daily-tip-strip" class="hidden text-[11px] bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-2.5 py-1.5 leading-snug"></div>
+        <button onclick="autoGenerateWeekPlan()" class="w-full bg-terracotta-600 text-white text-xs font-extrabold py-2.5 px-3 rounded-xl shadow-sm active:scale-[0.98] flex items-center justify-center gap-1.5">
+          <span>✨ Gợi ý cả tuần theo cấu hình trên</span>
+        </button>
       </div>
 
       <div id="planner-budget-bar-wrap" class="hidden space-y-1 bg-white border border-cream-200 rounded-xl px-3 py-2">
@@ -318,6 +312,34 @@
     </header>
 
     <main class="p-4 space-y-4 flex-1">
+      <!-- Gom SOS Cứu bữa gấp vào tab AI Món mới -->
+      <section class="bg-white border border-amber-200 rounded-3xl p-4 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-cocoa-900 flex items-center gap-1.5">🆘 Cứu bữa gấp</h2>
+            <p id="ai-sos-meta" class="text-[11px] text-cocoa-400">Gợi ý món nấu nhanh ≤ 15–20 phút</p>
+          </div>
+          <button type="button" onclick="renderSosRescueCard(true)" class="bg-amber-500 hover:bg-amber-600 active:scale-95 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl shrink-0">
+            🔀 Đổi món
+          </button>
+        </div>
+        <div id="ai-sos-results" class="space-y-2"></div>
+      </section>
+
+      <!-- Mẹo đi chợ & nấu ăn gọn đẹp -->
+      <section class="bg-white border border-cream-200 rounded-3xl p-3.5 shadow-sm space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm">💡</span>
+            <span id="ai-tip-group-badge" class="text-[10px] font-extrabold uppercase bg-herb-50 text-herb-700 px-2 py-0.5 rounded-full">Mẹo bếp</span>
+          </div>
+          <button type="button" onclick="nextCookingTip()" class="text-[11px] font-bold text-terracotta-700 bg-terracotta-50 hover:bg-terracotta-100 px-2.5 py-1 rounded-lg active:scale-95">
+            Mẹo khác →
+          </button>
+        </div>
+        <div id="ai-tip-card-body"></div>
+      </section>
+
       <div class="bg-white border border-cream-200 rounded-3xl p-4 shadow-sm space-y-3.5">
         <div>
           <label class="text-xs font-bold text-cocoa-600 uppercase">Nguyên liệu đang có (cách nhau bởi dấu phẩy)</label>
@@ -703,7 +725,7 @@
   <script src="./health-meal-profile.js"></script>
   <script src="./voice-expense-tracker.js"></script>
   <script>
-    const APP_VERSION = "2.5.0";
+    const APP_VERSION = "2.5.1";
 
     const WIKI_DATA = {
       "thit-ba-chi": { name: "Thịt ba chỉ" },
@@ -1044,28 +1066,80 @@
     }
 
     function initV250Helpers() {
-      try {
-        const tipEl = document.getElementById("daily-tip-strip");
-        if (tipEl && window.QuickRescueAndTips?.getDailyTip) {
-          const tip = window.QuickRescueAndTips.getDailyTip();
-          if (tip && tip.text) {
-            tipEl.textContent = `💡 Mẹo hôm nay (${tip.group || "Bếp"}): ${tip.text}`;
-            tipEl.classList.remove("hidden");
-          }
-        }
-      } catch (e) {}
+      if (window.QuickRescueAndTips?.getDailyTip) {
+        renderCookingTipCard(window.QuickRescueAndTips.getDailyTip());
+      }
+      renderSosRescueCard(false);
       renderExpenseAlphaBox();
     }
 
-    function openQuickRescueToast() {
-      if (!window.QuickRescueAndTips?.rescueQuickMeal) return showToast("Chưa tải mô-đun cứu bữa gấp");
-      const res = window.QuickRescueAndTips.rescueQuickMeal(window.ALL_RECIPES || [], { maxMinutes: 20, limit: 3 });
-      const names = (res?.dishes || res?.combos || []).slice(0, 3).map(d => d.title || d.name).filter(Boolean);
-      if (names.length) {
-        showToast("🆘 Nấu nhanh ≤20p: " + names.join(" • "));
-      } else {
-        showToast("🆘 Gợi ý: Trứng chiên hành + Canh rau cải nhanh 10 phút");
+    let _currentTipIndex = -1;
+    function renderCookingTipCard(tipObj) {
+      const box = document.getElementById("ai-tip-card-body");
+      const badge = document.getElementById("ai-tip-group-badge");
+      if (!box || !tipObj) return;
+      if (badge) badge.textContent = tipObj.group || "Mẹo bếp";
+      const safeTitle = String(tipObj.title || "Mẹo hay nhà bếp").replace(/</g, "&lt;");
+      const safeText = String(tipObj.text || "").replace(/</g, "&lt;");
+      box.innerHTML = `<div class="font-bold text-cocoa-900 text-xs">${safeTitle}</div><p class="text-[11px] text-cocoa-600 leading-relaxed mt-0.5">${safeText}</p>`;
+    }
+
+    function nextCookingTip() {
+      const list = window.QuickRescueAndTips?.MARKET_AND_COOK_TIPS || [];
+      if (!list.length) return;
+      let nextIdx = Math.floor(Math.random() * list.length);
+      if (list.length > 1 && nextIdx === _currentTipIndex) {
+        nextIdx = (nextIdx + 1) % list.length;
       }
+      _currentTipIndex = nextIdx;
+      renderCookingTipCard(list[nextIdx]);
+    }
+
+    function renderSosRescueCard(isShuffle) {
+      const wrap = document.getElementById("ai-sos-results");
+      const meta = document.getElementById("ai-sos-meta");
+      if (!wrap) return;
+      const pool = (typeof RECIPES !== "undefined" && Array.isArray(RECIPES) && RECIPES.length)
+        ? RECIPES
+        : (Array.isArray(window.REGIONAL_RECIPES) ? window.REGIONAL_RECIPES : []);
+      if (!window.QuickRescueAndTips?.rescueQuickMeal || !pool.length) {
+        wrap.innerHTML = `<div class="text-xs text-cocoa-400">Đang tải danh sách món ăn...</div>`;
+        return;
+      }
+      const activeAllergenKeywords = [];
+      if (typeof selectedAllergens !== "undefined" && typeof ALLERGENS !== "undefined") {
+        selectedAllergens.forEach(id => {
+          const alg = ALLERGENS.find(a => a.id === id);
+          if (alg && Array.isArray(alg.keywords)) activeAllergenKeywords.push(...alg.keywords);
+        });
+      }
+      const res = window.QuickRescueAndTips.rescueQuickMeal(pool, {
+        maxMinutes: 15,
+        allergens: activeAllergenKeywords,
+        rng: Math.random
+      });
+      const usedMin = res?.maxMinutesUsed || 20;
+      if (meta) {
+        meta.textContent = `Gợi ý nấu nhanh ≤ ${usedMin} phút • Lọc từ ${pool.length} món`;
+      }
+      const chips = [];
+      (res?.combos || []).slice(0, 1).forEach(combo => {
+        const dishes = (combo.dishes || []).filter(Boolean);
+        if (!dishes.length) return;
+        const buttons = dishes.map(d =>
+          `<button type="button" onclick="openRecipe('${String(d.id || "").replace(/'/g, "\\'")}')" class="inline-flex items-center gap-1 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-cocoa-900 font-bold text-xs px-2.5 py-1.5 rounded-xl active:scale-95"><span>${d.emoji || "🍲"}</span><span class="truncate max-w-[140px]">${String(d.title || "").replace(/</g, "&lt;")}</span></button>`
+        ).join(`<span class="text-amber-500 font-bold text-xs">+</span>`);
+        chips.push(`<div class="bg-cream-50 border border-amber-200 rounded-2xl p-2.5 space-y-1.5"><div class="flex items-center justify-between text-[11px] font-bold text-amber-800"><span>${String(combo.label || "Combo nhanh")}</span><span>⏱ ~${combo.totalMinutes || usedMin} phút</span></div><div class="flex flex-wrap items-center gap-1.5">${buttons}</div></div>`);
+      });
+      const singles = (res?.singles || []).slice(0, 4);
+      if (singles.length) {
+        const singleBtns = singles.map(d =>
+          `<button type="button" onclick="openRecipe('${String(d.id || "").replace(/'/g, "\\'")}')" class="w-full text-left bg-cream-50 hover:bg-terracotta-50 border border-cream-200 rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 active:scale-[0.99]"><span class="flex items-center gap-1.5 min-w-0"><span>${d.emoji || "🍽️"}</span><span class="text-xs font-bold text-cocoa-900 truncate">${String(d.title || "").replace(/</g, "&lt;")}</span></span><span class="text-[10px] font-bold text-terracotta-700 shrink-0">${d.cookTime || usedMin}p</span></button>`
+        ).join("");
+        chips.push(`<div class="grid grid-cols-1 gap-1.5">${singleBtns}</div>`);
+      }
+      wrap.innerHTML = chips.join("") || `<div class="text-xs text-cocoa-400">Chưa tìm thấy món phù hợp, hãy thử đổi gợi ý hoặc bỏ bớt bộ lọc dị ứng.</div>`;
+      if (isShuffle) showToast("🔀 Đã đổi gợi ý món nhanh khác!");
     }
 
     function startFridgeVoiceQuick() {

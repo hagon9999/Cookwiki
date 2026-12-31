@@ -1,5 +1,5 @@
 {
-  "version": "2.5.0",
+  "version": "2.5.1",
   "releasedAt": "2026-12-31",
-  "notes": "Thêm 24 món thường ngày (batch-12), bộ xáo thực đơn tuần thông minh, trợ lý đi chợ & tủ lạnh bằng giọng nói, nút Cứu bữa gấp + 210 mẹo nấu ăn, hồ sơ thực đơn lành mạnh, và Alpha Ghi chú tiền đi chợ bằng giọng nói"
+  "notes": "Sửa lỗi SOS Cứu bữa gấp luôn ra 1 món (đọc đúng danh sách RECIPES thật, bấm mở công thức trực tiếp), gom SOS và thẻ Mẹo nấu ăn gọn đẹp sang tab AI Món mới, dọn sạch header tab Thực đơn"
 }
