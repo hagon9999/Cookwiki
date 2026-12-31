@@ -123,6 +123,39 @@
     return null;
   }
 
+  function normalizeSpokenVietnameseNumbers(input) {
+    let s = String(input || "");
+    const digitWords = {
+      "không": 0, "một": 1, "mốt": 1, "hai": 2, "ba": 3, "bốn": 4, "tư": 4,
+      "năm": 5, "lăm": 5, "sáu": 6, "bảy": 7, "tám": 8, "chín": 9
+    };
+    // "nửa ký" / "nữa ký"
+    s = s.replace(/\bn[ửữ]a\s*(ký|kg|cân)\b/gi, "0.5 kg");
+    // "một ký rưỡi" -> "1.5 kg"
+    s = s.replace(/\b(một|hai|ba|bốn|năm)\s*(ký|kg|cân)\s*rưỡi\b/gi, (_, d) => `${digitWords[d.toLowerCase()] + 0.5} kg`);
+    // "một trăm rưỡi" -> "150 nghìn"
+    s = s.replace(/\b(một|hai|ba|bốn|năm)\s*trăm\s*rưỡi\b/gi, (_, d) => `${digitWords[d.toLowerCase()] * 100 + 50} nghìn`);
+    // "một trăm hai (mươi)" -> "120 nghìn"
+    s = s.replace(/\b(một|hai|ba|bốn|năm)\s*trăm\s*(một|hai|ba|bốn|tư|năm|lăm|sáu|bảy|tám|chín)(?:\s*mươi)?(?=\s*(?:nghìn|ngàn|k|,|$))/gi,
+      (_, h, t) => `${digitWords[h.toLowerCase()] * 100 + digitWords[t.toLowerCase()] * 10} nghìn`);
+    // "hai chục nghìn" -> "20 nghìn"
+    s = s.replace(/\b(một|hai|ba|bốn|năm|sáu|bảy|tám|chín)\s*chục\s*(nghìn|ngàn|k)\b/gi,
+      (_, d, u) => `${digitWords[d.toLowerCase()] * 10} ${u}`);
+    // "mười lăm nghìn" -> "15 nghìn"
+    s = s.replace(/\bmười\s*(một|hai|ba|bốn|tư|lăm|năm|sáu|bảy|tám|chín)\s*(nghìn|ngàn|k)\b/gi,
+      (_, o, u) => `${10 + digitWords[o.toLowerCase()]} ${u}`);
+    s = s.replace(/\bmười\s*(nghìn|ngàn|k)\b/gi, (_, u) => `10 ${u}`);
+    // "sáu (mươi) lăm nghìn" / "hai mươi nghìn" -> "65 nghìn" / "20 nghìn"
+    s = s.replace(/\b(hai|ba|bốn|năm|sáu|bảy|tám|chín)\s*(?:mươi\s*)?(mốt|một|hai|ba|bốn|tư|lăm|năm|sáu|bảy|tám|chín)\s*(nghìn|ngàn|k)\b/gi,
+      (_, t, o, u) => `${digitWords[t.toLowerCase()] * 10 + digitWords[o.toLowerCase()]} ${u}`);
+    s = s.replace(/\b(hai|ba|bốn|năm|sáu|bảy|tám|chín)\s*mươi\s*(nghìn|ngàn|k)\b/gi,
+      (_, t, u) => `${digitWords[t.toLowerCase()] * 10} ${u}`);
+    // Số chữ trước đơn vị đi chợ: "hai bó", "một chục", "ba lạng"
+    s = s.replace(/\b(một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)\s*(kg|ký|cân|lạng|bó|chục|trái|quả|củ|con|miếng|hộp|gói|ổ|chai)(?=\s|$|[,.;])/gi,
+      (_, d, u) => `${d.toLowerCase() === "mười" ? 10 : digitWords[d.toLowerCase()]} ${u}`);
+    return s;
+  }
+
   function parseExpenseTranscript(transcript, dateStr) {
     const date = dateStr || new Date().toISOString().slice(0, 10);
     if (!transcript) {
@@ -130,7 +163,7 @@
     }
 
     const original = String(transcript).trim();
-    let working = original
+    let working = normalizeSpokenVietnameseNumbers(original)
       .replace(/[;!?]+/g, ",")
       .replace(/\s+(?:và|với|thêm|cùng|rồi)\s+/gi, ", ")
       .replace(/(\d+(?:[.,]\d+)?\s*(?:k|nghìn|ngàn|triệu|tr|đồng|đ)\b)\s+(?=[a-zA-ZÀ-ỹ0-9])/gi, "$1, ")

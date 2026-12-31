@@ -1,4 +1,4 @@
-const CACHE_NAME = "bep-wiki-v2.8.0";
+const CACHE_NAME = "bep-wiki-v2.10.0";
 const IMAGE_CACHE = "bep-wiki-images-v1";
 const APP_SHELL = [
   "./",
@@ -24,6 +24,9 @@ const APP_SHELL = [
   "./data-tips-bank.js",
   "./health-meal-profile.js",
   "./voice-expense-tracker.js",
+  "./tinyasr-voice-adapter.js",
+  "./tinyasr-worker.js",
+  "./tinyasr/tinyasr-relaxed.wasm",
   "./manifest.json",
   "./icon.svg",
   "./icon-180.png",

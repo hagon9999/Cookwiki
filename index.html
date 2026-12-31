@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#D95D24" />
-  <meta name="app-version" content="2.8.0" />
+  <meta name="app-version" content="2.10.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Bếp Wiki" />
@@ -254,8 +254,8 @@
             <p class="text-[11px] font-medium text-cocoa-400">Thử nghiệm • Chưa sẵn sàng dùng chính thức</p>
           </div>
         </div>
-        <button type="button" onclick="clearExpenseLog()" class="text-[11px] font-bold text-red-600 bg-white border border-cream-300 px-2.5 py-1.5 rounded-xl shadow-sm active:scale-95 shrink-0">
-          Xóa hết
+        <button type="button" onclick="clearExpenseInputOnly()" class="text-[11px] font-bold text-cocoa-700 bg-white border border-cream-300 px-2.5 py-1.5 rounded-xl shadow-sm active:scale-95 shrink-0">
+          Xóa khung
         </button>
       </div>
     </header>
@@ -280,37 +280,76 @@
             💾 Lưu
           </button>
         </div>
+        <div class="bg-cream-50 border border-cream-200 rounded-2xl px-3 py-2.5 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold text-cocoa-800">🎙️ TinyASR offline tiếng Việt (~37 MB)</div>
+              <div id="tinyasr-status" class="text-[10px] text-cocoa-500 leading-snug">Đang kiểm tra bộ nhớ máy...</div>
+            </div>
+            <button type="button" onclick="window.TinyASRAdapter?.openOfficialDemo?.()" class="text-[10px] font-extrabold text-terracotta-700 bg-white border border-terracotta-200 px-2.5 py-1.5 rounded-xl shadow-sm active:scale-95 shrink-0">
+              Mở web ↗
+            </button>
+          </div>
+          <div id="tinyasr-progress-wrap" class="hidden h-2 bg-cream-200 rounded-full overflow-hidden">
+            <div id="tinyasr-progress-bar" class="h-full bg-herb-600 transition-all duration-150" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-tinyasr-record" onclick="toggleTinyASRRecord()" class="hidden flex-1 bg-terracotta-600 hover:bg-terracotta-700 disabled:opacity-60 text-white text-[11px] font-extrabold py-2 px-3 rounded-xl shadow-sm active:scale-[0.98]">
+              🎙️ Ghi âm offline (TinyASR)
+            </button>
+            <button type="button" id="btn-tinyasr-install" onclick="installTinyASRModel()" class="flex-1 bg-herb-600 hover:bg-herb-700 disabled:opacity-60 text-white text-[11px] font-extrabold py-2 px-3 rounded-xl shadow-sm active:scale-[0.98]">
+              ⬇️ Tải & cài xuống máy (~37 MB)
+            </button>
+            <button type="button" id="btn-tinyasr-remove" onclick="removeTinyASRModel()" class="hidden bg-white border border-red-200 text-red-600 text-[11px] font-bold py-2 px-2.5 rounded-xl active:scale-95 shrink-0">
+              Xóa
+            </button>
+          </div>
+        </div>
       </section>
 
       <!-- Nhật ký nguyên văn đã lưu (Raw History Log) -->
       <section class="bg-white border border-cream-200 rounded-3xl p-4 shadow-sm space-y-2.5">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-cocoa-600">📜 Nhật ký đã lưu</span>
-          <span id="expense-raw-count" class="text-[10px] font-bold bg-cream-100 text-cocoa-600 px-2 py-0.5 rounded-full">0 bản ghi</span>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-cocoa-600">📜 Nhật ký đã lưu</span>
+            <span id="expense-raw-count" class="text-[10px] font-bold bg-cream-100 text-cocoa-600 px-2 py-0.5 rounded-full">0 bản ghi</span>
+          </div>
+          <button type="button" onclick="clearExpenseLog()" class="text-[10px] font-bold text-red-600 hover:underline">
+            Xóa toàn bộ
+          </button>
         </div>
         <div id="expense-raw-log-box" class="space-y-2 max-h-60 overflow-y-auto"></div>
       </section>
 
-      <!-- Phân tích nâng cao bằng model nhỏ on-device (Tùy chọn tải về) -->
+      <!-- Phân tích nhật ký (Gemini API Key nhẹ 0 MB + Offline dự phòng) -->
       <section class="bg-white border border-amber-200 rounded-3xl p-4 shadow-sm space-y-2.5">
         <div>
-          <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">🧠 Phân tích nâng cao (Advanced)</h2>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">✨ Phân tích nhật ký</h2>
           <p class="text-[11px] text-cocoa-500 mt-1 leading-snug">
-            Tải model trích xuất nhỏ chạy trực tiếp trên trình duyệt (<b>Qwen2.5-0.5B-Instruct q4</b>, lưu cache sau lần tải đầu) để tự động trích món, nhóm & giá từ các bản ghi thô.
+            Dùng chung <b>Gemini API Key</b> với tab AI (0 MB tải về máy, không treo trang) hoặc tách nhanh offline tức thì.
           </p>
         </div>
+        <div class="flex gap-1.5">
+          <input id="expense-gemini-key" type="password" placeholder="Dán Gemini API Key (chỉ lưu trên máy bạn)"
+            class="flex-1 bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-2 text-xs text-cocoa-900 focus:outline-none"
+            onchange="saveExpenseGeminiKey()" />
+          <button type="button" onclick="saveExpenseGeminiKey()" class="bg-cream-100 border border-cream-300 text-cocoa-900 text-xs font-bold px-2.5 py-2 rounded-xl shrink-0">Lưu key</button>
+        </div>
         <div class="grid grid-cols-1 gap-2">
-          <button type="button" id="btn-expense-model" onclick="downloadAndAnalyzeWithSmallModel()" class="w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-white text-xs font-extrabold py-2.5 px-3 rounded-2xl shadow-sm active:scale-[0.98]">
-            ⬇️ Tải model & Phân tích log
+          <button type="button" id="btn-expense-gemini" onclick="analyzeRawLogsWithGeminiKey()" class="w-full bg-terracotta-600 hover:bg-terracotta-700 disabled:opacity-60 text-white text-xs font-extrabold py-2.5 px-3 rounded-2xl shadow-sm active:scale-[0.98]">
+            ✨ Phân tích bằng Gemini API Key
           </button>
-          <button type="button" onclick="analyzeRawLogsOffline()" class="w-full bg-cream-100 hover:bg-cream-200 border border-cream-300 text-cocoa-900 text-xs font-bold py-2 px-3 rounded-2xl active:scale-[0.98]">
-            ⚡ Tách nhanh (offline, không cần tải model)
+          <button type="button" onclick="analyzeRawLogsOffline()" class="w-full bg-herb-600 hover:bg-herb-700 text-white text-xs font-bold py-2 px-3 rounded-2xl active:scale-[0.98]">
+            ⚡ Phân tích nhật ký (offline VN cải tiến, 0 MB)
           </button>
         </div>
         <div id="expense-model-progress-wrap" class="hidden h-2 bg-cream-200 rounded-full overflow-hidden">
-          <div id="expense-model-progress-bar" class="h-full bg-amber-500 transition-all duration-200" style="width: 0%"></div>
+          <div id="expense-model-progress-bar" class="h-full bg-terracotta-500 transition-all duration-200" style="width: 0%"></div>
         </div>
-        <div id="expense-model-status" class="text-[11px] font-semibold text-cocoa-400">Chưa tải model. Ứng dụng không tự động tải khi mở trang.</div>
+        <div class="flex items-center justify-between gap-2">
+          <div id="expense-model-status" class="text-[11px] font-semibold text-cocoa-400">Key chỉ lưu cục bộ trên thiết bị của bạn.</div>
+          <button type="button" onclick="clearDownloadedModelCache()" class="text-[10px] font-bold text-red-500 hover:underline shrink-0">Xóa cache cũ</button>
+        </div>
       </section>
 
       <!-- Thống kê nhanh -->
@@ -788,8 +827,9 @@
   <script src="./data-tips-bank.js"></script>
   <script src="./health-meal-profile.js"></script>
   <script src="./voice-expense-tracker.js"></script>
+  <script src="./tinyasr-voice-adapter.js"></script>
   <script>
-    const APP_VERSION = "2.8.0";
+    const APP_VERSION = "2.10.0";
 
     const WIKI_DATA = {
       "thit-ba-chi": { name: "Thịt ba chỉ" },
@@ -1111,6 +1151,7 @@
       rebuildRecipeList();
       const savedKey = localStorage.getItem("bep_wiki_gemini_key") || "";
       if (document.getElementById("ai-api-key")) document.getElementById("ai-api-key").value = savedKey;
+      if (document.getElementById("expense-gemini-key")) document.getElementById("expense-gemini-key").value = savedKey;
       syncPlannerPrefsUI();
       document.getElementById("app-version-badge").textContent = `v${APP_VERSION}`;
       document.getElementById("settings-version-label").textContent = `Phiên bản v${APP_VERSION} • Lưu cục bộ trên thiết bị`;
@@ -1133,6 +1174,125 @@
       nextCookingTip();
       renderSosRescueCard(false);
       renderExpenseAlphaBox();
+      probeTinyASRStatus();
+    }
+
+    async function probeTinyASRStatus() {
+      const el = document.getElementById("tinyasr-status");
+      const btnRec = document.getElementById("btn-tinyasr-record");
+      const btnInstall = document.getElementById("btn-tinyasr-install");
+      const btnRemove = document.getElementById("btn-tinyasr-remove");
+      if (!el || !window.TinyASRAdapter?.probeLocalFiles) return;
+      const res = await window.TinyASRAdapter.probeLocalFiles();
+      if (res.ready) {
+        el.innerHTML = `<span class="text-herb-700 font-bold">Sẵn sàng offline!</span> Chạy trên Web Worker nên không treo trang.`;
+        if (btnRec) btnRec.classList.remove("hidden");
+        if (btnInstall) btnInstall.classList.add("hidden");
+        if (btnRemove) btnRemove.classList.toggle("hidden", !res.cachedModel);
+      } else if (res.wasmFound) {
+        el.innerHTML = `Đã có sẵn engine WASM. Nhấn nút dưới để tải gói tiếng Việt (~37 MB: <code>vi.tzf.gz</code> + <code>silero_vad.onnx.gz</code>).`;
+        if (btnRec) btnRec.classList.add("hidden");
+        if (btnInstall) {
+          btnInstall.classList.remove("hidden");
+          btnInstall.textContent = "⬇️ Tải gói tiếng Việt (~37 MB)";
+        }
+        if (btnRemove) btnRemove.classList.toggle("hidden", !res.cachedModel);
+      } else if (res.cachedModel) {
+        el.innerHTML = `<span class="text-herb-700 font-bold">Đã tải model vào máy.</span> Chưa thấy file WASM cục bộ nên tạm dùng micro máy hoặc <b>Mở web ↗</b>.`;
+        if (btnRec) btnRec.classList.add("hidden");
+        if (btnInstall) {
+          btnInstall.classList.remove("hidden");
+          btnInstall.textContent = "⬇️ Tải lại gói (~37 MB)";
+        }
+        if (btnRemove) btnRemove.classList.remove("hidden");
+      } else {
+        el.innerHTML = `Chưa tải gói TinyASR. Nhấn nút dưới để tải ~37 MB về máy (hoặc bấm <b>Mở web ↗</b>).`;
+        if (btnRec) btnRec.classList.add("hidden");
+        if (btnInstall) {
+          btnInstall.classList.remove("hidden");
+          btnInstall.textContent = "⬇️ Tải & cài xuống máy (~37 MB)";
+        }
+        if (btnRemove) btnRemove.classList.add("hidden");
+      }
+    }
+
+    async function toggleTinyASRRecord() {
+      const el = document.getElementById("tinyasr-status");
+      const btnRec = document.getElementById("btn-tinyasr-record");
+      const ta = document.getElementById("expense-voice-input");
+      if (!window.TinyASRAdapter) return;
+      try {
+        if (!window.TinyASRAdapter.isRecording()) {
+          await window.TinyASRAdapter.startRecording();
+          if (btnRec) {
+            btnRec.textContent = "⏹️ Dừng & chép lời";
+            btnRec.classList.replace("bg-terracotta-600", "bg-red-600");
+          }
+          if (el) el.textContent = "Đang ghi âm... Nói xong bấm Dừng & chép lời.";
+        } else {
+          if (btnRec) {
+            btnRec.disabled = true;
+            btnRec.textContent = "⏳ Đang chép lời...";
+            btnRec.classList.replace("bg-red-600", "bg-terracotta-600");
+          }
+          const text = await window.TinyASRAdapter.stopAndTranscribe((statusMsg) => {
+            if (el) el.textContent = statusMsg;
+          });
+          if (text && ta) {
+            ta.value = ta.value.trim() ? `${ta.value.trim()}\n${text}` : text;
+            if (el) el.innerHTML = `<span class="text-herb-700 font-bold">Đã chép lời xong!</span> Kiểm tra lại rồi bấm Lưu.`;
+          } else if (el) {
+            el.textContent = "Chưa nghe rõ giọng nói, bạn thử nói lại gần micro hơn nhé.";
+          }
+          if (btnRec) {
+            btnRec.disabled = false;
+            btnRec.textContent = "🎙️ Ghi âm offline (TinyASR)";
+          }
+        }
+      } catch (err) {
+        if (el) el.textContent = `Lỗi TinyASR: ${err?.message || err}`;
+        if (btnRec) {
+          btnRec.disabled = false;
+          btnRec.textContent = "🎙️ Ghi âm offline (TinyASR)";
+          btnRec.classList.replace("bg-red-600", "bg-terracotta-600");
+        }
+      }
+    }
+
+    async function installTinyASRModel() {
+      const el = document.getElementById("tinyasr-status");
+      const btn = document.getElementById("btn-tinyasr-install");
+      const wrap = document.getElementById("tinyasr-progress-wrap");
+      const bar = document.getElementById("tinyasr-progress-bar");
+      if (!window.TinyASRAdapter?.downloadModelWithProgress) return;
+      try {
+        if (btn) btn.disabled = true;
+        if (wrap) wrap.classList.remove("hidden");
+        if (bar) bar.style.width = "2%";
+        if (el) el.textContent = "Đang kết nối tải model TinyASR tiếng Việt...";
+        const result = await window.TinyASRAdapter.downloadModelWithProgress(({ received, total, pct }) => {
+          const mbGot = (received / (1024 * 1024)).toFixed(1);
+          const mbAll = (total / (1024 * 1024)).toFixed(1);
+          if (bar) bar.style.width = `${pct}%`;
+          if (el) el.textContent = `Đang tải: ${pct}% (${mbGot} / ${mbAll} MB)...`;
+        });
+        const finalMb = (result.sizeBytes / (1024 * 1024)).toFixed(1);
+        if (el) el.innerHTML = `<span class="text-herb-700 font-bold">Đã tải xong ${finalMb} MB</span> vào bộ nhớ máy.`;
+        await probeTinyASRStatus();
+      } catch (err) {
+        if (el) el.textContent = `Không tải được tự động (${err?.message || "lỗi mạng/CORS"}). Hãy thử lại hoặc bấm Mở web ↗.`;
+      } finally {
+        if (btn) btn.disabled = false;
+        if (wrap) setTimeout(() => wrap.classList.add("hidden"), 1200);
+      }
+    }
+
+    async function removeTinyASRModel() {
+      if (!window.confirm("Xóa gói TinyASR (~35 MB) khỏi bộ nhớ máy?")) return;
+      const ok = await window.TinyASRAdapter?.removeCachedModel?.();
+      const el = document.getElementById("tinyasr-status");
+      if (el) el.textContent = ok ? "Đã xóa gói TinyASR khỏi máy." : "Không có dữ liệu nào để xóa.";
+      await probeTinyASRStatus();
     }
 
     let _currentTipIndex = -1;
@@ -1459,12 +1619,58 @@
       renderExpenseAlphaBox();
     }
 
+    function clearExpenseInputOnly() {
+      if (_expenseListening) stopExpenseVoiceQuick();
+      const inp = document.getElementById("expense-voice-input");
+      if (inp) {
+        inp.value = "";
+        inp.focus();
+      }
+      setExpenseVoiceStatus("Đã xóa nội dung trong khung nhập (nhật ký đã lưu vẫn giữ nguyên).");
+    }
+
     function clearExpenseLog() {
+      const ok = window.confirm("Bạn chắc chắn muốn xóa toàn bộ nhật ký & thống kê tiền chợ? Thao tác này không thể hoàn tác.");
+      if (!ok) return;
       localStorage.setItem("bep_wiki_expense_log", "[]");
       saveRawExpenseLogs([]);
       renderExpenseAlphaBox();
       setExpenseVoiceStatus("Đã xóa toàn bộ nhật ký & thống kê tiền chợ.");
-      showToast("Đã xóa nhật ký tiền chợ");
+      showToast("Đã xóa toàn bộ nhật ký tiền chợ");
+    }
+
+    async function clearDownloadedModelCache() {
+      try {
+        let removedCaches = 0;
+        if (window.caches && caches.keys) {
+          const keys = await caches.keys();
+          for (const k of keys) {
+            if (/transformers|huggingface|onnx|qwen|xenova/i.test(k)) {
+              const deleted = await caches.delete(k);
+              if (deleted) removedCaches++;
+            }
+          }
+        }
+        if (window.indexedDB && indexedDB.databases) {
+          const dbs = await indexedDB.databases();
+          for (const db of (dbs || [])) {
+            if (db && db.name && /transformers|huggingface|onnx|qwen|xenova/i.test(db.name)) {
+              indexedDB.deleteDatabase(db.name);
+              removedCaches++;
+            }
+          }
+        }
+        _expenseExtractorPipeline = null;
+        if (removedCaches > 0) {
+          setModelStatus(`✅ Đã xóa ${removedCaches} kho cache model khỏi máy. Nếu vẫn còn dung lượng, vào Cài đặt trình duyệt → Dữ liệu trang web → Xóa cho trang này.`);
+          showToast("✅ Đã xóa cache model");
+        } else {
+          setModelStatus("Không tìm thấy cache model AI riêng. Bạn có thể kiểm tra trong Cài đặt trình duyệt → Quyền riêng tư → Dữ liệu trang web.");
+          showToast("Không còn cache model để xóa");
+        }
+      } catch (e) {
+        setModelStatus("Không tự xóa được toàn bộ cache. Vào Cài đặt trình duyệt → Dữ liệu trang web → Xóa cho hagon9999.github.io.", -1, true);
+      }
     }
 
     function setModelStatus(msg, pct, isError) {
@@ -1513,80 +1719,94 @@
       renderExpenseAlphaBox();
     }
 
-    async function downloadAndAnalyzeWithSmallModel() {
+    async function analyzeRawLogsWithGeminiKey() {
       const rawLogs = loadRawExpenseLogs();
-      if (!rawLogs.length) return showToast("Hãy lưu ít nhất 1 nhật ký trước khi tải model");
+      if (!rawLogs.length) return showToast("Hãy lưu ít nhất 1 nhật ký trước khi phân tích");
+      const apiKey = (localStorage.getItem("bep_wiki_gemini_key") || "").trim();
+      if (!apiKey) {
+        const keyInput = document.getElementById("expense-gemini-key");
+        if (keyInput) keyInput.focus();
+        setModelStatus("Chưa có Gemini API Key. Dán key vào ô phía trên rồi bấm Phân tích bằng Gemini.", -1, true);
+        return showToast("Hãy nhập Gemini API Key trước");
+      }
       if (_expenseModelLoading) return;
       _expenseModelLoading = true;
-      const btn = document.getElementById("btn-expense-model");
+      const btn = document.getElementById("btn-expense-gemini");
       if (btn) btn.disabled = true;
 
       try {
-        if (!_expenseExtractorPipeline) {
-          setModelStatus("Đang tải thư viện Transformers.js...", 5);
-          const tfMod = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.1.2");
-          const { pipeline, env } = tfMod;
-          env.allowLocalModels = false;
-          setModelStatus("Đang tải model trích xuất nhỏ (Qwen2.5-0.5B-Instruct q4, lưu cache trình duyệt)...", 12);
-          _expenseExtractorPipeline = await pipeline(
-            "text-generation",
-            "onnx-community/Qwen2.5-0.5B-Instruct",
-            {
-              dtype: "q4",
-              progress_callback: (info) => {
-                if (info && typeof info.progress === "number") {
-                  const label = info.file ? ` (${info.file})` : "";
-                  setModelStatus(`Đang tải model${label}... ${Math.round(info.progress)}%`, 12 + info.progress * 0.78);
-                }
-              }
-            }
-          );
-        }
-
         const pending = rawLogs.filter(x => !x.analyzed);
         const targets = pending.length ? pending : rawLogs;
         const existing = pending.length ? getCleanExpenseLog() : [];
-        const extracted = [];
 
-        for (let i = 0; i < targets.length; i++) {
-          const entry = targets[i];
-          setModelStatus(`Đang phân tích nhật ký ${i + 1}/${targets.length}...`, 90 + (i / targets.length) * 10);
-          const prompt = [
-            {
-              role: "system",
-              content: "Extract Vietnamese grocery expense items as a JSON array ONLY. Each item: {\"name\":string,\"category\":\"Thịt\"|\"Cá & Hải sản\"|\"Rau củ\"|\"Trái cây\"|\"Trứng & Khác\"|\"Gia vị & Khô\",\"price\":number}. Convert 'k'/'nghìn' to VND (65k=65000). Return [] if none."
-            },
-            { role: "user", content: entry.text }
-          ];
-          const out = await _expenseExtractorPipeline(prompt, { max_new_tokens: 256, do_sample: false });
-          const rawReply = String(out?.[0]?.generated_text?.at?.(-1)?.content || out?.[0]?.generated_text || "");
-          const match = rawReply.match(/\[[\s\S]*\]/);
-          let items = [];
-          if (match) {
-            try {
-              const arr = JSON.parse(match[0]);
-              if (Array.isArray(arr)) {
-                items = arr
-                  .filter(x => x && x.name && Number(x.price) > 0)
-                  .map(x => ({
-                    date: entry.date,
-                    name: String(x.name).trim(),
-                    category: String(x.category || (window.VoiceExpenseTracker?.categorizeItem?.(x.name) || "Trứng & Khác")),
-                    price: Math.round(Number(x.price)),
-                    sourceLogId: entry.id
-                  }));
-              }
-            } catch (e) {}
-          }
-          if (!items.length && window.VoiceExpenseTracker?.parseExpenseTranscript) {
-            const fallback = window.VoiceExpenseTracker.parseExpenseTranscript(entry.text, entry.date);
-            items = (fallback?.items || []).map(it => Object.assign({}, it, { sourceLogId: entry.id }));
-          }
-          items.forEach(it => extracted.push(it));
-          entry.analyzed = items.length > 0;
-          entry.parsedCount = items.length;
-          entry.analyzer = "qwen2.5-0.5b";
+        setModelStatus(`Đang phân tích ${targets.length} nhật ký bằng Gemini (0 MB tải máy)...`, 40);
+        const batchPayload = targets.map((entry, idx) => ({
+          logIndex: idx,
+          date: entry.date,
+          text: entry.text
+        }));
+        const promptText = [
+          "Bạn là bộ trích xuất chi tiêu đi chợ tiếng Việt. Chỉ trả về DUY NHẤT một mảng JSON hợp lệ (không giải thích, không markdown).",
+          "Mỗi phần tử có dạng: {\"logIndex\": số nguyên, \"name\": \"tên món gọn\", \"category\": \"Thịt\"|\"Cá & Hải sản\"|\"Rau củ\"|\"Trái cây\"|\"Trứng & Khác\"|\"Gia vị & Khô\", \"price\": số nguyên VNĐ, \"qty\": số hoặc null, \"unit\": \"kg\"|\"g\"|\"bó\"|\"chục\"|\"quả\"|\"con\"|null}.",
+          "Quy đổi tiền nói/viết tắt sang VNĐ (65k=65000, 20 nghìn=20000, sáu lăm nghìn=65000, nửa ký=0.5 kg, 1 lạng=100 g).",
+          "Dữ liệu nhật ký:",
+          JSON.stringify(batchPayload)
+        ].join("\n");
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }],
+            generationConfig: { temperature: 0, maxOutputTokens: 1024 }
+          })
+        });
+
+        if (!res.ok) {
+          throw new Error(`Lỗi API (${res.status}). Kiểm tra lại Gemini API Key hoặc hạn mức.`);
         }
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const match = rawText.match(/\[[\s\S]*\]/);
+        if (!match) throw new Error("Gemini không trả về JSON hợp lệ.");
+        const arr = JSON.parse(match[0]);
+        if (!Array.isArray(arr)) throw new Error("Dữ liệu trả về không phải danh sách.");
+
+        const counts = new Array(targets.length).fill(0);
+        const extracted = [];
+        arr.forEach(x => {
+          if (!x || !x.name || !(Number(x.price) > 0)) return;
+          const idx = Math.max(0, Math.min(targets.length - 1, Number(x.logIndex) || 0));
+          const entry = targets[idx];
+          const price = Math.round(Number(x.price));
+          const qty = Number(x.qty) > 0 ? Number(x.qty) : null;
+          const unit = x.unit ? String(x.unit).trim() : null;
+          let unitPrice = null;
+          let unitPriceBasis = null;
+          if (qty && unit) {
+            if (unit === "kg") { unitPrice = Math.round(price / qty); unitPriceBasis = "đ/kg"; }
+            else if (unit === "g") { unitPrice = Math.round((price / qty) * 1000); unitPriceBasis = "đ/kg"; }
+            else { unitPrice = Math.round(price / qty); unitPriceBasis = `đ/${unit}`; }
+          }
+          counts[idx]++;
+          extracted.push({
+            date: entry.date,
+            name: String(x.name).trim(),
+            category: String(x.category || (window.VoiceExpenseTracker?.categorizeItem?.(x.name) || "Trứng & Khác")),
+            price,
+            qty,
+            unit,
+            unitPrice,
+            unitPriceBasis,
+            sourceLogId: entry.id
+          });
+        });
+
+        targets.forEach((entry, idx) => {
+          entry.analyzed = counts[idx] > 0;
+          entry.parsedCount = counts[idx];
+          entry.analyzer = counts[idx] > 0 ? "gemini-2.5-flash" : "";
+        });
 
         saveRawExpenseLogs(rawLogs);
         const merged = existing.concat(extracted);
@@ -1595,16 +1815,26 @@
         } else {
           localStorage.setItem("bep_wiki_expense_log", JSON.stringify(merged));
         }
-        setModelStatus(`✅ Model đã trích xuất ${extracted.length} mục từ ${targets.length} nhật ký.`, 100);
-        showToast(`✅ Đã phân tích ${extracted.length} mục`);
+        setModelStatus(`✅ Gemini đã trích xuất ${extracted.length} mục từ ${targets.length} nhật ký (0 MB tải máy).`, 100);
+        showToast(`✅ Đã trích xuất ${extracted.length} mục`);
         renderExpenseAlphaBox();
       } catch (err) {
-        const msg = err && err.message ? err.message : "Không tải được model (cần mạng & RAM đủ lớn).";
-        setModelStatus(`Chưa chạy được model on-device (${msg}). Bạn vẫn có thể bấm "Tách nhanh (offline)".`, -1, true);
+        const msg = err && err.message ? err.message : "Không gọi được Gemini API.";
+        setModelStatus(`Lỗi: ${msg} Bạn vẫn có thể bấm "Tách nhanh (offline)".`, -1, true);
       } finally {
         _expenseModelLoading = false;
         if (btn) btn.disabled = false;
       }
+    }
+
+    function saveExpenseGeminiKey() {
+      const inp = document.getElementById("expense-gemini-key");
+      const val = inp?.value?.trim() || "";
+      localStorage.setItem("bep_wiki_gemini_key", val);
+      const aiKeyInp = document.getElementById("ai-api-key");
+      if (aiKeyInp) aiKeyInp.value = val;
+      setModelStatus(val ? "✅ Đã lưu Gemini API Key (dùng chung với tab AI Món mới)." : "Đã xóa Gemini API Key.");
+      showToast(val ? "Đã lưu API Key" : "Đã xóa API Key");
     }
 
     function renderExpenseAlphaBox() {

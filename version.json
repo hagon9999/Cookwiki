@@ -1,5 +1,5 @@
 {
-  "version": "2.8.0",
+  "version": "2.10.0",
   "releasedAt": "2026-12-31",
-  "notes": "Nâng cấp Ghi tiền chợ (Alpha): lưu nguyên văn mọi nội dung nói/gõ thành history log (bep_wiki_expense_raw_logs), thêm mục Phân tích nâng cao (Advanced) yêu cầu người dùng chủ động tải model trích xuất nhỏ Qwen2.5-0.5B-Instruct (q4, cache trình duyệt) kèm nút Tách nhanh offline dự phòng"
+  "notes": "Gắn tinyasr-voice-adapter.js cho TinyASR tiếng Việt (~35 MiB, không treo trang) + nâng cấp thuật toán voice-expense-tracker.js hiểu số tiếng Việt bằng chữ (nửa ký, sáu lăm nghìn, hai bó...)"
 }
