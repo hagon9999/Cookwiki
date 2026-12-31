@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#D95D24" />
-  <meta name="app-version" content="2.11.0" />
+  <meta name="app-version" content="2.12.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Bếp Wiki" />
@@ -321,37 +321,6 @@
         <div id="expense-raw-log-box" class="space-y-2 max-h-60 overflow-y-auto"></div>
       </section>
 
-      <!-- Phân tích nhật ký (Gemini API Key nhẹ 0 MB + Offline dự phòng) -->
-      <section class="bg-white border border-amber-200 rounded-3xl p-4 shadow-sm space-y-2.5">
-        <div>
-          <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">✨ Phân tích nhật ký</h2>
-          <p class="text-[11px] text-cocoa-500 mt-1 leading-snug">
-            Dùng chung <b>Gemini API Key</b> với tab AI (0 MB tải về máy, không treo trang) hoặc tách nhanh offline tức thì.
-          </p>
-        </div>
-        <div class="flex gap-1.5">
-          <input id="expense-gemini-key" type="password" placeholder="Dán Gemini API Key (chỉ lưu trên máy bạn)"
-            class="flex-1 bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-2 text-xs text-cocoa-900 focus:outline-none"
-            onchange="saveExpenseGeminiKey()" />
-          <button type="button" onclick="saveExpenseGeminiKey()" class="bg-cream-100 border border-cream-300 text-cocoa-900 text-xs font-bold px-2.5 py-2 rounded-xl shrink-0">Lưu key</button>
-        </div>
-        <div class="grid grid-cols-1 gap-2">
-          <button type="button" id="btn-expense-gemini" onclick="analyzeRawLogsWithGeminiKey()" class="w-full bg-terracotta-600 hover:bg-terracotta-700 disabled:opacity-60 text-white text-xs font-extrabold py-2.5 px-3 rounded-2xl shadow-sm active:scale-[0.98]">
-            ✨ Phân tích bằng Gemini API Key
-          </button>
-          <button type="button" onclick="analyzeRawLogsOffline()" class="w-full bg-herb-600 hover:bg-herb-700 text-white text-xs font-bold py-2 px-3 rounded-2xl active:scale-[0.98]">
-            ⚡ Phân tích nhật ký (offline VN cải tiến, 0 MB)
-          </button>
-        </div>
-        <div id="expense-model-progress-wrap" class="hidden h-2 bg-cream-200 rounded-full overflow-hidden">
-          <div id="expense-model-progress-bar" class="h-full bg-terracotta-500 transition-all duration-200" style="width: 0%"></div>
-        </div>
-        <div class="flex items-center justify-between gap-2">
-          <div id="expense-model-status" class="text-[11px] font-semibold text-cocoa-400">Key chỉ lưu cục bộ trên thiết bị của bạn.</div>
-          <button type="button" onclick="clearDownloadedModelCache()" class="text-[10px] font-bold text-red-500 hover:underline shrink-0">Xóa cache cũ</button>
-        </div>
-      </section>
-
       <!-- Thống kê nhanh -->
       <section class="grid grid-cols-3 gap-2 text-center">
         <div class="bg-white border border-cream-200 rounded-2xl p-2.5 shadow-sm">
@@ -368,10 +337,21 @@
         </div>
       </section>
 
-      <!-- Phân bổ theo nhóm -->
-      <section class="bg-white border border-cream-200 rounded-2xl p-3.5 shadow-sm space-y-2">
-        <div class="text-[10px] font-extrabold uppercase tracking-wider text-cocoa-500">Chi theo nhóm</div>
-        <div id="expense-category-box" class="space-y-2"></div>
+      <!-- Bộ lọc tháng & Biểu đồ đa dạng (Theo tháng / Pie tỷ trọng / Vật giá leo thang) -->
+      <section class="bg-white border border-cream-200 rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-cocoa-600">📊 Biểu đồ chi tiêu</div>
+          <select id="expense-month-filter" onchange="onExpenseFilterChange()" class="bg-cream-50 border border-cream-200 rounded-lg px-2 py-1 text-[11px] font-bold text-cocoa-800 focus:outline-none">
+            <option value="all">Tất cả tháng</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-3 gap-1 bg-cream-100 p-1 rounded-xl">
+          <button type="button" id="exp-tab-monthly" onclick="setExpenseChartMode('monthly')" class="text-[11px] font-extrabold py-1.5 rounded-lg bg-white text-terracotta-700">Theo tháng</button>
+          <button type="button" id="exp-tab-pie" onclick="setExpenseChartMode('pie')" class="text-[11px] font-bold py-1.5 rounded-lg text-cocoa-600">Tỷ trọng</button>
+          <button type="button" id="exp-tab-trends" onclick="setExpenseChartMode('trends')" class="text-[11px] font-bold py-1.5 rounded-lg text-cocoa-600">Vật giá</button>
+        </div>
+        <div id="expense-chart-box" class="min-h-[150px] flex flex-col justify-center"></div>
+        <div id="expense-category-box" class="space-y-1.5"></div>
       </section>
 
       <!-- Biến động giá & Mục đã trích xuất -->
@@ -839,7 +819,7 @@
   <script src="./voice-expense-tracker.js"></script>
   <script src="./tinyasr-voice-adapter.js"></script>
   <script>
-    const APP_VERSION = "2.11.0";
+    const APP_VERSION = "2.12.0";
 
     const WIKI_DATA = {
       "thit-ba-chi": { name: "Thịt ba chỉ" },
@@ -1615,6 +1595,35 @@
       showToast("Đã xóa 1 dòng nhật ký");
     }
 
+    function analyzeSingleRawLogEntry(entry) {
+      if (!entry || !window.VoiceExpenseTracker?.parseExpenseTranscript) return 0;
+      const parsed = window.VoiceExpenseTracker.parseExpenseTranscript(entry.text || "", entry.date);
+      const items = (parsed && Array.isArray(parsed.items)) ? parsed.items : [];
+      const existing = getCleanExpenseLog().filter(it => it && it.logId !== entry.id);
+      const tagged = items.map(it => Object.assign({}, it, { logId: entry.id }));
+      localStorage.setItem("bep_wiki_expense_log", JSON.stringify(existing.concat(tagged)));
+      entry.analyzed = items.length > 0;
+      entry.parsedCount = items.length;
+      entry.analyzer = "offline-auto";
+      return items.length;
+    }
+
+    function reanalyzeRawExpenseLog(id) {
+      const logs = loadRawExpenseLogs();
+      const entry = logs.find(x => x && x.id === id);
+      if (!entry) return;
+      const count = analyzeSingleRawLogEntry(entry);
+      saveRawExpenseLogs(logs);
+      renderExpenseAlphaBox();
+      if (count > 0) {
+        setExpenseVoiceStatus(`✅ Đã phân tích lại và tách được ${count} món.`);
+        showToast(`Đã tách ${count} món`);
+      } else {
+        setExpenseVoiceStatus("Chưa tách được món từ ghi chú này. Bạn thử viết rõ tên món + giá nhé.", true);
+        showToast("Chưa tách được món");
+      }
+    }
+
     function saveVoiceExpenseInput() {
       if (_expenseListening) stopExpenseVoiceQuick();
       const inp = document.getElementById("expense-voice-input");
@@ -1623,8 +1632,7 @@
       const now = new Date();
       const dateStr = now.toISOString().slice(0, 10);
       const timeStr = now.toTimeString().slice(0, 5);
-      const logs = loadRawExpenseLogs();
-      logs.push({
+      const entry = {
         id: "log-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
         date: dateStr,
         time: timeStr,
@@ -1632,11 +1640,19 @@
         analyzed: false,
         parsedCount: 0,
         analyzer: ""
-      });
+      };
+      const count = analyzeSingleRawLogEntry(entry);
+      const logs = loadRawExpenseLogs();
+      logs.push(entry);
       saveRawExpenseLogs(logs);
       if (inp) inp.value = "";
-      setExpenseVoiceStatus(`✅ Đã lưu nguyên văn vào nhật ký lúc ${timeStr} (${dateStr}).`);
-      showToast("✅ Đã lưu vào nhật ký tiền chợ");
+      if (count > 0) {
+        setExpenseVoiceStatus(`✅ Đã lưu & tự tách ${count} món (${timeStr}).`);
+        showToast(`✅ Đã lưu & tách ${count} món`);
+      } else {
+        setExpenseVoiceStatus(`✅ Đã lưu lúc ${timeStr} (chưa tách được món — có thể bấm Phân tích lại).`);
+        showToast("Đã lưu nhật ký (chưa tách được món)");
+      }
       renderExpenseAlphaBox();
     }
 
@@ -1869,16 +1885,22 @@
         } else {
           rawBox.innerHTML = rawLogs.slice().reverse().map(entry => {
             const safeText = String(entry.text || "").replace(/</g, "&lt;");
-            const statusChip = entry.analyzed
-              ? `<span class="text-[9px] font-bold bg-herb-50 text-herb-700 px-1.5 py-0.5 rounded-full">Đã tách ${entry.parsedCount || 0} món</span>`
+            const statusChip = entry.analyzed && (entry.parsedCount || 0) > 0
+              ? `<span class="text-[9px] font-bold bg-herb-50 text-herb-700 px-1.5 py-0.5 rounded-full">Đã tách ${entry.parsedCount} món</span>`
               : `<span class="text-[9px] font-bold bg-amber-50 text-amber-800 px-1.5 py-0.5 rounded-full">Chưa phân tích</span>`;
+            const retryBtn = !(entry.analyzed && (entry.parsedCount || 0) > 0)
+              ? `<button type="button" onclick="reanalyzeRawExpenseLog('${String(entry.id).replace(/'/g, "\\'")}')" class="text-[10px] font-bold text-terracotta-700 bg-terracotta-50 px-2 py-0.5 rounded-lg active:bg-terracotta-100">↻ Phân tích lại</button>`
+              : "";
             return `<div class="bg-cream-50 border border-cream-200 rounded-2xl p-2.5 space-y-1">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-[10px] font-bold text-cocoa-500">${String(entry.date || "")} ${String(entry.time || "")}</span>
                   ${statusChip}
                 </div>
-                <button type="button" onclick="deleteRawExpenseLog('${String(entry.id).replace(/'/g, "\\'")}')" class="text-[11px] text-cocoa-400 hover:text-red-600 font-bold px-1">✕</button>
+                <div class="flex items-center gap-1 shrink-0">
+                  ${retryBtn}
+                  <button type="button" onclick="deleteRawExpenseLog('${String(entry.id).replace(/'/g, "\\'")}')" class="text-[11px] text-cocoa-400 hover:text-red-600 font-bold px-1">✕</button>
+                </div>
               </div>
               <p class="text-xs text-cocoa-900 leading-relaxed whitespace-pre-wrap">${safeText}</p>
             </div>`;
@@ -1889,43 +1911,145 @@
       const badge = document.getElementById("expense-total-badge");
       const avgEl = document.getElementById("expense-avg-badge");
       const countEl = document.getElementById("expense-count-badge");
+      const monthSel = document.getElementById("expense-month-filter");
+      const chartBox = document.getElementById("expense-chart-box");
       const catBox = document.getElementById("expense-category-box");
       const box = document.getElementById("expense-summary-box");
       if (!box || !window.VoiceExpenseTracker) return;
-      const log = getCleanExpenseLog();
-      if (!log.length) {
+      const allLog = getCleanExpenseLog();
+
+      // Cập nhật danh sách tháng
+      const months = Array.from(new Set(allLog.map(e => String(e.date || "").slice(0, 7)).filter(m => /^\d{4}-\d{2}$/.test(m)))).sort();
+      if (monthSel) {
+        const prev = monthSel.value || "all";
+        monthSel.innerHTML = `<option value="all">Tất cả tháng</option>` + months.slice().reverse().map(m => {
+          const [y, mm] = m.split("-");
+          return `<option value="${m}">Tháng ${mm}/${y}</option>`;
+        }).join("");
+        monthSel.value = (prev === "all" || months.includes(prev)) ? prev : "all";
+      }
+      const selectedMonth = monthSel ? monthSel.value : "all";
+      const log = selectedMonth === "all" ? allLog : allLog.filter(e => String(e.date || "").startsWith(selectedMonth));
+
+      if (!allLog.length || !log.length) {
         if (badge) badge.textContent = "0đ";
         if (avgEl) avgEl.textContent = "0đ";
         if (countEl) countEl.textContent = "0";
+        if (chartBox) chartBox.innerHTML = "<div class='text-xs text-cocoa-400 text-center py-6'>Chưa có dữ liệu trong khoảng thời gian này.</div>";
         if (catBox) catBox.innerHTML = "";
-        box.innerHTML = "<div class='text-xs text-cocoa-400 text-center py-3'>Chưa có số liệu thống kê. Sau khi lưu nhật ký, bấm <b>Tách nhanh (offline)</b> hoặc <b>Tải model & Phân tích</b>.</div>";
+        box.innerHTML = "<div class='text-xs text-cocoa-400 text-center py-3'>Chưa có số liệu thống kê. Ghi & bấm <b>Lưu</b> để app tự động tách món.</div>";
         return;
       }
+
       const stats = window.VoiceExpenseTracker.getExpenseStats(log);
-      const trends = window.VoiceExpenseTracker.getItemPriceTrends ? window.VoiceExpenseTracker.getItemPriceTrends(log) : [];
+      const trends = window.VoiceExpenseTracker.getItemPriceTrends ? window.VoiceExpenseTracker.getItemPriceTrends(allLog) : [];
       if (badge) badge.textContent = `${(stats.totalSpent || 0).toLocaleString("vi-VN")}đ`;
       if (avgEl) avgEl.textContent = `${(stats.avgPerShoppingDay || 0).toLocaleString("vi-VN")}đ`;
       if (countEl) countEl.textContent = String(log.length);
 
-      if (catBox && stats.byCategory) {
-        const entries = Object.entries(stats.byCategory).sort((a, b) => b[1] - a[1]);
-        const max = Math.max(...entries.map(x => x[1]), 1);
-        catBox.innerHTML = entries.map(([cat, val]) => {
-          const pct = Math.round((val / max) * 100);
-          return `<div class="space-y-0.5"><div class="flex justify-between text-[11px] font-semibold text-cocoa-700"><span>${String(cat).replace(/</g, "&lt;")}</span><span>${Number(val).toLocaleString("vi-VN")}đ</span></div><div class="h-1.5 bg-cream-200 rounded-full overflow-hidden"><div class="h-full bg-terracotta-500 rounded-full" style="width:${pct}%"></div></div></div>`;
-        }).join("");
+      const mode = window._expenseChartMode || "monthly";
+      ["monthly", "pie", "trends"].forEach(k => {
+        const tab = document.getElementById("exp-tab-" + k);
+        if (!tab) return;
+        tab.className = k === mode
+          ? "text-[11px] font-extrabold py-1.5 rounded-lg bg-white text-terracotta-700"
+          : "text-[11px] font-bold py-1.5 rounded-lg text-cocoa-600";
+      });
+
+      const fmtShort = (n) => n >= 1000000 ? `${(n / 1000000).toFixed(1)}tr` : `${Math.round(n / 1000)}k`;
+      const pieColors = ["#c85a3a", "#4d7c5c", "#d98c2b", "#4f7fa8", "#8f6d9e"];
+
+      if (chartBox) {
+        if (mode === "monthly") {
+          const byMonth = {};
+          allLog.forEach(e => {
+            const m = String(e.date || "").slice(0, 7);
+            if (!/^\d{4}-\d{2}$/.test(m)) return;
+            byMonth[m] = (byMonth[m] || 0) + (Number(e.price) || 0);
+          });
+          const mKeys = Object.keys(byMonth).sort().slice(-6);
+          const maxVal = Math.max(...mKeys.map(k => byMonth[k]), 1);
+          const W = 320, H = 148, padB = 26, padT = 22, barAreaH = H - padB - padT;
+          const slotW = W / Math.max(mKeys.length, 1);
+          const barW = Math.min(36, slotW * 0.56);
+          const bars = mKeys.map((k, idx) => {
+            const v = byMonth[k];
+            const bh = Math.max(6, Math.round((v / maxVal) * barAreaH));
+            const x = Math.round(idx * slotW + (slotW - barW) / 2);
+            const y = padT + (barAreaH - bh);
+            const active = selectedMonth === "all" ? idx === mKeys.length - 1 : k === selectedMonth;
+            const fill = active ? "#c85a3a" : "#e3c9b7";
+            const label = `T${k.slice(5)}/${k.slice(2, 4)}`;
+            return `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="6" fill="${fill}" />`
+              + `<text x="${x + barW / 2}" y="${y - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="#5c3d2e">${fmtShort(v)}</text>`
+              + `<text x="${x + barW / 2}" y="${H - 8}" text-anchor="middle" font-size="10" font-weight="600" fill="#7d6150">${label}</text>`;
+          }).join("");
+          chartBox.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto"><line x1="8" y1="${H - padB}" x2="${W - 8}" y2="${H - padB}" stroke="#ebd8ca" stroke-width="1"/>${bars}</svg>`;
+          if (catBox) {
+            const note = mKeys.length >= 2
+              ? (() => {
+                  const prev = byMonth[mKeys[mKeys.length - 2]];
+                  const cur = byMonth[mKeys[mKeys.length - 1]];
+                  const diffPct = prev > 0 ? Math.round(((cur - prev) / prev) * 100) : 0;
+                  const cls = diffPct > 0 ? "text-red-600" : "text-herb-700";
+                  return `<div class="text-[11px] font-semibold text-cocoa-600 text-center">So với tháng trước: <span class="font-extrabold ${cls}">${diffPct > 0 ? "▲ +" : diffPct < 0 ? "▼ " : ""}${diffPct}%</span></div>`;
+                })()
+              : `<div class="text-[11px] text-cocoa-400 text-center">Ghi thêm các tháng tiếp theo để so sánh xu hướng chi tiêu.</div>`;
+            catBox.innerHTML = note;
+          }
+        } else if (mode === "pie") {
+          const entries = Object.entries(stats.byCategory || {}).sort((a, b) => b[1] - a[1]);
+          const total = entries.reduce((s, x) => s + x[1], 0) || 1;
+          const R = 48, C = 2 * Math.PI * R;
+          let offset = 0;
+          const slices = entries.map(([cat, val], idx) => {
+            const frac = val / total;
+            const dash = frac * C;
+            const color = pieColors[idx % pieColors.length];
+            const el = `<circle cx="64" cy="64" r="${R}" fill="none" stroke="${color}" stroke-width="22" stroke-dasharray="${dash} ${C}" stroke-dashoffset="${-offset}" transform="rotate(-90 64 64)" />`;
+            offset += dash;
+            return el;
+          }).join("");
+          chartBox.innerHTML = `<div class="flex items-center justify-center gap-4 py-1"><svg viewBox="0 0 128 128" class="w-28 h-28 shrink-0">${slices}<text x="64" y="61" text-anchor="middle" font-size="11" font-weight="800" fill="#4a3123">${fmtShort(total)}</text><text x="64" y="75" text-anchor="middle" font-size="8" font-weight="600" fill="#8b6f5c">Tổng chi</text></svg><div class="space-y-1.5 min-w-0 flex-1">${entries.map(([cat, val], idx) => {
+            const pct = Math.round((val / total) * 100);
+            const color = pieColors[idx % pieColors.length];
+            return `<div class="flex items-center justify-between gap-2 text-[11px]"><span class="flex items-center gap-1.5 truncate"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${color}"></span><span class="font-semibold text-cocoa-800 truncate">${String(cat).replace(/</g, "&lt;")}</span></span><span class="font-extrabold text-cocoa-700 shrink-0">${pct}%</span></div>`;
+          }).join("")}</div></div>`;
+          if (catBox && entries.length) {
+            const topPct = Math.round((entries[0][1] / total) * 100);
+            catBox.innerHTML = `<div class="text-[11px] font-semibold text-cocoa-600 bg-cream-50 border border-cream-200 rounded-xl px-2.5 py-1.5">Nhóm tốn nhiều nhất: <b>${String(entries[0][0]).replace(/</g, "&lt;")}</b> (${topPct}% • ${Number(entries[0][1]).toLocaleString("vi-VN")}đ)</div>`;
+          }
+        } else {
+          if (!trends.length) {
+            chartBox.innerHTML = `<div class="text-xs text-cocoa-400 text-center py-6">Chưa có món nào mua lặp lại từ 2 lần để đo vật giá leo thang.</div>`;
+            if (catBox) catBox.innerHTML = "";
+          } else {
+            chartBox.innerHTML = `<div class="space-y-2">${trends.slice(0, 8).map(t => {
+              const icon = t.status === "up" ? "▲" : t.status === "down" ? "▼" : "─";
+              const color = t.status === "up" ? "text-red-600 bg-red-50" : t.status === "down" ? "text-herb-700 bg-herb-50" : "text-cocoa-500 bg-cream-100";
+              const barColor = t.status === "up" ? "bg-red-500" : t.status === "down" ? "bg-herb-600" : "bg-cocoa-400";
+              const widthPct = Math.min(100, Math.max(12, Math.abs(t.changePct || 0) * 2 + 20));
+              return `<div class="space-y-1"><div class="flex items-center justify-between gap-2 text-xs"><span class="font-bold text-cocoa-900 truncate">${String(t.name).replace(/</g, "&lt;")}</span><span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full shrink-0 ${color}">${icon} ${t.changePct > 0 ? "+" : ""}${t.changePct}% • ${t.latestPrice.toLocaleString("vi-VN")}${t.basis}</span></div><div class="h-1.5 bg-cream-100 rounded-full overflow-hidden"><div class="h-full ${barColor} rounded-full" style="width:${widthPct}%"></div></div></div>`;
+            }).join("")}</div>`;
+            if (catBox) catBox.innerHTML = `<div class="text-[10px] text-cocoa-400 text-center">So sánh đơn giá lần đầu và lần gần nhất của cùng mặt hàng.</div>`;
+          }
+        }
       }
 
       const recentHtml = log.slice(-12).reverse().map(e => {
         const unitStr = e.unitPrice && e.unitPriceBasis ? ` • ${Number(e.unitPrice).toLocaleString("vi-VN")}${e.unitPriceBasis}` : "";
         return `<div class='flex items-center justify-between gap-2 py-1.5 border-b border-cream-100 last:border-b-0'><div class='min-w-0'><div class='text-xs font-bold text-cocoa-900 truncate'>${String(e.name).replace(/</g, "&lt;")}</div><div class='text-[10px] text-cocoa-400'>${String(e.date || "").replace(/</g, "&lt;")} • ${String(e.category || "Khác").replace(/</g, "&lt;")}${unitStr}</div></div><span class='text-xs font-extrabold text-terracotta-700 shrink-0'>${Number(e.price).toLocaleString("vi-VN")}đ</span></div>`;
       }).join("");
-      const trendHtml = trends.slice(0, 5).map(t => {
-        const icon = t.status === "up" ? "▲" : t.status === "down" ? "▼" : "─";
-        const color = t.status === "up" ? "text-red-600" : t.status === "down" ? "text-herb-700" : "text-cocoa-400";
-        return `<div class='flex justify-between text-xs'><span>${String(t.name).replace(/</g, "&lt;")}</span><span class='${color} font-bold'>${icon} ${t.changePct > 0 ? "+" : ""}${t.changePct}% (${t.latestPrice.toLocaleString("vi-VN")}${t.basis})</span></div>`;
-      }).join("");
-      box.innerHTML = `${trendHtml ? `<div class='bg-cream-50 border border-cream-200 rounded-xl p-2.5 space-y-1 mb-2'><div class='text-[10px] font-extrabold uppercase text-cocoa-500'>Biến động giá</div>${trendHtml}</div>` : ""}<div class='text-[10px] font-extrabold uppercase text-cocoa-500 mb-1'>Mục đã trích xuất</div><div>${recentHtml}</div>`;
+      box.innerHTML = `<div class='text-[10px] font-extrabold uppercase text-cocoa-500 mb-1'>Mục đã trích xuất (${log.length})</div><div>${recentHtml}</div>`;
+    }
+
+    function setExpenseChartMode(mode) {
+      window._expenseChartMode = mode;
+      renderExpenseAlphaBox();
+    }
+
+    function onExpenseFilterChange() {
+      renderExpenseAlphaBox();
     }
 
     function showToast(msg) {
