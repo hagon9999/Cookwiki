@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#D95D24" />
-  <meta name="app-version" content="2.5.2" />
+  <meta name="app-version" content="2.6.2" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Bếp Wiki" />
@@ -80,6 +80,9 @@
           <button onclick="openSettingsModal()" title="Gia đình & Dữ liệu" class="w-9 h-9 rounded-xl bg-white border border-cream-300 text-cocoa-600 text-base flex items-center justify-center shadow-sm active:scale-95">⚙️</button>
         </div>
       </div>
+
+      <p id="header-market-quote" onclick="nextCookingTip()" title="Chạm để đổi mẹo đi chợ khác"
+        class="hidden mb-2.5 text-[11px] italic text-cocoa-600 leading-snug bg-cream-50/90 border border-cream-200 rounded-xl px-3 py-1.5 cursor-pointer active:scale-[0.99]"></p>
 
       <div class="relative mb-2.5">
         <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-cocoa-400">🔍</span>
@@ -231,73 +234,68 @@
     <main id="planner-days" class="p-4 space-y-3.5 flex-1"></main>
   </div>
 
-  <!-- ==================== VIEW 3: ĐI CHỢ THEO QUẦY + TỦ LẠNH ==================== -->
+  <!-- ==================== VIEW 3: GHI TIỀN CHỢ & THEO DÕI GIÁ ==================== -->
   <div id="view-shopping" class="hidden max-w-md mx-auto min-h-screen flex flex-col pb-28 bg-cream-100">
-    <header class="sticky top-0 z-20 bg-cream-100/95 backdrop-blur-md border-b border-cream-200 px-4 pt-3.5 pb-3 space-y-2.5">
-      <div class="flex items-center justify-between">
+    <header class="sticky top-0 z-20 bg-cream-100/95 backdrop-blur-md border-b border-cream-200 px-4 pt-3.5 pb-3">
+      <div class="flex items-center justify-between gap-2">
         <div>
-          <h1 class="text-2xl font-extrabold text-cocoa-900 tracking-tight">🛒 Đi chợ</h1>
-          <p class="text-xs font-medium text-cocoa-400" id="shopping-summary">Tổng hợp theo quầy hàng</p>
+          <h1 class="text-2xl font-extrabold text-cocoa-900 tracking-tight">💰 Ghi tiền chợ</h1>
+          <p class="text-xs font-medium text-cocoa-400">Đọc hoặc gõ một lèo • Tự tách món, nhóm & giá</p>
         </div>
-        <button onclick="copyShoppingList()" class="text-xs font-bold bg-white border border-cream-300 text-cocoa-900 px-3 py-2 rounded-xl shadow-sm active:scale-95">
-          📋 Sao chép
+        <button type="button" onclick="clearExpenseLog()" class="text-[11px] font-bold text-red-600 bg-white border border-cream-300 px-2.5 py-1.5 rounded-xl shadow-sm active:scale-95">
+          Xóa hết
         </button>
-      </div>
-      <div class="flex items-center gap-2 text-xs">
-        <span class="text-cocoa-400 font-semibold shrink-0">Tìm mua tại:</span>
-        <select id="store-select" onchange="renderShoppingList()" class="flex-1 bg-white border border-cream-300 rounded-xl px-2.5 py-1.5 font-semibold text-cocoa-900 focus:outline-none">
-          <option value="bhx">Bách Hóa Xanh</option>
-          <option value="winmart">WinMart</option>
-          <option value="google">Google Mua Sắm (gần đây)</option>
-        </select>
       </div>
     </header>
 
     <main class="p-4 flex-1 space-y-4">
-      <!-- Thu gọn các tiện ích phụ để danh sách đi chợ luôn ở đầu màn hình -->
-      <div class="space-y-2">
-        <details class="bg-white border border-cream-200 rounded-2xl px-3.5 py-2.5 shadow-sm">
-          <summary class="text-xs font-bold text-herb-700 cursor-pointer flex items-center justify-between">
-            <span>🧊 Đã có ở nhà / Tủ lạnh</span>
-            <span class="text-[10px] font-normal text-cocoa-400">Chạm để thêm</span>
-          </summary>
-          <div class="mt-2 pt-2 border-t border-cream-100 space-y-2">
-            <div class="flex gap-1.5">
-              <input id="pantry-input" type="text" placeholder="Vd: tỏi, trứng, hành..."
-                class="flex-1 bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-1.5 text-xs text-cocoa-900 focus:outline-none"
-                onkeydown="if(event.key==='Enter') addPantryItem()" />
-              <button type="button" onclick="startFridgeVoiceQuick()" title="Nói nguyên liệu đã có" class="bg-terracotta-50 border border-terracotta-200 text-terracotta-700 text-xs font-bold px-2.5 py-1.5 rounded-xl shrink-0">🎙️</button>
-              <button onclick="addPantryItem()" class="bg-herb-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl shrink-0">Thêm</button>
-            </div>
-            <div id="pantry-chips" class="flex flex-wrap gap-1.5"></div>
-          </div>
-        </details>
+      <!-- Khung ghi tiền chợ rộng rãi + micro streaming real-time -->
+      <section class="bg-white border border-cream-200 rounded-3xl p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <label for="expense-voice-input" class="text-xs font-extrabold uppercase tracking-wider text-cocoa-600">Nội dung đi chợ</label>
+          <button type="button" onclick="fillExpenseSample()" class="text-[11px] font-bold text-terracotta-700 bg-terracotta-50 px-2 py-0.5 rounded-lg">
+            Dùng câu mẫu
+          </button>
+        </div>
+        <textarea id="expense-voice-input" rows="5" placeholder="Bấm 🎙️ để nói hoặc gõ một lèo...&#10;Vd: Sáng nay nửa ký thịt ba chỉ 65k, 2 bó rau muống 20 nghìn, 15k cà chua, 1 chục trứng gà 35.000đ"
+          class="w-full bg-cream-50 border border-cream-300 rounded-2xl p-3 text-sm leading-relaxed text-cocoa-900 focus:outline-none focus:ring-2 focus:ring-terracotta-500 resize-y"></textarea>
+        <div id="expense-voice-status" class="text-[11px] font-semibold text-cocoa-400">Sẵn sàng ghi âm tiếng Việt (hiển thị chữ trực tiếp khi nói).</div>
+        <div class="flex gap-2">
+          <button type="button" id="btn-expense-mic" onclick="startExpenseVoiceQuick()" class="flex-1 bg-terracotta-600 hover:bg-terracotta-700 text-white text-sm font-extrabold py-3 px-4 rounded-2xl shadow-md active:scale-[0.98]">
+            🎙️ Bấm để nói
+          </button>
+          <button type="button" onclick="saveVoiceExpenseInput()" class="bg-herb-600 hover:bg-herb-700 text-white text-sm font-extrabold py-3 px-4 rounded-2xl shadow-md active:scale-[0.98] shrink-0">
+            💾 Lưu
+          </button>
+        </div>
+      </section>
 
-        <details id="expense-alpha-panel" class="bg-white border border-cream-200 rounded-2xl px-3.5 py-2.5 shadow-sm">
-          <summary class="text-xs font-bold text-terracotta-700 cursor-pointer flex items-center justify-between">
-            <span>💰 Ghi tiền đi chợ (Alpha)</span>
-            <span id="expense-total-badge" class="text-[10px] font-bold bg-terracotta-50 text-terracotta-700 px-2 py-0.5 rounded-full">0đ</span>
-          </summary>
-          <div class="mt-2 pt-2 border-t border-cream-100 space-y-2">
-            <div class="flex gap-1.5">
-              <input id="expense-voice-input" type="text" placeholder="Vd: thịt ba chỉ 65k, 2 bó rau muống 20k"
-                class="flex-1 bg-cream-50 border border-cream-300 rounded-xl px-2.5 py-1.5 text-xs text-cocoa-900 focus:outline-none"
-                onkeydown="if(event.key==='Enter') saveVoiceExpenseInput()" />
-              <button type="button" onclick="startExpenseVoiceQuick()" id="btn-expense-mic" class="bg-terracotta-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl shrink-0">🎙️</button>
-              <button type="button" onclick="saveVoiceExpenseInput()" class="bg-herb-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl shrink-0">Lưu</button>
-            </div>
-            <div id="expense-summary-box" class="text-[11px] text-cocoa-600 space-y-1"></div>
-          </div>
-        </details>
-      </div>
+      <!-- Thống kê nhanh -->
+      <section class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-white border border-cream-200 rounded-2xl p-2.5 shadow-sm">
+          <div id="expense-total-badge" class="text-sm font-extrabold text-terracotta-700">0đ</div>
+          <div class="text-[10px] font-bold text-cocoa-400 uppercase mt-0.5">Tổng chi</div>
+        </div>
+        <div class="bg-white border border-cream-200 rounded-2xl p-2.5 shadow-sm">
+          <div id="expense-avg-badge" class="text-sm font-extrabold text-herb-700">0đ</div>
+          <div class="text-[10px] font-bold text-cocoa-400 uppercase mt-0.5">TB/ngày</div>
+        </div>
+        <div class="bg-white border border-cream-200 rounded-2xl p-2.5 shadow-sm">
+          <div id="expense-count-badge" class="text-sm font-extrabold text-cocoa-900">0</div>
+          <div class="text-[10px] font-bold text-cocoa-400 uppercase mt-0.5">Số mục</div>
+        </div>
+      </section>
 
-      <div id="shopping-list" class="space-y-4"></div>
-      <div id="shopping-empty" class="hidden text-center py-12 text-cocoa-400">
-        <div class="text-5xl mb-2">🧺</div>
-        <p class="font-bold text-cocoa-600">Chưa có nguyên liệu nào</p>
-        <p class="text-xs mt-1 mb-4">Hãy thêm món vào Thực đơn tuần hoặc bấm "Gợi ý cả tuần"</p>
-        <button onclick="showView('planner')" class="bg-terracotta-600 text-white font-bold text-sm px-5 py-2.5 rounded-xl">Mở Thực đơn tuần</button>
-      </div>
+      <!-- Phân bổ theo nhóm -->
+      <section class="bg-white border border-cream-200 rounded-2xl p-3.5 shadow-sm space-y-2">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-cocoa-500">Chi theo nhóm</div>
+        <div id="expense-category-box" class="space-y-2"></div>
+      </section>
+
+      <!-- Biến động giá & Lịch sử -->
+      <section class="bg-white border border-cream-200 rounded-2xl p-3.5 shadow-sm">
+        <div id="expense-summary-box" class="space-y-1"></div>
+      </section>
     </main>
   </div>
 
@@ -328,20 +326,6 @@
         </div>
         <div id="ai-sos-results" class="space-y-2"></div>
       </section>
-
-      <!-- Mẹo bếp thu gọn 1 dòng để UI thoáng -->
-      <details class="bg-white border border-cream-200 rounded-2xl px-3.5 py-2.5 shadow-sm">
-        <summary class="text-xs font-bold text-cocoa-700 cursor-pointer flex items-center justify-between">
-          <span class="flex items-center gap-1.5">💡 Mẹo đi chợ & nấu ăn</span>
-          <span id="ai-tip-group-badge" class="text-[10px] font-bold bg-herb-50 text-herb-700 px-2 py-0.5 rounded-full">Mẹo bếp</span>
-        </summary>
-        <div class="mt-2 pt-2 border-t border-cream-100 space-y-2">
-          <div id="ai-tip-card-body"></div>
-          <button type="button" onclick="nextCookingTip()" class="text-[11px] font-bold text-terracotta-700 bg-terracotta-50 px-2.5 py-1 rounded-lg active:scale-95">
-            Mẹo khác →
-          </button>
-        </div>
-      </details>
 
       <div class="bg-white border border-cream-200 rounded-3xl p-4 shadow-sm space-y-3.5">
         <div>
@@ -583,7 +567,7 @@
       <span class="text-xl">📅</span><span>Thực đơn</span>
     </button>
     <button onclick="showView('shopping')" id="nav-shopping" class="flex flex-col items-center gap-0.5 text-cocoa-400 px-2">
-      <span class="text-xl">🛒</span><span>Đi chợ</span>
+      <span class="text-xl">💰</span><span>Tiền chợ</span>
     </button>
     <button onclick="showView('ai')" id="nav-ai" class="flex flex-col items-center gap-0.5 text-cocoa-400 px-2">
       <span class="text-xl">✨</span><span>AI Món mới</span>
@@ -728,7 +712,7 @@
   <script src="./health-meal-profile.js"></script>
   <script src="./voice-expense-tracker.js"></script>
   <script>
-    const APP_VERSION = "2.5.2";
+    const APP_VERSION = "2.6.2";
 
     const WIKI_DATA = {
       "thit-ba-chi": { name: "Thịt ba chỉ" },
@@ -1069,33 +1053,34 @@
     }
 
     function initV250Helpers() {
-      if (window.QuickRescueAndTips?.getDailyTip) {
-        renderCookingTipCard(window.QuickRescueAndTips.getDailyTip());
-      }
+      nextCookingTip();
       renderSosRescueCard(false);
       renderExpenseAlphaBox();
     }
 
     let _currentTipIndex = -1;
     function renderCookingTipCard(tipObj) {
-      const box = document.getElementById("ai-tip-card-body");
-      const badge = document.getElementById("ai-tip-group-badge");
-      if (!box || !tipObj) return;
-      if (badge) badge.textContent = tipObj.group || "Mẹo bếp";
-      const safeTitle = String(tipObj.title || "Mẹo hay nhà bếp").replace(/</g, "&lt;");
-      const safeText = String(tipObj.text || "").replace(/</g, "&lt;");
-      box.innerHTML = `<div class="font-bold text-cocoa-900 text-xs">${safeTitle}</div><p class="text-[11px] text-cocoa-600 leading-relaxed mt-0.5">${safeText}</p>`;
+      const quoteEl = document.getElementById("header-market-quote");
+      if (!quoteEl || !tipObj) return;
+      const safeText = String(tipObj.text || tipObj.title || "").trim();
+      const safeTitle = String(tipObj.title || "").trim();
+      quoteEl.textContent = safeTitle && safeText && !safeText.toLowerCase().startsWith(safeTitle.toLowerCase())
+        ? `“${safeTitle}: ${safeText}”`
+        : `“${safeText || safeTitle}”`;
+      quoteEl.classList.remove("hidden");
     }
 
     function nextCookingTip() {
-      const list = window.QuickRescueAndTips?.MARKET_AND_COOK_TIPS || [];
-      if (!list.length) return;
-      let nextIdx = Math.floor(Math.random() * list.length);
-      if (list.length > 1 && nextIdx === _currentTipIndex) {
-        nextIdx = (nextIdx + 1) % list.length;
+      const all = window.QuickRescueAndTips?.MARKET_AND_COOK_TIPS || [];
+      if (!all.length) return;
+      const marketTips = all.filter(t => /đi chợ/i.test(t.group || ""));
+      const pool = marketTips.length ? marketTips : all;
+      let nextIdx = Math.floor(Math.random() * pool.length);
+      if (pool.length > 1 && nextIdx === _currentTipIndex) {
+        nextIdx = (nextIdx + 1) % pool.length;
       }
       _currentTipIndex = nextIdx;
-      renderCookingTipCard(list[nextIdx]);
+      renderCookingTipCard(pool[nextIdx]);
     }
 
     function renderSosRescueCard(isShuffle) {
@@ -1105,7 +1090,7 @@
       const pool = (typeof RECIPES !== "undefined" && Array.isArray(RECIPES) && RECIPES.length)
         ? RECIPES
         : (Array.isArray(window.REGIONAL_RECIPES) ? window.REGIONAL_RECIPES : []);
-      if (!window.QuickRescueAndTips?.rescueQuickMeal || !pool.length) {
+      if (!pool.length) {
         wrap.innerHTML = `<div class="text-xs text-cocoa-400">Đang tải danh sách món ăn...</div>`;
         return;
       }
@@ -1116,33 +1101,74 @@
           if (alg && Array.isArray(alg.keywords)) activeAllergenKeywords.push(...alg.keywords);
         });
       }
-      const res = window.QuickRescueAndTips.rescueQuickMeal(pool, {
-        maxMinutes: 15,
-        allergens: activeAllergenKeywords,
-        rng: Math.random
-      });
-      const usedMin = res?.maxMinutesUsed || 20;
+
+      let mainDish = null;
+      let soupDish = null;
+      const isSoupDish = (r) => /canh|súp/i.test(`${r.category || ""} ${r.title || ""}`);
+      const isSkipDish = (r) => /tráng miệng|bánh|chè|nước|trà|sinh tố|sữa|gỏi|salad|cháo|bún|phở|mì|hủ tiếu/i.test(`${r.category || ""} ${r.title || ""}`);
+
+      if (window.QuickRescueAndTips?.rescueQuickMeal) {
+        const res = window.QuickRescueAndTips.rescueQuickMeal(pool, {
+          maxMinutes: 20,
+          allergens: activeAllergenKeywords,
+          rng: Math.random
+        });
+        const combo2 = (res?.combos || []).find(c => Array.isArray(c.dishes) && c.dishes.length >= 2);
+        if (combo2) {
+          mainDish = combo2.dishes[0];
+          soupDish = combo2.dishes[1];
+        }
+      }
+
+      if (!mainDish || !soupDish) {
+        const safePool = pool.filter(r => {
+          if (!r || !r.title) return false;
+          if (!activeAllergenKeywords.length) return true;
+          const blob = `${r.title} ${(r.ingredients || []).map(i => i.name || "").join(" ")}`.toLowerCase();
+          return !activeAllergenKeywords.some(k => blob.includes(String(k).toLowerCase()));
+        });
+        const pickRandom = (arr) => arr.length ? arr[Math.floor(Math.random() * arr.length)] : null;
+        if (!soupDish) {
+          let soups = safePool.filter(r => isSoupDish(r) && (r.cookTime || 30) <= 20);
+          if (!soups.length) soups = safePool.filter(r => isSoupDish(r) && (r.cookTime || 30) <= 30);
+          soupDish = pickRandom(soups);
+        }
+        if (!mainDish) {
+          let mains = safePool.filter(r => !isSoupDish(r) && !isSkipDish(r) && (r.cookTime || 30) <= 20 && r !== soupDish);
+          if (!mains.length) mains = safePool.filter(r => !isSoupDish(r) && !isSkipDish(r) && (r.cookTime || 30) <= 30 && r !== soupDish);
+          mainDish = pickRandom(mains);
+        }
+      }
+
+      const dishes = [
+        mainDish ? { label: "Món mặn", dish: mainDish } : null,
+        soupDish ? { label: "Món canh", dish: soupDish } : null
+      ].filter(Boolean);
+
+      if (!dishes.length) {
+        wrap.innerHTML = `<div class="text-xs text-cocoa-400">Chưa tìm thấy cặp món nhanh phù hợp, thử bấm Đổi món nhé.</div>`;
+        return;
+      }
+
+      const totalMin = Math.max(...dishes.map(x => Number(x.dish.cookTime) || 15));
       if (meta) {
-        meta.textContent = `Gợi ý nấu nhanh ≤ ${usedMin} phút • Lọc từ ${pool.length} món`;
+        meta.textContent = `1 món mặn + 1 món canh • ⏱ ~${totalMin} phút`;
       }
-      const chips = [];
-      (res?.combos || []).slice(0, 1).forEach(combo => {
-        const dishes = (combo.dishes || []).filter(Boolean);
-        if (!dishes.length) return;
-        const buttons = dishes.map(d =>
-          `<button type="button" onclick="openRecipe('${String(d.id || "").replace(/'/g, "\\'")}')" class="inline-flex items-center gap-1 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-cocoa-900 font-bold text-xs px-2.5 py-1.5 rounded-xl active:scale-95"><span>${d.emoji || "🍲"}</span><span class="truncate max-w-[140px]">${String(d.title || "").replace(/</g, "&lt;")}</span></button>`
-        ).join(`<span class="text-amber-500 font-bold text-xs">+</span>`);
-        chips.push(`<div class="bg-cream-50 border border-amber-200 rounded-2xl p-2.5 space-y-1.5"><div class="flex items-center justify-between text-[11px] font-bold text-amber-800"><span>${String(combo.label || "Combo nhanh")}</span><span>⏱ ~${combo.totalMinutes || usedMin} phút</span></div><div class="flex flex-wrap items-center gap-1.5">${buttons}</div></div>`);
-      });
-      const singles = (res?.singles || []).slice(0, 4);
-      if (singles.length) {
-        const singleBtns = singles.map(d =>
-          `<button type="button" onclick="openRecipe('${String(d.id || "").replace(/'/g, "\\'")}')" class="w-full text-left bg-cream-50 hover:bg-terracotta-50 border border-cream-200 rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 active:scale-[0.99]"><span class="flex items-center gap-1.5 min-w-0"><span>${d.emoji || "🍽️"}</span><span class="text-xs font-bold text-cocoa-900 truncate">${String(d.title || "").replace(/</g, "&lt;")}</span></span><span class="text-[10px] font-bold text-terracotta-700 shrink-0">${d.cookTime || usedMin}p</span></button>`
-        ).join("");
-        chips.push(`<div class="grid grid-cols-1 gap-1.5">${singleBtns}</div>`);
-      }
-      wrap.innerHTML = chips.join("") || `<div class="text-xs text-cocoa-400">Chưa tìm thấy món phù hợp, hãy thử đổi gợi ý hoặc bỏ bớt bộ lọc dị ứng.</div>`;
-      if (isShuffle) showToast("🔀 Đã đổi gợi ý món nhanh khác!");
+
+      wrap.innerHTML = `<div class="grid grid-cols-1 gap-1.5">${dishes.map(({ label, dish }) =>
+        `<button type="button" onclick="openRecipe('${String(dish.id || "").replace(/'/g, "\\'")}')" class="w-full text-left bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 active:scale-[0.99]">
+          <span class="flex items-center gap-2 min-w-0">
+            <span class="text-base">${dish.emoji || "🍲"}</span>
+            <span class="min-w-0">
+              <span class="block text-[10px] font-bold uppercase text-amber-700 leading-tight">${label}</span>
+              <span class="block text-xs font-extrabold text-cocoa-900 truncate">${String(dish.title || "").replace(/</g, "&lt;")}</span>
+            </span>
+          </span>
+          <span class="text-[11px] font-extrabold text-terracotta-700 shrink-0">${dish.cookTime || 15}p</span>
+        </button>`
+      ).join("")}</div>`;
+
+      if (isShuffle) showToast("🔀 Đã đổi cặp món nhanh mới!");
     }
 
     function startFridgeVoiceQuick() {
@@ -1173,24 +1199,119 @@
       });
     }
 
+    let _expenseRec = null;
+    let _expenseListening = false;
+    let _expenseBaseText = "";
+
+    function setExpenseVoiceStatus(msg, isError) {
+      const el = document.getElementById("expense-voice-status");
+      if (!el) return;
+      el.textContent = msg || "";
+      el.className = "text-[11px] font-semibold " + (isError ? "text-red-600" : (_expenseListening ? "text-terracotta-700" : "text-cocoa-400"));
+    }
+
+    function updateExpenseMicButton() {
+      const btn = document.getElementById("btn-expense-mic");
+      if (!btn) return;
+      if (_expenseListening) {
+        btn.innerHTML = "⏹ Dừng nghe";
+        btn.className = "flex-1 bg-red-600 hover:bg-red-700 text-white text-sm font-extrabold py-3 px-4 rounded-2xl shadow-md active:scale-[0.98]";
+      } else {
+        btn.innerHTML = "🎙️ Bấm để nói";
+        btn.className = "flex-1 bg-terracotta-600 hover:bg-terracotta-700 text-white text-sm font-extrabold py-3 px-4 rounded-2xl shadow-md active:scale-[0.98]";
+      }
+    }
+
+    function stopExpenseVoiceQuick() {
+      _expenseListening = false;
+      try { if (_expenseRec) _expenseRec.stop(); } catch (e) {}
+      _expenseRec = null;
+      updateExpenseMicButton();
+    }
+
     function startExpenseVoiceQuick() {
+      if (_expenseListening) {
+        stopExpenseVoiceQuick();
+        setExpenseVoiceStatus("Đã dừng ghi âm. Bạn có thể sửa lại chữ rồi bấm Lưu.");
+        return;
+      }
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return showToast("Trình duyệt chưa hỗ trợ nhận diện giọng nói");
+      if (!SR) {
+        setExpenseVoiceStatus("Trình duyệt không hỗ trợ ghi giọng nói (hãy dùng Chrome/Safari bản mới).", true);
+        return showToast("Trình duyệt chưa hỗ trợ nhận diện giọng nói");
+      }
+      const inp = document.getElementById("expense-voice-input");
+      _expenseBaseText = inp?.value?.trim() ? inp.value.trim() + ", " : "";
+      let finalChunk = "";
+
       const rec = new SR();
       rec.lang = "vi-VN";
-      rec.interimResults = false;
-      const btn = document.getElementById("btn-expense-mic");
-      if (btn) btn.textContent = "⏹";
-      showToast("🎙️ Đọc một lèo tiền chợ hôm nay...");
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      _expenseRec = rec;
+      _expenseListening = true;
+      updateExpenseMicButton();
+      setExpenseVoiceStatus("🔴 Đang nghe liên tục... nói xong bấm Dừng nghe.");
+
       rec.onresult = (e) => {
-        const text = e.results?.[0]?.[0]?.transcript || "";
-        const inp = document.getElementById("expense-voice-input");
-        if (inp) inp.value = text;
-        if (text) saveVoiceExpenseInput();
+        let interim = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const piece = e.results[i]?.[0]?.transcript || "";
+          if (e.results[i].isFinal) {
+            finalChunk += piece.trim() + " ";
+          } else {
+            interim += piece;
+          }
+        }
+        if (inp) {
+          inp.value = (_expenseBaseText + finalChunk + interim).trim();
+          inp.scrollTop = inp.scrollHeight;
+        }
       };
-      rec.onerror = () => showToast("Không nghe rõ, bạn thử lại hoặc nhập tay");
-      rec.onend = () => { if (btn) btn.textContent = "🎙️"; };
-      rec.start();
+
+      rec.onerror = (ev) => {
+        const code = ev?.error || "";
+        let msg = "Không nghe được, bạn thử lại nhé.";
+        if (code === "not-allowed" || code === "service-not-allowed") {
+          msg = "Chưa có quyền micro. Hãy cấp quyền Micro cho trang web trên trình duyệt.";
+        } else if (code === "no-speech") {
+          msg = "Chưa nghe thấy tiếng nói, bạn nói gần micro hơn nhé.";
+        } else if (code === "audio-capture") {
+          msg = "Không tìm thấy micro trên thiết bị.";
+        } else if (code === "network") {
+          msg = "Lỗi mạng khi nhận giọng nói. Bạn vẫn có thể gõ tay bên trên.";
+        }
+        setExpenseVoiceStatus(msg, true);
+        showToast(msg);
+        stopExpenseVoiceQuick();
+      };
+
+      rec.onend = () => {
+        if (_expenseListening) {
+          _expenseListening = false;
+          _expenseRec = null;
+          updateExpenseMicButton();
+          setExpenseVoiceStatus("Đã tạm dừng nghe. Kiểm tra nội dung rồi bấm Lưu.");
+        }
+      };
+
+      try {
+        rec.start();
+      } catch (err) {
+        _expenseListening = false;
+        _expenseRec = null;
+        updateExpenseMicButton();
+        setExpenseVoiceStatus("Không bật được micro, hãy thử bấm lại.", true);
+      }
+    }
+
+    function fillExpenseSample() {
+      const inp = document.getElementById("expense-voice-input");
+      if (inp) {
+        inp.value = "Sáng nay nửa ký thịt ba chỉ 65k, 2 bó rau muống 20 nghìn, 15k cà chua, 1 chục trứng gà 35.000đ";
+        setExpenseVoiceStatus("Đã điền câu mẫu. Bấm Tách & Lưu để xem thử.");
+      }
     }
 
     function getCleanExpenseLog() {
@@ -1209,13 +1330,17 @@
     }
 
     function saveVoiceExpenseInput() {
+      if (_expenseListening) stopExpenseVoiceQuick();
       const inp = document.getElementById("expense-voice-input");
       const text = inp?.value?.trim() || "";
       if (!text) return showToast("Hãy nói hoặc nhập khoản chi đi chợ");
       if (!window.VoiceExpenseTracker?.parseExpenseTranscript) return showToast("Chưa tải mô-đun ghi tiền chợ");
       const parsed = window.VoiceExpenseTracker.parseExpenseTranscript(text);
       const items = Array.isArray(parsed?.items) ? parsed.items : [];
-      if (!items.length) return showToast("Chưa tách được món & giá, thử vd: thịt heo 65k, rau muống 20k");
+      if (!items.length) {
+        setExpenseVoiceStatus("Chưa tách được món & giá. Thử ghi rõ: tên món + giá (vd: rau muống 20k).", true);
+        return showToast("Chưa tách được món & giá tiền");
+      }
       const current = getCleanExpenseLog();
       const updated = current.concat(items);
       if (window.VoiceExpenseTracker.saveExpenseLog) {
@@ -1224,38 +1349,59 @@
         localStorage.setItem("bep_wiki_expense_log", JSON.stringify(updated));
       }
       if (inp) inp.value = "";
-      showToast(`✅ Đã ghi ${items.length} món (${(parsed.computedTotal || 0).toLocaleString("vi-VN")}đ)`);
+      setExpenseVoiceStatus(`✅ Đã lưu ${items.length} món • Tổng ${(parsed.computedTotal || 0).toLocaleString("vi-VN")}đ`);
+      showToast(`✅ Đã lưu ${items.length} món (${(parsed.computedTotal || 0).toLocaleString("vi-VN")}đ)`);
       renderExpenseAlphaBox();
     }
 
     function clearExpenseLog() {
       localStorage.setItem("bep_wiki_expense_log", "[]");
       renderExpenseAlphaBox();
+      setExpenseVoiceStatus("Đã xóa toàn bộ ghi chú tiền chợ.");
       showToast("Đã xóa ghi chú tiền chợ");
     }
 
     function renderExpenseAlphaBox() {
       const badge = document.getElementById("expense-total-badge");
+      const avgEl = document.getElementById("expense-avg-badge");
+      const countEl = document.getElementById("expense-count-badge");
+      const catBox = document.getElementById("expense-category-box");
       const box = document.getElementById("expense-summary-box");
-      if (!badge || !box || !window.VoiceExpenseTracker) return;
+      if (!box || !window.VoiceExpenseTracker) return;
       const log = getCleanExpenseLog();
       if (!log.length) {
-        badge.textContent = "0đ";
-        box.innerHTML = "<div class='text-cocoa-400'>Chưa có ghi chép nào. Bấm 🎙️ hoặc gõ vd: <i>thịt ba chỉ 65k, rau muống 20k</i>.</div>";
+        if (badge) badge.textContent = "0đ";
+        if (avgEl) avgEl.textContent = "0đ";
+        if (countEl) countEl.textContent = "0";
+        if (catBox) catBox.innerHTML = "";
+        box.innerHTML = "<div class='text-xs text-cocoa-400 text-center py-4'>Chưa có ghi chép nào. Bấm <b>🎙️ Bấm để nói</b> hoặc <b>Dùng câu mẫu</b> để thử.</div>";
         return;
       }
       const stats = window.VoiceExpenseTracker.getExpenseStats(log);
       const trends = window.VoiceExpenseTracker.getItemPriceTrends ? window.VoiceExpenseTracker.getItemPriceTrends(log) : [];
-      badge.textContent = `${(stats.totalSpent || 0).toLocaleString("vi-VN")}đ`;
-      const recentHtml = log.slice(-4).reverse().map(e =>
-        `<div class='flex justify-between text-cocoa-700'><span>• ${String(e.name).replace(/</g, "&lt;")}</span><span class='font-semibold'>${Number(e.price).toLocaleString("vi-VN")}đ</span></div>`
-      ).join("");
-      const trendHtml = trends.slice(0, 2).map(t => {
+      if (badge) badge.textContent = `${(stats.totalSpent || 0).toLocaleString("vi-VN")}đ`;
+      if (avgEl) avgEl.textContent = `${(stats.avgPerShoppingDay || 0).toLocaleString("vi-VN")}đ`;
+      if (countEl) countEl.textContent = String(log.length);
+
+      if (catBox && stats.byCategory) {
+        const entries = Object.entries(stats.byCategory).sort((a, b) => b[1] - a[1]);
+        const max = Math.max(...entries.map(x => x[1]), 1);
+        catBox.innerHTML = entries.map(([cat, val]) => {
+          const pct = Math.round((val / max) * 100);
+          return `<div class="space-y-0.5"><div class="flex justify-between text-[11px] font-semibold text-cocoa-700"><span>${String(cat).replace(/</g, "&lt;")}</span><span>${Number(val).toLocaleString("vi-VN")}đ</span></div><div class="h-1.5 bg-cream-200 rounded-full overflow-hidden"><div class="h-full bg-terracotta-500 rounded-full" style="width:${pct}%"></div></div></div>`;
+        }).join("");
+      }
+
+      const recentHtml = log.slice(-12).reverse().map(e => {
+        const unitStr = e.unitPrice && e.unitPriceBasis ? ` • ${Number(e.unitPrice).toLocaleString("vi-VN")}${e.unitPriceBasis}` : "";
+        return `<div class='flex items-center justify-between gap-2 py-1.5 border-b border-cream-100 last:border-b-0'><div class='min-w-0'><div class='text-xs font-bold text-cocoa-900 truncate'>${String(e.name).replace(/</g, "&lt;")}</div><div class='text-[10px] text-cocoa-400'>${String(e.date || "").replace(/</g, "&lt;")} • ${String(e.category || "Khác").replace(/</g, "&lt;")}${unitStr}</div></div><span class='text-xs font-extrabold text-terracotta-700 shrink-0'>${Number(e.price).toLocaleString("vi-VN")}đ</span></div>`;
+      }).join("");
+      const trendHtml = trends.slice(0, 5).map(t => {
         const icon = t.status === "up" ? "▲" : t.status === "down" ? "▼" : "─";
         const color = t.status === "up" ? "text-red-600" : t.status === "down" ? "text-herb-700" : "text-cocoa-400";
-        return `<div class='flex justify-between'><span>${String(t.name).replace(/</g, "&lt;")}</span><span class='${color} font-bold'>${icon} ${t.changePct > 0 ? "+" : ""}${t.changePct}% (${t.latestPrice.toLocaleString("vi-VN")}${t.basis})</span></div>`;
+        return `<div class='flex justify-between text-xs'><span>${String(t.name).replace(/</g, "&lt;")}</span><span class='${color} font-bold'>${icon} ${t.changePct > 0 ? "+" : ""}${t.changePct}% (${t.latestPrice.toLocaleString("vi-VN")}${t.basis})</span></div>`;
       }).join("");
-      box.innerHTML = `<div class='flex justify-between items-center'><span><b>${log.length}</b> mục • TB <b>${(stats.avgPerShoppingDay || 0).toLocaleString("vi-VN")}đ</b>/ngày</span><button type='button' onclick='clearExpenseLog()' class='text-red-500 font-bold text-[10px]'>Xóa</button></div><div class='pt-1 space-y-0.5 border-t border-cream-200'>${recentHtml}</div>${trendHtml ? `<div class='pt-1 space-y-0.5 border-t border-cream-200'>${trendHtml}</div>` : ""}`;
+      box.innerHTML = `${trendHtml ? `<div class='bg-cream-50 border border-cream-200 rounded-xl p-2.5 space-y-1 mb-2'><div class='text-[10px] font-extrabold uppercase text-cocoa-500'>Biến động giá</div>${trendHtml}</div>` : ""}<div class='text-[10px] font-extrabold uppercase text-cocoa-500 mb-1'>Ghi chép gần đây</div><div>${recentHtml}</div>`;
     }
 
     function showToast(msg) {
@@ -2138,8 +2284,12 @@
     }
 
     function renderShoppingList() {
-      const items = aggregateShoppingItems(), store = document.getElementById("store-select")?.value || "bhx";
       const list = document.getElementById("shopping-list"), empty = document.getElementById("shopping-empty");
+      if (!list || !empty) {
+        if (typeof renderExpenseAlphaBox === "function") renderExpenseAlphaBox();
+        return;
+      }
+      const items = aggregateShoppingItems(), store = document.getElementById("store-select")?.value || "bhx";
       if (!items.length) {
         document.getElementById("shopping-summary").textContent = "Tổng hợp theo quầy hàng";
         list.innerHTML = ""; empty.classList.remove("hidden"); return;

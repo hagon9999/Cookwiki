@@ -1,5 +1,5 @@
 {
-  "version": "2.5.2",
+  "version": "2.6.2",
   "releasedAt": "2026-12-31",
-  "notes": "Làm gọn UI tab Đi chợ & AI Món mới (thu gọn Tủ lạnh, Ghi tiền chợ và Mẹo bếp thành dòng xổ ra); sửa lỗi callback onParsed khi nói món sẵn có và lỗi tham số addExpenseItems khi lưu tiền chợ"
+  "notes": "Chuyển Mẹo đi chợ thành 1 câu quote ngẫu nhiên ngay trên header màn hình chính (chạm để đổi câu mới), gỡ khung mẹo cũ trong tab AI Món mới cho gọn"
 }
