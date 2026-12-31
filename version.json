@@ -1,5 +1,5 @@
 {
-  "version": "2.12.1",
+  "version": "2.12.2",
   "releasedAt": "2026-12-31",
   "notes": "Gắn tinyasr-voice-adapter.js cho TinyASR tiếng Việt (~35 MiB, không treo trang) + nâng cấp thuật toán voice-expense-tracker.js hiểu số tiếng Việt bằng chữ (nửa ký, sáu lăm nghìn, hai bó...)"
 }

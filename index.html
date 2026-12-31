@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#D95D24" />
-  <meta name="app-version" content="2.12.1" />
+  <meta name="app-version" content="2.12.2" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Bếp Wiki" />
@@ -819,7 +819,7 @@
   <script src="./voice-expense-tracker.js"></script>
   <script src="./tinyasr-voice-adapter.js"></script>
   <script>
-    const APP_VERSION = "2.12.1";
+    const APP_VERSION = "2.12.2";
 
     const WIKI_DATA = {
       "thit-ba-chi": { name: "Thịt ba chỉ" },
@@ -1941,7 +1941,7 @@
         return;
       }
 
-      const stats = window.VoiceExpenseTracker.getExpenseStats(log);
+      const stats = window.VoiceExpenseTracker.getExpenseStats(log, { allTime: true });
       const trends = window.VoiceExpenseTracker.getItemPriceTrends ? window.VoiceExpenseTracker.getItemPriceTrends(allLog) : [];
       if (badge) badge.textContent = `${(stats.totalSpent || 0).toLocaleString("vi-VN")}đ`;
       if (avgEl) avgEl.textContent = `${(stats.avgPerShoppingDay || 0).toLocaleString("vi-VN")}đ`;
@@ -2037,7 +2037,7 @@
       }
 
       const recentHtml = log.slice(-12).reverse().map(e => {
-        const unitStr = e.unitPrice && e.unitPriceBasis ? ` • ${Number(e.unitPrice).toLocaleString("vi-VN")}${e.unitPriceBasis}` : "";
+        const unitStr = e.unitPrice && e.unit ? ` • ${Number(e.unitPrice).toLocaleString("vi-VN")}đ/${e.unit}` : "";
         return `<div class='flex items-center justify-between gap-2 py-1.5 border-b border-cream-100 last:border-b-0'><div class='min-w-0'><div class='text-xs font-bold text-cocoa-900 truncate'>${String(e.name).replace(/</g, "&lt;")}</div><div class='text-[10px] text-cocoa-400'>${String(e.date || "").replace(/</g, "&lt;")} • ${String(e.category || "Khác").replace(/</g, "&lt;")}${unitStr}</div></div><span class='text-xs font-extrabold text-terracotta-700 shrink-0'>${Number(e.price).toLocaleString("vi-VN")}đ</span></div>`;
       }).join("");
       box.innerHTML = `<div class='text-[10px] font-extrabold uppercase text-cocoa-500 mb-1'>Mục đã trích xuất (${log.length})</div><div>${recentHtml}</div>`;
