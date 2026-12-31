@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#D95D24" />
-  <meta name="app-version" content="2.10.0" />
+  <meta name="app-version" content="2.10.1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Bếp Wiki" />
@@ -254,8 +254,8 @@
             <p class="text-[11px] font-medium text-cocoa-400">Thử nghiệm • Chưa sẵn sàng dùng chính thức</p>
           </div>
         </div>
-        <button type="button" onclick="clearExpenseInputOnly()" class="text-[11px] font-bold text-cocoa-700 bg-white border border-cream-300 px-2.5 py-1.5 rounded-xl shadow-sm active:scale-95 shrink-0">
-          Xóa khung
+        <button type="button" id="btn-header-remove-model" onclick="removeTinyASRModel()" class="hidden text-[11px] font-bold text-red-600 bg-white border border-red-200 px-2.5 py-1.5 rounded-xl shadow-sm active:scale-95 shrink-0">
+          Xóa model
         </button>
       </div>
     </header>
@@ -265,9 +265,14 @@
       <section class="bg-white border border-cream-200 rounded-3xl p-4 shadow-sm space-y-3">
         <div class="flex items-center justify-between gap-2">
           <label for="expense-voice-input" class="text-xs font-extrabold uppercase tracking-wider text-cocoa-600">Nội dung đi chợ</label>
-          <button type="button" onclick="fillExpenseSample()" class="text-[11px] font-bold text-terracotta-700 bg-terracotta-50 px-2 py-0.5 rounded-lg">
-            Dùng câu mẫu
-          </button>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="fillExpenseSample()" class="text-[11px] font-bold text-terracotta-700 bg-terracotta-50 px-2 py-0.5 rounded-lg">
+              Dùng câu mẫu
+            </button>
+            <button type="button" onclick="clearExpenseInputOnly()" class="text-[11px] font-bold text-cocoa-700 bg-cream-100 border border-cream-300 px-2 py-0.5 rounded-lg active:scale-95">
+              Xóa khung
+            </button>
+          </div>
         </div>
         <textarea id="expense-voice-input" rows="5" placeholder="Bấm 🎙️ để nói hoặc gõ một lèo...&#10;Vd: Sáng nay nửa ký thịt ba chỉ 65k, 2 bó rau muống 20 nghìn, 15k cà chua, 1 chục trứng gà 35.000đ"
           class="w-full bg-cream-50 border border-cream-300 rounded-2xl p-3 text-sm leading-relaxed text-cocoa-900 focus:outline-none focus:ring-2 focus:ring-terracotta-500 resize-y"></textarea>
@@ -280,7 +285,7 @@
             💾 Lưu
           </button>
         </div>
-        <div class="bg-cream-50 border border-cream-200 rounded-2xl px-3 py-2.5 space-y-2">
+        <div id="tinyasr-install-card" class="bg-cream-50 border border-cream-200 rounded-2xl px-3 py-2.5 space-y-2">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="text-[11px] font-bold text-cocoa-800">🎙️ TinyASR offline tiếng Việt (~37 MB)</div>
@@ -829,7 +834,7 @@
   <script src="./voice-expense-tracker.js"></script>
   <script src="./tinyasr-voice-adapter.js"></script>
   <script>
-    const APP_VERSION = "2.10.0";
+    const APP_VERSION = "2.10.1";
 
     const WIKI_DATA = {
       "thit-ba-chi": { name: "Thịt ba chỉ" },
@@ -1177,85 +1182,78 @@
       probeTinyASRStatus();
     }
 
+    let _tinyAsrReady = false;
+
     async function probeTinyASRStatus() {
       const el = document.getElementById("tinyasr-status");
+      const card = document.getElementById("tinyasr-install-card");
+      const btnHeaderRemove = document.getElementById("btn-header-remove-model");
       const btnRec = document.getElementById("btn-tinyasr-record");
       const btnInstall = document.getElementById("btn-tinyasr-install");
       const btnRemove = document.getElementById("btn-tinyasr-remove");
-      if (!el || !window.TinyASRAdapter?.probeLocalFiles) return;
+      if (!window.TinyASRAdapter?.probeLocalFiles) return;
       const res = await window.TinyASRAdapter.probeLocalFiles();
+      _tinyAsrReady = !!res.ready;
       if (res.ready) {
-        el.innerHTML = `<span class="text-herb-700 font-bold">Sẵn sàng offline!</span> Chạy trên Web Worker nên không treo trang.`;
-        if (btnRec) btnRec.classList.remove("hidden");
-        if (btnInstall) btnInstall.classList.add("hidden");
-        if (btnRemove) btnRemove.classList.toggle("hidden", !res.cachedModel);
-      } else if (res.wasmFound) {
-        el.innerHTML = `Đã có sẵn engine WASM. Nhấn nút dưới để tải gói tiếng Việt (~37 MB: <code>vi.tzf.gz</code> + <code>silero_vad.onnx.gz</code>).`;
-        if (btnRec) btnRec.classList.add("hidden");
-        if (btnInstall) {
-          btnInstall.classList.remove("hidden");
-          btnInstall.textContent = "⬇️ Tải gói tiếng Việt (~37 MB)";
-        }
-        if (btnRemove) btnRemove.classList.toggle("hidden", !res.cachedModel);
-      } else if (res.cachedModel) {
-        el.innerHTML = `<span class="text-herb-700 font-bold">Đã tải model vào máy.</span> Chưa thấy file WASM cục bộ nên tạm dùng micro máy hoặc <b>Mở web ↗</b>.`;
-        if (btnRec) btnRec.classList.add("hidden");
-        if (btnInstall) {
-          btnInstall.classList.remove("hidden");
-          btnInstall.textContent = "⬇️ Tải lại gói (~37 MB)";
-        }
-        if (btnRemove) btnRemove.classList.remove("hidden");
+        if (card) card.classList.add("hidden");
+        if (btnHeaderRemove) btnHeaderRemove.classList.toggle("hidden", !res.cachedModel);
+        setExpenseVoiceStatus("Sẵn sàng ghi âm offline bằng TinyASR (AI Model).");
       } else {
-        el.innerHTML = `Chưa tải gói TinyASR. Nhấn nút dưới để tải ~37 MB về máy (hoặc bấm <b>Mở web ↗</b>).`;
+        if (card) card.classList.remove("hidden");
+        if (btnHeaderRemove) btnHeaderRemove.classList.add("hidden");
         if (btnRec) btnRec.classList.add("hidden");
         if (btnInstall) {
           btnInstall.classList.remove("hidden");
-          btnInstall.textContent = "⬇️ Tải & cài xuống máy (~37 MB)";
+          btnInstall.textContent = res.wasmFound ? "⬇️ Tải gói tiếng Việt (~37 MB)" : "⬇️ Tải & cài xuống máy (~37 MB)";
         }
-        if (btnRemove) btnRemove.classList.add("hidden");
+        if (btnRemove) btnRemove.classList.toggle("hidden", !res.cachedModel);
+        if (el) {
+          if (res.wasmFound) {
+            el.innerHTML = `Đã có sẵn engine WASM. Nhấn nút dưới để tải gói tiếng Việt (~37 MB: <code>vi.tzf.gz</code> + <code>silero_vad.onnx.gz</code>).`;
+          } else if (res.cachedModel) {
+            el.innerHTML = `<span class="text-herb-700 font-bold">Đã tải model vào máy.</span> Chưa thấy file WASM cục bộ nên tạm dùng micro máy hoặc <b>Mở web ↗</b>.`;
+          } else {
+            el.innerHTML = `Chưa tải gói TinyASR. Nhấn nút dưới để tải ~37 MB về máy (hoặc bấm <b>Mở web ↗</b>).`;
+          }
+        }
       }
+      updateExpenseMicButton();
     }
 
     async function toggleTinyASRRecord() {
-      const el = document.getElementById("tinyasr-status");
-      const btnRec = document.getElementById("btn-tinyasr-record");
+      const btnMic = document.getElementById("btn-expense-mic");
       const ta = document.getElementById("expense-voice-input");
       if (!window.TinyASRAdapter) return;
       try {
         if (!window.TinyASRAdapter.isRecording()) {
           await window.TinyASRAdapter.startRecording();
-          if (btnRec) {
-            btnRec.textContent = "⏹️ Dừng & chép lời";
-            btnRec.classList.replace("bg-terracotta-600", "bg-red-600");
-          }
-          if (el) el.textContent = "Đang ghi âm... Nói xong bấm Dừng & chép lời.";
+          _expenseListening = true;
+          updateExpenseMicButton();
+          setExpenseVoiceStatus("🔴 Đang ghi âm offline (AI Model)... nói xong bấm Dừng nghe.");
         } else {
-          if (btnRec) {
-            btnRec.disabled = true;
-            btnRec.textContent = "⏳ Đang chép lời...";
-            btnRec.classList.replace("bg-red-600", "bg-terracotta-600");
+          _expenseListening = false;
+          if (btnMic) {
+            btnMic.disabled = true;
+            btnMic.innerHTML = "⏳ Đang chép lời...";
+            btnMic.className = "flex-1 bg-amber-600 text-white text-sm font-extrabold py-3 px-4 rounded-2xl shadow-md opacity-80";
           }
           const text = await window.TinyASRAdapter.stopAndTranscribe((statusMsg) => {
-            if (el) el.textContent = statusMsg;
+            setExpenseVoiceStatus(statusMsg);
           });
           if (text && ta) {
             ta.value = ta.value.trim() ? `${ta.value.trim()}\n${text}` : text;
-            if (el) el.innerHTML = `<span class="text-herb-700 font-bold">Đã chép lời xong!</span> Kiểm tra lại rồi bấm Lưu.`;
-          } else if (el) {
-            el.textContent = "Chưa nghe rõ giọng nói, bạn thử nói lại gần micro hơn nhé.";
+            setExpenseVoiceStatus("Đã chép lời xong bằng AI Model! Kiểm tra lại rồi bấm Lưu.");
+          } else {
+            setExpenseVoiceStatus("Chưa nghe rõ giọng nói, bạn thử nói gần micro hơn nhé.");
           }
-          if (btnRec) {
-            btnRec.disabled = false;
-            btnRec.textContent = "🎙️ Ghi âm offline (TinyASR)";
-          }
+          if (btnMic) btnMic.disabled = false;
+          updateExpenseMicButton();
         }
       } catch (err) {
-        if (el) el.textContent = `Lỗi TinyASR: ${err?.message || err}`;
-        if (btnRec) {
-          btnRec.disabled = false;
-          btnRec.textContent = "🎙️ Ghi âm offline (TinyASR)";
-          btnRec.classList.replace("bg-red-600", "bg-terracotta-600");
-        }
+        _expenseListening = false;
+        setExpenseVoiceStatus(`Lỗi TinyASR: ${err?.message || err}`, true);
+        if (btnMic) btnMic.disabled = false;
+        updateExpenseMicButton();
       }
     }
 
@@ -1458,7 +1456,7 @@
         btn.innerHTML = "⏹ Dừng nghe";
         btn.className = "flex-1 bg-red-600 hover:bg-red-700 text-white text-sm font-extrabold py-3 px-4 rounded-2xl shadow-md active:scale-[0.98]";
       } else {
-        btn.innerHTML = "🎙️ Bấm để nói";
+        btn.innerHTML = _tinyAsrReady ? "🎙️ Bấm để nói (AI Model)" : "🎙️ Bấm để nói";
         btn.className = "flex-1 bg-terracotta-600 hover:bg-terracotta-700 text-white text-sm font-extrabold py-3 px-4 rounded-2xl shadow-md active:scale-[0.98]";
       }
     }
@@ -1471,6 +1469,10 @@
     }
 
     function startExpenseVoiceQuick() {
+      if (_tinyAsrReady) {
+        toggleTinyASRRecord();
+        return;
+      }
       if (_expenseListening) {
         stopExpenseVoiceQuick();
         setExpenseVoiceStatus("Đã dừng ghi âm. Bạn có thể sửa lại chữ rồi bấm Lưu.");
